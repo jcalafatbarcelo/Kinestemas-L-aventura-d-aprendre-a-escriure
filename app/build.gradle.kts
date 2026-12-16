@@ -38,10 +38,10 @@ val decodeAudio by tasks.registering {
     }
 }
 
-// Guild artwork follows the same convention: shared/art/*.webp.b64 is
+// Guild artwork follows the same convention: app/art-src/*.webp.b64 is
 // decoded into assets/art/*.webp at build time.
 val decodeArt by tasks.registering {
-    val srcDir = layout.projectDirectory.dir("../shared/art")
+    val srcDir = layout.projectDirectory.dir("art-src")
     val outRoot = layout.buildDirectory.dir("generated/artAssets")
     inputs.dir(srcDir)
     outputs.dir(outRoot)
