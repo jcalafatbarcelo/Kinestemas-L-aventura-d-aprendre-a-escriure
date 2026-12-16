@@ -91,3 +91,12 @@ dependencies {
 
 // TEMP diagnostic: isolate whether assembleDebug or bundleRelease fails in CI.
 tasks.matching { it.name == "bundleRelease" }.configureEach { enabled = false }
+
+// TEMP diagnostic: surface the Gradle failure as a workflow annotation.
+gradle.buildFinished {
+    failure?.let {
+        val msg = (it.toString() + " | cause: " + it.cause.toString())
+            .replace("%", "%25").replace("\n", "%0A").replace("\r", "%0D")
+        println("::error title=Gradle failure::$msg")
+    }
+}
