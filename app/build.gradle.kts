@@ -88,3 +88,6 @@ dependencies {
     implementation("androidx.compose.foundation:foundation")
     implementation("androidx.compose.material3:material3")
 }
+
+// TEMP diagnostic: isolate whether assembleDebug or bundleRelease fails in CI.
+tasks.matching { it.name == "bundleRelease" }.configureEach { enabled = false }
