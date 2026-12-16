@@ -38,6 +38,23 @@ val decodeAudio by tasks.registering {
     }
 }
 
+// Guild artwork follows the same convention: shared/art/*.webp.b64 is
+// decoded into assets/art/*.webp at build time.
+val decodeArt by tasks.registering {
+    val srcDir = layout.projectDirectory.dir("../shared/art")
+    val outRoot = layout.buildDirectory.dir("generated/artAssets")
+    inputs.dir(srcDir)
+    outputs.dir(outRoot)
+    doLast {
+        val out = outRoot.get().asFile.resolve("art")
+        out.mkdirs()
+        srcDir.asFile.listFiles { f -> f.name.endsWith(".webp.b64") }?.forEach { f ->
+            out.resolve(f.name.removeSuffix(".b64"))
+                .writeBytes(Base64.getMimeDecoder().decode(f.readText()))
+        }
+    }
+}
+
 android {
     namespace = "com.jcalafatbarcelo.kinestemas"
     compileSdk = 35
@@ -76,6 +93,7 @@ android {
             // Decoded letter audio; the task reference wires the
             // implicit dependency for merge/lint tasks (see above).
             assets.srcDir(decodeAudio)
+            assets.srcDir(decodeArt)
         }
     }
 }

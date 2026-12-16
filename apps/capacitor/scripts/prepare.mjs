@@ -57,6 +57,19 @@ console.log(`prepare: data from ${rel(lettersSrc)} + ${rel(glyphsSrc)}`);
 const dragonSrc = firstExisting([join(shared, "hero-dragon.svg")], "hero-dragon.svg");
 cpSync(dragonSrc, join(www, "img", "hero-dragon.svg"));
 console.log(`prepare: dragon from ${rel(dragonSrc)}`);
+// Anime guild artwork: shared/art/*.webp.b64 decoded into www/img/.
+const artDir = join(shared, "art");
+let artCount = 0;
+if (existsSync(artDir)) {
+  for (const file of readdirSync(artDir).sort()) {
+    if (!file.endsWith(".webp.b64")) continue;
+    const b64 = readFileSync(join(artDir, file), "utf8").replace(/\s+/g, "");
+    writeFileSync(join(www, "img", file.slice(0, -".b64".length)),
+      Buffer.from(b64, "base64"));
+    artCount++;
+  }
+}
+console.log(`prepare: ${artCount} artwork files into www/img/`);
 
 // Clean stale audios so renames/removals upstream do not linger in www/.
 for (const f of readdirSync(join(www, "audio")))

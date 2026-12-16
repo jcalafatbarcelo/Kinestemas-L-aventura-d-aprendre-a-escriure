@@ -376,10 +376,10 @@ function renderHome() {
   const p = player();
   if (!p) return go("profiles");
   const missions = [
-    ["UPPER", "🔠", t("Majúscules", "Mayúsculas"), "🛡️"],
-    ["LOWER", "🔡", t("Minúscules", "Minúsculas"), "🗡️"],
-    ["NUMBERS", "🔢", t("Números", "Números"), "💎"],
-    ["WORDS", "📚", t("Paraules", "Palabras"), "📜"],
+    ["UPPER", "A B<br>C D", t("Majúscules", "Mayúsculas")],
+    ["LOWER", "a b<br>c d", t("Minúscules", "Minúsculas")],
+    ["NUMBERS", "1 2<br>3 4", t("Números", "Números")],
+    ["WORDS", "sol<br>mar", t("Paraules", "Palabras")],
   ];
   app.innerHTML = `
     <div class="banner row">
@@ -388,21 +388,21 @@ function renderHome() {
       ⭐ ${totalStars(p, lang)} · 🏰 ${t("Gremi d'aventurers", "Gremio de aventureros")}</span>
       <button class="btn gold" id="profiles" aria-label="players">👥</button>
     </div>
-    <div class="map-strip" aria-hidden="true">🌲 ➤ ⛰️ ➤ 🏰 ➤ 🐉</div>
+    <img class="guild-hero" src="img/guild-hero.webp" alt="">
     <div class="row" style="margin:12px 0">
       <button class="chip ${lang === "ca" ? "on" : ""}" data-lang="ca">Català</button>
       <button class="chip ${lang === "es" ? "on" : ""}" data-lang="es">Español</button>
     </div>
     <h2>${t("Tria una missió del tauler ➤", "Elige una misión del tablón ➤")}</h2>
     <div class="board">
-    ${missions.map(([m, drawing, name, reward]) => {
+    ${missions.map(([m, drawing, name]) => {
       const items = missionItems(m);
       const done = items.filter(it => LEVELS.some(lv => starsFor(p, m, it, lv) > 0)).length;
       return `
       <button class="sheet mission mission-${m.toLowerCase()}" data-mission="${m}">
         <span class="drawing">${drawing}</span>
         <span><span class="name">${name}</span><br>
-        <span class="reward">${reward} ${t("Recompensa", "Recompensa")}: ⭐⭐⭐ · ${done}/${items.length}</span></span>
+        <span class="reward">${t("Recompensa", "Recompensa")}: ★★★ · ${done}/${items.length}</span></span>
         <span class="go">➤</span>
       </button>`;
     }).join("")}
@@ -754,7 +754,7 @@ function renderTrace() {
       <div class="sheet dialog celebration">
         <h2>🎉 ${t(`Molt bé, ${esc(p.name)}!`, `¡Muy bien, ${esc(p.name)}!`)}</h2>
         <p class="celebration-level">${LEVEL_ICONS[level]} ${levelName(level)}</p>
-        <img class="hero-dragon" src="img/hero-dragon.svg" alt="">
+        <img class="hero-dragon" src="img/dragon-celebration.webp" alt="">
         <div class="bigstars">${"⭐".repeat(overall)}${"☆".repeat(3 - overall)}</div>
         ${bestBefore > overall ? `<p class="best-mark">${t("La teva millor marca", "Tu mejor marca")}: ${"⭐".repeat(bestBefore)}${"☆".repeat(3 - bestBefore)}</p>` : ""}
         <p style="font-size:1.6rem;margin:.2em 0">🎊 ✨ 🐉 ✨ 🎊</p>

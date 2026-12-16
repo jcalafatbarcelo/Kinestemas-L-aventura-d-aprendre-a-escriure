@@ -1,11 +1,13 @@
 package com.jcalafatbarcelo.kinestemas
 
+import android.graphics.BitmapFactory
 import android.graphics.Paint
 import android.media.MediaPlayer
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -59,11 +61,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -302,138 +306,62 @@ private fun LekNotice(lang: Lang, modifier: Modifier = Modifier) {
 }
 
 /**
- * Flat vector illustration of the guild board's surroundings: sky, sun,
- * clouds, green hills, a honey-wood path and the guild castle. Drawn with
- * Canvas in the approved palette — no bundled artwork to license or copy.
+ * Anime daytime guild artwork (elf receptionist, mission board, map,
+ * arched window, dragon wizard), bundled as base64 text in shared/art/
+ * and decoded into assets/art/ at build time — same convention as the
+ * letter audios, so it can be uploaded and reviewed as text.
  */
 @Composable
-private fun GuildScene(modifier: Modifier = Modifier) {
-    Canvas(
-        modifier.clip(RoundedCornerShape(6.dp))
-            .border(3.dp, Wood, RoundedCornerShape(6.dp)),
-    ) {
-        val w = size.width
-        val h = size.height
-        drawRect(Sky)
-        // sun with flat rays
-        val sun = Offset(w * 0.86f, h * 0.30f)
-        drawCircle(Gold.copy(alpha = 0.45f), radius = h * 0.30f, center = sun)
-        drawCircle(Gold, radius = h * 0.20f, center = sun)
-        // clouds
-        listOf(0.16f to 0.24f, 0.52f to 0.16f).forEach { (cx, cy) ->
-            val c = Offset(w * cx, h * cy)
-            drawOval(Color.White, topLeft = Offset(c.x - h * 0.34f, c.y - h * 0.13f),
-                size = Size(h * 0.68f, h * 0.26f))
-            drawCircle(Color.White, radius = h * 0.16f, center = Offset(c.x - h * 0.12f, c.y - h * 0.08f))
-            drawCircle(Color.White, radius = h * 0.19f, center = Offset(c.x + h * 0.10f, c.y - h * 0.10f))
-        }
-        // rolling leaf-green hills
-        val hillBack = Path().apply {
-            moveTo(0f, h * 0.72f)
-            quadraticBezierTo(w * 0.28f, h * 0.42f, w * 0.58f, h * 0.70f)
-            quadraticBezierTo(w * 0.82f, h * 0.88f, w, h * 0.72f)
-            lineTo(w, h); lineTo(0f, h); close()
-        }
-        drawPath(hillBack, Green.copy(alpha = 0.55f))
-        val hillFront = Path().apply {
-            moveTo(0f, h * 0.88f)
-            quadraticBezierTo(w * 0.35f, h * 0.60f, w * 0.72f, h * 0.86f)
-            quadraticBezierTo(w * 0.90f, h * 0.96f, w, h * 0.90f)
-            lineTo(w, h); lineTo(0f, h); close()
-        }
-        drawPath(hillFront, Green)
-        // honey-wood path to the castle door
-        val path = Path().apply {
-            moveTo(w * 0.40f, h)
-            lineTo(w * 0.475f, h * 0.74f)
-            lineTo(w * 0.525f, h * 0.74f)
-            lineTo(w * 0.62f, h)
-            close()
-        }
-        drawPath(path, Wood)
-        // guild castle: parchment walls, amber roofs, leaf-green flag
-        val baseY = h * 0.74f
-        drawRect(ParchmentCard, topLeft = Offset(w * 0.42f, h * 0.46f),
-            size = Size(w * 0.16f, baseY - h * 0.46f))
-        drawRect(ParchmentCard, topLeft = Offset(w * 0.375f, h * 0.38f),
-            size = Size(w * 0.055f, baseY - h * 0.38f))
-        drawRect(ParchmentCard, topLeft = Offset(w * 0.57f, h * 0.38f),
-            size = Size(w * 0.055f, baseY - h * 0.38f))
-        listOf(0.4025f, 0.5975f).forEach { cx ->
-            val roof = Path().apply {
-                moveTo(w * (cx - 0.045f), h * 0.38f)
-                lineTo(w * cx, h * 0.20f)
-                lineTo(w * (cx + 0.045f), h * 0.38f)
-                close()
-            }
-            drawPath(roof, Gold)
-        }
-        val mainRoof = Path().apply {
-            moveTo(w * 0.405f, h * 0.46f)
-            lineTo(w * 0.50f, h * 0.28f)
-            lineTo(w * 0.595f, h * 0.46f)
-            close()
-        }
-        drawPath(mainRoof, Wood)
-        drawLine(WoodDark, Offset(w * 0.50f, h * 0.28f), Offset(w * 0.50f, h * 0.14f),
-            strokeWidth = h * 0.025f, cap = StrokeCap.Round)
-        val flag = Path().apply {
-            moveTo(w * 0.50f, h * 0.14f)
-            lineTo(w * 0.575f, h * 0.185f)
-            lineTo(w * 0.50f, h * 0.23f)
-            close()
-        }
-        drawPath(flag, Green)
-        // arched door + windows
-        drawOval(WoodDark, topLeft = Offset(w * 0.472f, h * 0.58f),
-            size = Size(w * 0.056f, h * 0.20f))
-        drawCircle(SkyDeep, radius = h * 0.045f, center = Offset(w * 0.4025f, h * 0.50f))
-        drawCircle(SkyDeep, radius = h * 0.045f, center = Offset(w * 0.5975f, h * 0.50f))
-        // flat trees
-        listOf(0.14f to 0.80f, 0.80f to 0.84f, 0.70f to 0.76f).forEach { (cx, cy) ->
-            drawRect(WoodDark, topLeft = Offset(w * cx - h * 0.02f, h * cy),
-                size = Size(h * 0.04f, h * 0.14f))
-            drawCircle(GreenDark, radius = h * 0.13f, center = Offset(w * cx, h * cy - h * 0.06f))
-        }
+private fun ArtImage(asset: String, modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val bitmap = remember(asset) {
+        runCatching {
+            context.assets.open(asset).use { BitmapFactory.decodeStream(it) }
+        }.getOrNull()
+    }
+    if (bitmap != null) {
+        Image(
+            bitmap = bitmap.asImageBitmap(),
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = modifier.clip(RoundedCornerShape(8.dp))
+                .border(3.dp, WoodDark, RoundedCornerShape(8.dp)),
+        )
+    } else {
+        Box(modifier.clip(RoundedCornerShape(8.dp)).background(Sky)
+            .border(3.dp, WoodDark, RoundedCornerShape(8.dp)))
     }
 }
 
+@Composable
+private fun GuildScene(modifier: Modifier = Modifier) {
+    ArtImage("art/guild-hero.webp", modifier)
+}
 
-/**
- * Clean square dragon badge for the celebration. The whole badge is drawn
- * inside its frame (no raster artwork, no cropped top strip), mirroring
- * shared/hero-dragon.svg in the Capacitor version.
- */
+/** Dragon wizard celebration artwork, square and uncropped. */
 @Composable
 private fun DragonBadge(modifier: Modifier = Modifier) {
+    ArtImage("art/dragon-celebration.webp", modifier.aspectRatio(1f))
+}
+
+/** Big square wooden mission tile with the target drawing as text. */
+@Composable
+private fun MissionTile(mission: Mission) {
+    val (top, bottom, bg) = when (mission) {
+        Mission.UPPER -> Triple("A B", "C D", SkyDeep)
+        Mission.LOWER -> Triple("a b", "c d", Green)
+        Mission.NUMBERS -> Triple("1 2", "3 4", Gold)
+        Mission.WORDS -> Triple("sol", "mar", Wood)
+    }
     Box(
-        modifier.aspectRatio(1f)
-            .clip(RoundedCornerShape(6.dp))
-            .background(Color(0xFFFFE9A8))
-            .border(3.dp, Wood, RoundedCornerShape(6.dp)),
+        Modifier.size(64.dp).clip(RoundedCornerShape(8.dp)).background(bg)
+            .border(3.dp, WoodDark, RoundedCornerShape(8.dp)),
         contentAlignment = Alignment.Center,
     ) {
-        Canvas(Modifier.fillMaxSize()) {
-            val w = size.width
-            val h = size.height
-            drawCircle(Color.White, radius = h * 0.10f, center = Offset(w * 0.18f, h * 0.16f))
-            drawCircle(Color.White, radius = h * 0.08f, center = Offset(w * 0.84f, h * 0.18f))
-            val hills = Path().apply {
-                moveTo(0f, h)
-                lineTo(0f, h * 0.88f)
-                quadraticBezierTo(w * 0.30f, h * 0.78f, w * 0.55f, h * 0.88f)
-                quadraticBezierTo(w * 0.80f, h * 0.97f, w, h * 0.88f)
-                lineTo(w, h)
-                close()
-            }
-            drawPath(hills, Green)
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(top, fontSize = 17.sp, fontWeight = FontWeight.Bold, color = Color.White)
+            Text(bottom, fontSize = 17.sp, fontWeight = FontWeight.Bold, color = Color.White)
         }
-        Text("🐉", fontSize = 92.sp, textAlign = TextAlign.Center)
-        Text(
-            "🧙",
-            fontSize = 34.sp,
-            modifier = Modifier.align(Alignment.TopCenter).padding(top = 10.dp),
-        )
     }
 }
 
@@ -468,9 +396,9 @@ private fun ProfilesScreen(
     var editing by remember { mutableStateOf<Player?>(null) }
     var deleting by remember { mutableStateOf<Player?>(null) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
-        GuildScene(Modifier.fillMaxWidth().height(120.dp))
+        GuildScene(Modifier.fillMaxWidth().height(190.dp))
         Spacer(Modifier.height(12.dp))
-        Text("🏰🧙 Kinestemas", fontSize = 34.sp, fontWeight = FontWeight.Bold, color = GreenDark)
+        Text("Kinestemas", fontSize = 34.sp, fontWeight = FontWeight.Bold, color = GreenDark)
         Text(
             t(lang, "L'aventura d'aprendre a escriure", "La aventura de aprender a escribir"),
             fontSize = 18.sp, color = Ink,
@@ -666,10 +594,10 @@ private fun HomeScreen(
             )
         }
         Spacer(Modifier.height(16.dp))
-        GuildScene(Modifier.fillMaxWidth().height(110.dp))
+        GuildScene(Modifier.fillMaxWidth().height(190.dp))
         Spacer(Modifier.height(16.dp))
         Text(
-            t(lang, "📌 Tria una missió del tauler ➤", "📌 Elige una misión del tablón ➤"),
+            t(lang, "Tria una missió del tauler ➤", "Elige una misión del tablón ➤"),
             fontSize = 22.sp, fontWeight = FontWeight.Bold,
         )
         Spacer(Modifier.height(10.dp))
@@ -682,11 +610,7 @@ private fun HomeScreen(
                 .border(4.dp, WoodDark, RoundedCornerShape(6.dp))
                 .padding(12.dp),
         ) {
-            val rewards = mapOf(
-                Mission.UPPER to "🛡️", Mission.LOWER to "🗡️",
-                Mission.NUMBERS to "💎", Mission.WORDS to "📜",
-            )
-            Mission.entries.forEach { mission ->
+                        Mission.entries.forEach { mission ->
                 Card(
                     modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp)
                         .clickable { onMission(mission) },
@@ -696,8 +620,7 @@ private fun HomeScreen(
                     elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
                 ) {
                     Row(Modifier.padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text("📌", fontSize = 20.sp)
-                        Text(missionEmoji(mission), fontSize = 44.sp)
+                        MissionTile(mission)
                         Spacer(Modifier.size(14.dp))
                         Column(Modifier.weight(1f)) {
                             Text(
@@ -705,8 +628,7 @@ private fun HomeScreen(
                                 fontSize = 24.sp, fontWeight = FontWeight.Bold,
                             )
                             Text(
-                                "${rewards[mission]} " +
-                                    t(lang, "Recompensa", "Recompensa") + ": ⭐⭐⭐ 🛡️🛡️🛡️",
+                                t(lang, "Recompensa", "Recompensa") + ": ★★★  ·  " + shieldIcons(Difficulty.HARD),
                                 fontSize = 15.sp, color = WoodDark,
                             )
                         }
@@ -722,7 +644,7 @@ private fun HomeScreen(
             shape = RoundedCornerShape(6.dp),
             border = BorderStroke(2.dp, WoodDark),
         ) {
-            Text(t(lang, "📜 La meva història ➤", "📜 Mi historia ➤"), fontSize = 20.sp)
+            Text(t(lang, "La meva història ➤", "Mi historia ➤"), fontSize = 20.sp)
         }
         Spacer(Modifier.height(8.dp))
         TextButton(onClick = onAbout, modifier = Modifier.fillMaxWidth()) {
@@ -1617,7 +1539,7 @@ private fun TraceScreen(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    DragonBadge(Modifier.width(150.dp))
+                    DragonBadge(Modifier.width(210.dp))
                     Text(
                         t(lang, "🎉 Molt bé, ${player.name}!", "🎉 ¡Muy bien, ${player.name}!"),
                         fontSize = 26.sp, fontWeight = FontWeight.Bold,
@@ -1744,7 +1666,7 @@ private fun TraceScreen(
 @Composable
 private fun HistoryScreen(lang: Lang, player: Player, onBack: () -> Unit) {
     Column(Modifier.fillMaxSize()) {
-        TopBar(t(lang, "📜 La meva història ➤", "📜 Mi historia ➤"), onBack)
+        TopBar(t(lang, "La meva història", "Mi historia"), onBack)
         Column(
             Modifier.padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -1827,7 +1749,7 @@ private fun AboutScreen(lang: Lang, onBack: () -> Unit) {
             Modifier.verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            GuildScene(Modifier.fillMaxWidth().height(100.dp))
+            GuildScene(Modifier.fillMaxWidth().height(170.dp))
             Text(APP_NAME, fontSize = 22.sp, fontWeight = FontWeight.Bold, color = GreenDark)
             Text(
                 t(
