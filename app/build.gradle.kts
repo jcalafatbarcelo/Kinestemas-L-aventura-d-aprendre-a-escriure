@@ -20,6 +20,9 @@ val decodeAudio by tasks.registering {
     val srcDir = layout.projectDirectory.dir("audio-src")
     val outRoot = layout.buildDirectory.dir("generated/audioAssets")
     inputs.dir(srcDir)
+    // Artwork is an input too, otherwise a cached decodeAudio run from
+    // before the artwork existed is restored without assets/art/.
+    inputs.dir(layout.projectDirectory.dir("art-src"))
     outputs.dir(outRoot)
     doLast {
         val out = outRoot.get().asFile.resolve("audio")
@@ -40,7 +43,10 @@ val decodeAudio by tasks.registering {
         val artSrc = layout.projectDirectory.dir("art-src").asFile
         val artOut = outRoot.get().asFile.resolve("art")
         artOut.mkdirs()
-        artSrc.listFiles { f -> f.name.endsWith(".webp.b64") }?.forEach { f ->
+        val artFiles = artSrc.listFiles { f -> f.name.endsWith(".webp.b64") }
+            ?: error("app/art-src not found: guild artwork would be missing")
+        check(artFiles.size >= 2) { "guild artwork missing in app/art-src" }
+        artFiles.forEach { f ->
             artOut.resolve(f.name.removeSuffix(".b64"))
                 .writeBytes(Base64.getMimeDecoder().decode(f.readText()))
         }
