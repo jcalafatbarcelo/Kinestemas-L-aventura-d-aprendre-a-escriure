@@ -4,6 +4,38 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
+// The letter audios are committed as base64 text in app/audio-src/*.mp3.b64
+// (so they can be uploaded and reviewed as text) and decoded into the APK's
+// assets at build time as audio/*.mp3. The task is declared before the
+// android block so its output can be wired into the assets source set
+// below: passing the task itself (instead of a plain build directory)
+// gives every consuming AGP task (merge*Assets, generate*LintModel, ...)
+// an implicit dependency on it. Pointing srcDir at the raw generated
+// directory instead makes Gradle 8 fail the build with "uses this output
+// of task ':app:decodeAudio' without declaring an explicit or implicit
+// dependency".
+val decodeAudio by tasks.registering {
+    val srcDir = layout.projectDirectory.dir("audio-src")
+    val outRoot = layout.buildDirectory.dir("generated/audioAssets")
+    inputs.dir(srcDir)
+    outputs.dir(outRoot)
+    doLast {
+        val out = outRoot.get().asFile.resolve("audio")
+        out.mkdirs()
+        // Canonical location is src/main/assets/audio/*.mp3. A .b64 source is
+        // only decoded when that MP3 is not already bundled there, otherwise
+        // mergeAssets would fail on the duplicate asset.
+        val bundled = layout.projectDirectory.dir("src/main/assets/audio").asFile
+        srcDir.asFile.listFiles { f -> f.name.endsWith(".mp3.b64") }?.forEach { f ->
+            val name = f.name.removeSuffix(".b64")
+            if (!bundled.resolve(name).exists()) {
+                out.resolve(name)
+                    .writeBytes(java.util.Base64.getMimeDecoder().decode(f.readText()))
+            }
+        }
+    }
+}
+
 android {
     namespace = "com.jcalafatbarcelo.kinestemas"
     compileSdk = 35
@@ -39,37 +71,12 @@ android {
     }
     sourceSets {
         getByName("main") {
-            // Decoded letter audio (see decodeAudio below).
-            assets.srcDir(layout.buildDirectory.dir("generated/audioAssets"))
+            // Decoded letter audio; the task reference wires the
+            // implicit dependency for merge/lint tasks (see above).
+            assets.srcDir(decodeAudio)
         }
     }
 }
-
-// The letter audios are committed as base64 text in app/audio-src/*.mp3.b64
-// (so they can be uploaded and reviewed as text) and decoded into the APK's
-// assets at build time as audio/*.mp3.
-val decodeAudio by tasks.registering {
-    val srcDir = layout.projectDirectory.dir("audio-src")
-    val outDir = layout.buildDirectory.dir("generated/audioAssets/audio")
-    inputs.dir(srcDir)
-    outputs.dir(outDir)
-    doLast {
-        val out = outDir.get().asFile
-        out.mkdirs()
-        // Canonical location is src/main/assets/audio/*.mp3. A .b64 source is
-        // only decoded when that MP3 is not already bundled there, otherwise
-        // mergeAssets would fail on the duplicate asset.
-        val bundled = layout.projectDirectory.dir("src/main/assets/audio").asFile
-        srcDir.asFile.listFiles { f -> f.name.endsWith(".mp3.b64") }?.forEach { f ->
-            val name = f.name.removeSuffix(".b64")
-            if (!bundled.resolve(name).exists()) {
-                out.resolve(name)
-                    .writeBytes(java.util.Base64.getMimeDecoder().decode(f.readText()))
-            }
-        }
-    }
-}
-tasks.named("preBuild") { dependsOn(decodeAudio) }
 
 dependencies {
     val composeBom = platform("androidx.compose:compose-bom:2024.12.01")
