@@ -106,3 +106,24 @@ dependencies {
     implementation("androidx.compose.material3:material3")
 }
 
+
+// Fail the build if the guild artwork did not make it into the APK, so a
+// cached/generated-assets hiccup cannot silently ship the plain skin.
+tasks.matching { it.name == "assembleDebug" || it.name == "bundleRelease" }
+    .configureEach {
+        doLast {
+            val apk = layout.buildDirectory
+                .file("outputs/apk/debug/app-debug.apk").get().asFile
+            if (apk.exists()) {
+                val names = java.util.zip.ZipFile(apk).use { zip ->
+                    zip.entries().toList().map { it.name }
+                }
+                check("assets/art/guild-hero.webp" in names) {
+                    "guild artwork missing from APK: $names"
+                }
+                check("assets/art/dragon-celebration.webp" in names) {
+                    "dragon artwork missing from APK"
+                }
+            }
+        }
+    }
