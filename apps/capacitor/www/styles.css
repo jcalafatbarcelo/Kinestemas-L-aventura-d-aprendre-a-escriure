@@ -1,0 +1,162 @@
+/* Kinestemas: L'aventura d'aprendre a escriure — approved skin:
+   cheerful daytime guild for children, clean anime look, FLAT colours
+   only (no pictorial gradients), flat offset shadows, big square RPG
+   buttons, mission sheets with a light illustrated background pinned to
+   a honey-wood board. Palette: honey wood / light parchment / leaf
+   green / sky blue / amber; strong colours only where functional
+   (stroke-direction colours live in app.js). */
+:root{
+  --parchment:#fff3d6; --parchment2:#fffaf0; --honey:#c98a3d;
+  --wood:#a06a2c; --wood-dark:#6b4218; --leaf:#58a05c; --leaf-dark:#2f6b3a;
+  --sky:#a8dcf2; --sky-dark:#3d8fc2; --amber:#f2a81d; --ink:#3a2a18;
+  --purple:#6a4c93; /* child's own stroke: functional */
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{
+  margin:0;font-family:"Comic Sans MS","Chalkboard SE",system-ui,sans-serif;color:var(--ink);
+  /* flat illustrated backdrop: sky band, sun, hills (SVG shapes, no gradients) */
+  background-color:var(--parchment);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='760' height='240' viewBox='0 0 760 240'%3E%3Crect width='760' height='150' fill='%23a8dcf2'/%3E%3Ccircle cx='672' cy='52' r='34' fill='%23f2a81d'/%3E%3Ccircle cx='120' cy='46' r='22' fill='%23ffffff'/%3E%3Ccircle cx='152' cy='40' r='28' fill='%23ffffff'/%3E%3Ccircle cx='470' cy='36' r='18' fill='%23ffffff'/%3E%3Ccircle cx='496' cy='32' r='23' fill='%23ffffff'/%3E%3Cpath d='M0 150 Q190 96 380 150 T760 150 V240 H0 Z' fill='%2358a05c'/%3E%3Cpath d='M0 196 Q240 150 480 196 T760 196 V240 H0 Z' fill='%232f6b3a'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:top center;background-size:100% 240px;
+  min-height:100vh;
+}
+#app{max-width:760px;margin:0 auto;padding:14px 14px 40px}
+h1{font-size:clamp(1.5rem,6vw,2rem);margin:.2em 0;color:#fff;text-shadow:2px 2px 0 var(--leaf-dark)}
+h2{font-size:1.45rem;margin:.4em 0}
+.banner{
+  background:var(--leaf);color:#fff;border:3px solid var(--wood-dark);border-radius:6px;
+  padding:14px 16px;box-shadow:0 4px 0 var(--wood-dark);
+}
+.banner .sub{font-weight:700}
+.map-strip{font-size:1.5rem;letter-spacing:.35em;text-align:center;margin:10px 0 2px}
+/* Big square RPG / inventory-slot buttons, flat colour + flat shadow */
+.btn{
+  display:inline-flex;align-items:center;gap:.5em;justify-content:center;
+  font:inherit;font-weight:700;font-size:1.15rem;cursor:pointer;color:#fff;
+  background:var(--leaf);border:3px solid var(--wood-dark);border-radius:6px;
+  padding:14px 18px;min-height:56px;box-shadow:0 4px 0 var(--wood-dark);
+}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--wood-dark)}
+.btn.secondary{background:var(--parchment2);color:var(--ink)}
+.btn.gold{background:var(--amber);color:#3a2405}
+.btn:disabled{opacity:.45;cursor:default;transform:none}
+.btn.wide{width:100%}
+.slot{
+  background:var(--parchment2);border:3px solid var(--wood);border-radius:6px;
+  box-shadow:0 3px 0 var(--wood-dark);
+}
+/* The guild board: honey wood with flat plank lines, missions pinned on it */
+.board{
+  background-color:var(--honey);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='64'%3E%3Crect y='60' width='120' height='4' fill='%23a06a2c'/%3E%3Crect x='58' width='4' height='60' fill='%23a06a2c'/%3E%3C/svg%3E");
+  border:4px solid var(--wood-dark);border-radius:8px;padding:6px 14px 16px;
+  box-shadow:0 5px 0 var(--wood-dark);margin:10px 0 14px;
+}
+/* Mission sheet pinned to the board, light flat illustration per mission */
+.sheet{
+  position:relative;background:var(--parchment2);
+  border:3px solid var(--wood);border-radius:6px;padding:16px;margin:14px 0;
+  box-shadow:0 4px 0 var(--wood-dark);
+}
+.sheet::before{
+  content:"📌";position:absolute;top:-14px;left:50%;transform:translateX(-50%) rotate(-8deg);
+  font-size:1.4rem;
+}
+.mission{
+  display:flex;align-items:center;gap:14px;width:100%;text-align:left;cursor:pointer;font:inherit;
+  background-repeat:no-repeat;background-position:right bottom;background-size:180px 64px;
+}
+.mission-upper,.mission-lower,.mission-numbers,.mission-words{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='64' viewBox='0 0 180 64'%3E%3Crect width='180' height='40' fill='%23a8dcf2'/%3E%3Ccircle cx='152' cy='16' r='11' fill='%23f2a81d'/%3E%3Cpath d='M0 40 Q45 22 90 40 T180 40 V64 H0 Z' fill='%2358a05c'/%3E%3C/svg%3E");
+}
+.mission .drawing{font-size:2.6rem}
+.mission .name{font-size:1.5rem;font-weight:800}
+.mission .reward{color:#8a5a00;font-weight:700}
+.mission .go{margin-left:auto;font-size:1.8rem;color:var(--leaf-dark)}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.grid.words{grid-template-columns:repeat(2,1fr)}
+.tile{
+  min-height:104px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  cursor:pointer;font:inherit;padding:6px;position:relative;
+}
+.tile .glyph{font-size:2.3rem;font-weight:800;line-height:1.05}
+.tile .emoji{font-size:1.25rem}
+.level-legend{font-weight:700;color:var(--leaf-dark);text-align:center;margin:6px 0}
+.level-stars{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;font-size:.78rem;line-height:1.25}
+.level-stars .lv{background:var(--sky);border:2px solid var(--sky-dark);border-radius:4px;padding:1px 4px}
+.level-stars .lv.locked{background:var(--parchment);border-color:var(--wood)}
+.grid.words .tile{min-height:96px}
+.grid.words .tile .glyph{font-size:1.7rem}
+/* Difficulty picker: three big square buttons, lock + own stars per level */
+.level-picker{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0}
+.level-btn{
+  font:inherit;font-weight:800;cursor:pointer;color:var(--ink);
+  background:var(--parchment2);border:3px solid var(--wood);border-radius:6px;
+  padding:10px 6px;min-height:76px;box-shadow:0 4px 0 var(--wood-dark);
+  display:flex;flex-direction:column;align-items:center;gap:2px;
+}
+.level-btn .lv-icon{font-size:1.7rem;line-height:1}
+.level-btn .lv-name{font-size:1.1rem}
+.level-btn .lv-stars{font-size:.9rem;color:#b97a00}
+.level-btn.on{background:var(--sky);border-color:var(--sky-dark)}
+.level-btn.locked{opacity:.65}
+.level-btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--wood-dark)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.spacer{flex:1}
+.chip{
+  font:inherit;font-weight:700;cursor:pointer;padding:10px 16px;border-radius:6px;
+  border:3px solid var(--wood);background:var(--parchment2);color:var(--ink);
+  box-shadow:0 3px 0 var(--wood-dark);min-height:52px;
+}
+.chip.on{background:var(--leaf);color:#fff;border-color:var(--wood-dark)}
+.topbar{display:flex;align-items:center;gap:10px;margin:6px 0 12px}
+.back{font-size:1.5rem;padding:8px 14px}
+.avatar{font-size:3rem}
+input[type=text]{
+  font:inherit;font-size:1.2rem;padding:12px;border:3px solid var(--wood);
+  border-radius:6px;background:#fffdf6;width:100%;
+}
+.avatar-pick{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.avatar-pick button{
+  font-size:1.9rem;width:58px;height:58px;cursor:pointer;border-radius:6px;
+  border:3px solid var(--wood);background:var(--parchment2);box-shadow:0 3px 0 var(--wood-dark);
+}
+.avatar-pick button.on{background:var(--sky);border-color:var(--sky-dark)}
+/* Tracing board is the protagonist: full width, thick honey-wood frame,
+   flat sky/hills illustration behind the glyph */
+canvas#trace{
+  width:100%;aspect-ratio:1;display:block;touch-action:none;border-radius:6px;
+  background-color:#fffdf6;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='700' height='700' viewBox='0 0 700 700'%3E%3Crect width='700' height='120' fill='%23a8dcf2'/%3E%3Ccircle cx='624' cy='56' r='34' fill='%23f2a81d'/%3E%3Ccircle cx='96' cy='48' r='22' fill='%23ffffff'/%3E%3Ccircle cx='128' cy='42' r='27' fill='%23ffffff'/%3E%3Cpath d='M0 700 V640 Q175 596 350 640 T700 640 V700 Z' fill='%2358a05c'/%3E%3C/svg%3E");
+  background-size:cover;
+  border:5px solid var(--wood);box-shadow:0 5px 0 var(--wood-dark);
+}
+.word-progress{font-size:2rem;font-weight:800;text-align:center;letter-spacing:.15em;min-height:.4em}
+.word-progress .done{color:var(--leaf-dark)} .word-progress .now{color:var(--purple)}
+.word-progress .todo{color:#9b8b76}
+.speaker{width:84px;height:84px;font-size:2.4rem;border-radius:6px;flex:none}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:.95rem;margin:8px 2px}
+.legend i{display:inline-block;width:15px;height:15px;border-radius:3px;margin-right:4px;vertical-align:-2px;border:2px solid rgba(0,0,0,.25)}
+.feedback{font-size:1.2rem;font-weight:700;color:var(--purple);text-align:center;min-height:1.4em}
+.dialog-back{
+  position:fixed;inset:0;background:rgba(58,42,24,.55);display:flex;
+  align-items:center;justify-content:center;padding:12px;z-index:10;
+  overflow-y:auto;
+}
+.dialog{max-width:460px;width:100%;text-align:center;max-height:calc(100dvh - 24px);overflow-y:auto;margin:auto}
+.hero-dragon{display:block;width:min(220px,62vw);aspect-ratio:1;object-fit:contain;margin:4px auto;border:3px solid var(--wood);border-radius:6px;background:#ffe9a8}
+.best-mark{font-size:1rem;font-weight:800;color:var(--wood-dark);margin:.1em 0}
+.dialog .bigstars{font-size:clamp(2.4rem,14vw,3.4rem);color:#b97a00;letter-spacing:.08em;line-height:1.15}
+.celebration-level{font-size:1.3rem;font-weight:800;margin:.2em 0}
+.unlock-note{font-size:1.25rem;font-weight:800;color:var(--leaf-dark)}
+.celebration-actions{justify-content:center}
+.celebration-actions .btn{flex:1 1 150px}
+.history-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 4px;border-bottom:2px dashed var(--wood)}
+.muted{color:#6d5844}
+.arrow-note{color:var(--leaf-dark);font-weight:800}
+@media (max-width:420px){
+  .grid{grid-template-columns:repeat(3,1fr)}
+  .grid.words{grid-template-columns:repeat(2,1fr)}
+  .mission .drawing{font-size:2.1rem}
+  .speaker{width:72px;height:72px}
+}

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Magic wand writing a letter A -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,18 L66,72 L58,72 L54,54 L50,72 L42,72 Z M54,38 L51,48 L57,48 Z" />
+    <path
+        android:fillColor="#FFD54F"
+        android:pathData="M78,20 l2.5,6.5 L87,29 l-6.5,2.5 L78,38 l-2.5,-6.5 L69,29 l6.5,-2.5 Z" />
+    <path
+        android:strokeColor="#FFD54F"
+        android:strokeWidth="5"
+        android:strokeLineCap="round"
+        android:pathData="M70,80 L88,62" />
+</vector>

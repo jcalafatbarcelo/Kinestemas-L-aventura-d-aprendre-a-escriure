@@ -1,0 +1,26 @@
+{
+  "dependencies": {
+    "@capacitor/android": "^6.2.0",
+    "@capacitor/core": "^6.2.0"
+  },
+  "description": "Kinestemas: L'aventura d'aprendre a escriure — versión web/Capacitor: trazado de letras, números y palabras con kinestemas en catalán y español",
+  "devDependencies": {
+    "@capacitor/cli": "^6.2.0"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT",
+  "name": "kinestemas-capacitor",
+  "private": true,
+  "scripts": {
+    "android": "node scripts/prepare.mjs && npx cap sync android && npx cap open android",
+    "cap:add:android": "npx cap add android",
+    "cap:open": "npx cap open android",
+    "cap:sync": "node scripts/prepare.mjs && npx cap sync android",
+    "check": "node --check www/app.js && node scripts/prepare.mjs && node scripts/check.mjs",
+    "prepare": "node scripts/prepare.mjs",
+    "serve": "node scripts/prepare.mjs && node scripts/serve.mjs"
+  },
+  "version": "1.0.0"
+}

@@ -1,0 +1,876 @@
+"use strict";
+/* Kinestemas web/Capacitor version. Same data as the native Kotlin app:
+   data/letters.json + data/glyphs.json (synced from ../../shared by
+   scripts/prepare.mjs) and audio/*.mp3 decoded from the shared base64.
+   Profiles/progress live in localStorage; no network, no accounts. */
+
+const $ = (sel, el = document) => el.querySelector(sel);
+const app = typeof document !== "undefined" ? $("#app") : null;
+const AVATARS = ["🐉", "🦊", "🐱", "🦉", "🐸", "🦄", "🐼", "🚀"];
+const DIR_COLORS = { down: "#1565c0", right: "#2e9e4f", diagonal: "#8e44ad", curve: "#d32f2f", detail: "#f06292" };
+
+/* Difficulty levels, approved rules:
+   - easy   🌱 numbered circles + direction arrows
+   - medium ⚔️ numbered circles, no arrows
+   - hard   🐉 no arrows and no numbered circles
+   The aids only teach the order: tracing is free, with no guide star or
+   rail while playing. Medium unlocks per challenge/profile/language with
+   3 stars on easy, hard with 3 stars on medium. Each level keeps its own
+   best stars, while every attempt is recorded with its real stars. */
+const LEVELS = ["easy", "medium", "hard"];
+const LEVEL_ICONS = { easy: "🌱", medium: "⚔️", hard: "🐉" };
+const levelName = lv => ({
+  easy: t("Fàcil", "Fácil"), medium: t("Mitjà", "Medio"), hard: t("Difícil", "Difícil"),
+}[lv]);
+
+/* localStorage may be unavailable (Node tests, odd webviews): fall back to
+   an in-memory store so the pure logic stays importable and testable. */
+const store = (() => {
+  try {
+    if (typeof localStorage !== "undefined") {
+      localStorage.getItem("kinestemas.probe");
+      return localStorage;
+    }
+  } catch (e) { /* fall through */ }
+  const mem = new Map();
+  return {
+    getItem: k => (mem.has(k) ? mem.get(k) : null),
+    setItem: (k, v) => mem.set(k, String(v)),
+  };
+})();
+
+let DATA = null;      // letters.json
+let GLYPHS = null;    // glyphs.json
+let lang = store.getItem("kinestemas.lang") || "ca";
+let players = [];
+try { players = JSON.parse(store.getItem("kinestemas.players") || "[]"); } catch (e) { players = []; }
+if (!Array.isArray(players)) players = [];
+players = players.map(normalizePlayer).filter(Boolean);
+let currentId = Number(store.getItem("kinestemas.current") || -1);
+
+/* Old saves have progress keys "lang:MISSION:item" and attempts without a
+   level: those are the easy level and are kept exactly as they are. */
+function normalizePlayer(p) {
+  if (!p || typeof p !== "object" || p.id == null) return null;
+  p.name = String(p.name || "?");
+  p.avatar = AVATARS.includes(p.avatar) ? p.avatar : AVATARS[0];
+  if (!p.progress || typeof p.progress !== "object") p.progress = {};
+  if (!Array.isArray(p.attempts)) p.attempts = [];
+  if (!LEVELS.includes(p.level)) p.level = "easy";
+  return p;
+}
+let screen = { name: players.some(p => p.id === currentId) ? "home" : "profiles" };
+
+const t = (ca, es) => (lang === "ca" ? ca : es);
+const player = () => players.find(p => p.id === currentId) || null;
+function persist() {
+  store.setItem("kinestemas.players", JSON.stringify(players));
+  store.setItem("kinestemas.current", String(currentId));
+  store.setItem("kinestemas.lang", lang);
+}
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+function totalStars(p, lg, level = null) {
+  return Object.entries(p.progress)
+    .filter(([k]) => k.startsWith(lg + ":"))
+    .filter(([k]) => level === null || keyLevel(k) === level)
+    .reduce((a, [, v]) => a + (Number(v) || 0), 0);
+}
+/* Easy keeps the legacy key without suffix, so progress saved before
+   difficulty existed is preserved as easy. Medium/hard add ":level". */
+function progressKey(lg, mission, item, level = "easy") {
+  return level === "easy"
+    ? `${lg}:${mission}:${item}`
+    : `${lg}:${mission}:${item}:${level}`;
+}
+function keyLevel(key) {
+  const last = key.split(":").pop();
+  return LEVELS.includes(last) && last !== "easy" ? last : "easy";
+}
+function starsAt(p, lg, mission, item, level = "easy") {
+  return Number(p.progress[progressKey(lg, mission, item, level)]) || 0;
+}
+function starsFor(p, mission, item, level = "easy") {
+  return starsAt(p, lang, mission, item, level);
+}
+/* Unlock is per challenge + profile + language: 3 stars on the previous
+   level of this very item. Easy is always open. */
+function isUnlocked(p, lg, mission, item, level) {
+  const i = LEVELS.indexOf(level);
+  if (i <= 0) return true;
+  return starsAt(p, lg, mission, item, LEVELS[i - 1]) >= 3;
+}
+function highestUnlocked(p, lg, mission, item) {
+  let best = "easy";
+  for (const lv of LEVELS) if (isUnlocked(p, lg, mission, item, lv)) best = lv;
+  return best;
+}
+function order() { return lang === "ca" ? DATA.order_ca : DATA.order_es; }
+function letterInfo(ch) {
+  const upper = ch.toUpperCase();
+  const base = { À: "A", Á: "A", È: "E", É: "E", Ì: "I", Í: "I", Ò: "O", Ó: "O", Ù: "U", Ú: "U", Ü: "U", Ï: "I" }[upper] || upper;
+  return DATA.letters.find(l => l.letter === base) || null;
+}
+function missionItems(mission) {
+  if (mission === "UPPER") return order();
+  if (mission === "LOWER") return order().map(s => s.toLowerCase());
+  if (mission === "NUMBERS") return "0123456789".split("");
+  return DATA.words[lang];
+}
+function groupLabel(g) {
+  return {
+    vocales: t("Vocals", "Vocales"),
+    continuos: t("Sons continus", "Sonidos continuos"),
+    forzados: t("Sons forçats", "Sonidos forzados"),
+    breves: t("Sons breus", "Sonidos breves"),
+    especiales: t("Especials", "Especiales"),
+  }[g] || g;
+}
+
+/* ---------------- glyph geometry (mirrors Glyphs.kt) ---------------- */
+function glyphStrokes(ch) {
+  if (GLYPHS[ch]) return GLYPHS[ch];
+  const accents = { à: "a", á: "a", è: "e", é: "e", ì: "i", í: "i", ò: "o", ó: "o", ù: "u", ú: "u", ü: "u", ï: "i" };
+  if (accents[ch]) {
+    const grave = "àèìòù".includes(ch);
+    return [...GLYPHS[accents[ch]], grave ? [[42, 6], [58, 16]] : [[58, 6], [42, 16]]];
+  }
+  return GLYPHS[ch.toUpperCase()] || [[[50, 15], [50, 85]]];
+}
+function pathLength(stroke) {
+  let total = 0;
+  for (let i = 1; i < stroke.length; i++)
+    total += Math.hypot(stroke[i][0] - stroke[i - 1][0], stroke[i][1] - stroke[i - 1][1]);
+  return total;
+}
+function sample(stroke, count) {
+  if (stroke.length < 2 || count < 2) return stroke;
+  const total = pathLength(stroke);
+  if (!total) return Array.from({ length: count }, () => stroke[0]);
+  const out = [];
+  let seg = 1, segStart = 0;
+  let segLen = Math.hypot(stroke[1][0] - stroke[0][0], stroke[1][1] - stroke[0][1]);
+  for (let i = 0; i < count; i++) {
+    const d = (total * i) / (count - 1);
+    while (seg < stroke.length - 1 && segStart + segLen < d) {
+      segStart += segLen; seg++;
+      segLen = Math.hypot(stroke[seg][0] - stroke[seg - 1][0], stroke[seg][1] - stroke[seg - 1][1]);
+    }
+    const k = segLen ? Math.min(1, Math.max(0, (d - segStart) / segLen)) : 0;
+    out.push([
+      stroke[seg - 1][0] + (stroke[seg][0] - stroke[seg - 1][0]) * k,
+      stroke[seg - 1][1] + (stroke[seg][1] - stroke[seg - 1][1]) * k,
+    ]);
+  }
+  return out;
+}
+function direction(stroke) {
+  if (stroke.length < 2) return "detail";
+  const dx = stroke[stroke.length - 1][0] - stroke[0][0];
+  const dy = stroke[stroke.length - 1][1] - stroke[0][1];
+  const len = pathLength(stroke);
+  const straight = Math.hypot(dx, dy);
+  if (len > 1.45 * straight && len > 40) return "curve";
+  if (len < 26) return "detail";
+  if (dy > 18 && Math.abs(dy) > 1.8 * Math.abs(dx)) return "down";
+  if (dx > 18 && Math.abs(dx) > 1.8 * Math.abs(dy)) return "right";
+  return "diagonal";
+}
+function badgePositions(strokes) {
+  const pts = strokes.map(s => [...s[0]]);
+  for (let iter = 0; iter < 60; iter++) {
+    for (let i = 0; i < pts.length; i++) {
+      for (let j = i + 1; j < pts.length; j++) {
+        const dx = pts[j][0] - pts[i][0], dy = pts[j][1] - pts[i][1];
+        const d = Math.hypot(dx, dy);
+        if (d < 16) {
+          const push = (16 - d) / 2 + 0.1;
+          const ux = d < 0.01 ? 1 : dx / d, uy = d < 0.01 ? 0 : dy / d;
+          pts[i] = [clamp(pts[i][0] - ux * push, 8, 92), clamp(pts[i][1] - uy * push, 8, 92)];
+          pts[j] = [clamp(pts[j][0] + ux * push, 8, 92), clamp(pts[j][1] + uy * push, 8, 92)];
+        }
+      }
+    }
+  }
+  return pts;
+}
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+
+/* Free-tracing score. The child's real ink is judged after the attempt:
+   closeness/coverage, stroke order, stroke direction and extra travel.
+   Points are resampled by arc length, so drawing slowly, stopping at the
+   end of a stroke or continuing well into the next one is never punished
+   merely for producing more pointer events. Starting with stroke 2 or
+   reversing a stroke costs a star even when the geometry is perfect. */
+function resampleStroke(stroke, spacing = 3) {
+  if (!stroke.length) return [];
+  if (stroke.length === 1) return [stroke[0]];
+  return sample(stroke, Math.max(2, Math.round(pathLength(stroke) / spacing) + 1));
+}
+function scoreGlyph(strokes, userStrokes) {
+  const cleanUser = userStrokes.filter(s => s && s.length);
+  const rawUserPts = cleanUser.flat();
+  const userLength = cleanUser.reduce((a, s) => a + pathLength(s), 0);
+  const targetLength = strokes.reduce((a, s) => a + pathLength(s), 0);
+  if (rawUserPts.length < 8 || userLength < 8 || !targetLength) return 0;
+
+  const targetSamples = strokes.map(s =>
+    sample(s, Math.max(8, Math.round(pathLength(s) / 3))));
+  const userSamples = cleanUser.map(s => resampleStroke(s));
+  const targetPts = targetSamples.flat();
+  const userPts = userSamples.flat();
+  const nearest = (p, pts) => Math.min(...pts.map(q => Math.hypot(p[0] - q[0], p[1] - q[1])));
+  const coverage = targetPts.filter(p => nearest(p, userPts) <= 10).length / targetPts.length;
+  const precision = userPts.filter(p => nearest(p, targetPts) <= 11).length / userPts.length;
+  let score = 0.62 * coverage + 0.38 * precision;
+
+  // Match each performed stroke to at most one guide stroke, best first.
+  // This preserves the order in which the child actually drew them.
+  const pairs = [];
+  strokes.forEach((target, targetIndex) => {
+    cleanUser.forEach((user, userIndex) => {
+      const tPts = targetSamples[targetIndex];
+      const uPts = userSamples[userIndex];
+      const cov = tPts.filter(p => nearest(p, uPts) <= 10).length / tPts.length;
+      const prec = uPts.filter(p => nearest(p, tPts) <= 11).length / uPts.length;
+      const quality = 0.55 * cov + 0.45 * prec;
+      if (quality < 0.30) return;
+      const forward = Math.hypot(user[0][0] - target[0][0], user[0][1] - target[0][1]) +
+        Math.hypot(user[user.length - 1][0] - target[target.length - 1][0],
+          user[user.length - 1][1] - target[target.length - 1][1]);
+      const backward = Math.hypot(user[0][0] - target[target.length - 1][0],
+          user[0][1] - target[target.length - 1][1]) +
+        Math.hypot(user[user.length - 1][0] - target[0][0],
+          user[user.length - 1][1] - target[0][1]);
+      const userDisplacement = Math.hypot(
+        user[user.length - 1][0] - user[0][0],
+        user[user.length - 1][1] - user[0][1]);
+      const reversed = pathLength(target) >= 15 && userDisplacement >= 10 &&
+        backward + 8 < forward;
+      pairs.push({ targetIndex, userIndex, quality, reversed });
+    });
+  });
+  pairs.sort((a, b) => b.quality - a.quality);
+  const usedTargets = new Set();
+  const usedUsers = new Set();
+  const matched = [];
+  for (const pair of pairs) {
+    if (usedTargets.has(pair.targetIndex) || usedUsers.has(pair.userIndex)) continue;
+    usedTargets.add(pair.targetIndex);
+    usedUsers.add(pair.userIndex);
+    matched.push(pair);
+  }
+  matched.sort((a, b) => a.userIndex - b.userIndex);
+
+  let inversions = 0;
+  let orderPairs = 0;
+  for (let i = 0; i < matched.length; i++) {
+    for (let j = i + 1; j < matched.length; j++) {
+      orderPairs++;
+      if (matched[i].targetIndex > matched[j].targetIndex) inversions++;
+    }
+  }
+  if (inversions) score -= 0.22 + 0.04 * (inversions / Math.max(1, orderPairs));
+
+  const reversedLength = matched
+    .filter(p => p.reversed)
+    .reduce((a, p) => a + pathLength(strokes[p.targetIndex]), 0);
+  if (reversedLength) score -= 0.22 + 0.08 * (reversedLength / targetLength);
+
+  const unmatchedLength = cleanUser
+    .filter((_, i) => !usedUsers.has(i))
+    .reduce((a, s) => a + pathLength(s), 0);
+  score -= 0.18 * (unmatchedLength / Math.max(1, userLength));
+
+  const extraRatio = userLength / targetLength;
+  if (extraRatio > 1.35) score -= Math.min(0.25, (extraRatio - 1.35) * 0.25);
+  return clamp(score, 0, 1);
+}
+const starsForScore = s => (s >= 0.8 ? 3 : s >= 0.6 ? 2 : s >= 0.4 ? 1 : 0);
+
+/* ---------------- screens ---------------- */
+function render() {
+  ({ profiles: renderProfiles, home: renderHome, grid: renderGrid,
+     trace: renderTrace, history: renderHistory, about: renderAbout }[screen.name])();
+}
+function go(name, extra = {}) { screen = { name, ...extra }; render(); window.scrollTo(0, 0); }
+
+function renderProfiles() {
+  app.innerHTML = `
+    <div class="banner">
+      <h1>🧙 Kinestemas: L'aventura d'aprendre a escriure</h1>
+      <div class="sub">${t("🏰 Gremi d'aventurers", "🏰 Gremio de aventureros")}</div>
+    </div>
+    <div class="map-strip" aria-hidden="true">🗺️ ⛰️ 🌲 🏰 🌲 ⛰️ 🧭</div>
+    <h2>${t("Qui juga avui? ➤", "¿Quién juega hoy? ➤")}</h2>
+    ${players.map(p => `
+      <div class="sheet row" data-pick="${p.id}" role="button" style="cursor:pointer">
+        <span class="avatar">${p.avatar}</span>
+        <span style="flex:1"><strong style="font-size:1.5rem">${esc(p.name)}</strong><br>
+        ⭐ ${totalStars(p, "ca") + totalStars(p, "es")}</span>
+        <button class="btn secondary" data-edit="${p.id}" aria-label="edit">✏️</button>
+        <button class="btn secondary" data-del="${p.id}" aria-label="delete">🗑️</button>
+      </div>`).join("")}
+    <button class="btn wide" id="new-player">➕ ${t("Nou jugador", "Nuevo jugador")}</button>`;
+  app.querySelectorAll("[data-pick]").forEach(el =>
+    el.addEventListener("click", e => {
+      if (e.target.closest("[data-edit],[data-del]")) return;
+      currentId = Number(el.dataset.pick); persist(); go("home");
+    }));
+  app.querySelectorAll("[data-edit]").forEach(el =>
+    el.addEventListener("click", () => playerDialog(players.find(p => p.id == el.dataset.edit))));
+  app.querySelectorAll("[data-del]").forEach(el =>
+    el.addEventListener("click", () => {
+      const victim = players.find(p => p.id == el.dataset.del);
+      if (victim && !confirm(t(
+        `Segur que vols esborrar ${victim.name} i les seves estrelles?`,
+        `¿Seguro que quieres borrar a ${victim.name} y sus estrellas?`))) return;
+      players = players.filter(p => p.id != el.dataset.del);
+      if (currentId == el.dataset.del) currentId = -1;
+      persist(); render();
+    }));
+  $("#new-player").addEventListener("click", () => playerDialog(null));
+  if (!players.length) playerDialog(null);
+}
+
+function playerDialog(existing) {
+  let avatar = existing ? existing.avatar : AVATARS[0];
+  const back = document.createElement("div");
+  back.className = "dialog-back";
+  back.innerHTML = `
+    <div class="sheet dialog">
+      <h2>${existing ? t("Editar jugador", "Editar jugador") : t("Nou jugador", "Nuevo jugador")}</h2>
+      <input type="text" id="p-name" placeholder="${t("Nom", "Nombre")}"
+             value="${existing ? esc(existing.name) : ""}" maxlength="24">
+      <div class="avatar-pick">
+        ${AVATARS.map(a => `<button data-avatar="${a}" class="${a === avatar ? "on" : ""}">${a}</button>`).join("")}
+      </div>
+      <div class="row">
+        <button class="btn secondary" id="p-cancel" style="flex:1">${t("Cancel·la", "Cancelar")}</button>
+        <button class="btn" id="p-save" style="flex:1">💾 ${t("Desa", "Guardar")}</button>
+      </div>
+    </div>`;
+  document.body.appendChild(back);
+  back.querySelectorAll("[data-avatar]").forEach(b =>
+    b.addEventListener("click", () => {
+      avatar = b.dataset.avatar;
+      back.querySelectorAll("[data-avatar]").forEach(x => x.classList.toggle("on", x === b));
+    }));
+  $("#p-cancel", back).addEventListener("click", () => back.remove());
+  $("#p-save", back).addEventListener("click", () => {
+    const name = $("#p-name", back).value.trim();
+    if (!name) return;
+    if (existing) { existing.name = name; existing.avatar = avatar; }
+    else {
+      const p = { id: Date.now(), name, avatar, progress: {}, attempts: [], level: "easy" };
+      players.push(p); currentId = p.id;
+    }
+    persist(); back.remove();
+    if (existing) render(); else go("home");
+  });
+  $("#p-name", back).focus();
+}
+
+function renderHome() {
+  const p = player();
+  if (!p) return go("profiles");
+  const missions = [
+    ["UPPER", "🔠", t("Majúscules", "Mayúsculas"), "🛡️"],
+    ["LOWER", "🔡", t("Minúscules", "Minúsculas"), "🗡️"],
+    ["NUMBERS", "🔢", t("Números", "Números"), "💎"],
+    ["WORDS", "📚", t("Paraules", "Palabras"), "📜"],
+  ];
+  app.innerHTML = `
+    <div class="banner row">
+      <span class="avatar">${p.avatar}</span>
+      <span style="flex:1"><strong style="font-size:1.6rem">${t(`Hola, ${esc(p.name)}!`, `¡Hola, ${esc(p.name)}!`)}</strong><br>
+      ⭐ ${totalStars(p, lang)} · 🏰 ${t("Gremi d'aventurers", "Gremio de aventureros")}</span>
+      <button class="btn gold" id="profiles" aria-label="players">👥</button>
+    </div>
+    <div class="map-strip" aria-hidden="true">🌲 ➤ ⛰️ ➤ 🏰 ➤ 🐉</div>
+    <div class="row" style="margin:12px 0">
+      <button class="chip ${lang === "ca" ? "on" : ""}" data-lang="ca">Català</button>
+      <button class="chip ${lang === "es" ? "on" : ""}" data-lang="es">Español</button>
+    </div>
+    <h2>${t("Tria una missió del tauler ➤", "Elige una misión del tablón ➤")}</h2>
+    <div class="board">
+    ${missions.map(([m, drawing, name, reward]) => {
+      const items = missionItems(m);
+      const done = items.filter(it => LEVELS.some(lv => starsFor(p, m, it, lv) > 0)).length;
+      return `
+      <button class="sheet mission mission-${m.toLowerCase()}" data-mission="${m}">
+        <span class="drawing">${drawing}</span>
+        <span><span class="name">${name}</span><br>
+        <span class="reward">${reward} ${t("Recompensa", "Recompensa")}: ⭐⭐⭐ · ${done}/${items.length}</span></span>
+        <span class="go">➤</span>
+      </button>`;
+    }).join("")}
+    </div>
+    <p class="muted" style="text-align:center">${LEVELS.map(lv =>
+      `${LEVEL_ICONS[lv]} ${levelName(lv)}: ⭐ ${totalStars(p, lang, lv)}`).join(" · ")}
+      <br>${t("Aconsegueix 3 ⭐ per desbloquejar el nivell següent de cada repte 🔓",
+               "Consigue 3 ⭐ para desbloquear el siguiente nivel de cada reto 🔓")}</p>
+    <button class="btn secondary wide" id="history">📜 ${t("La meva història", "Mi historia")} ➤</button>
+    <p style="text-align:center"><button class="chip" id="about">ℹ️ ${t("Sobre l'app i llicències", "Sobre la app y licencias")}</button></p>`;
+  app.querySelectorAll("[data-lang]").forEach(b =>
+    b.addEventListener("click", () => { lang = b.dataset.lang; persist(); render(); }));
+  app.querySelectorAll("[data-mission]").forEach(b =>
+    b.addEventListener("click", () => go("grid", { mission: b.dataset.mission })));
+  $("#profiles").addEventListener("click", () => go("profiles"));
+  $("#history").addEventListener("click", () => go("history"));
+  $("#about").addEventListener("click", () => go("about"));
+}
+
+function renderGrid() {
+  const p = player();
+  const mission = screen.mission;
+  const titles = {
+    UPPER: t("🔠 Majúscules", "🔠 Mayúsculas"),
+    LOWER: t("🔡 Minúscules", "🔡 Minúsculas"),
+    NUMBERS: t("🔢 Números", "🔢 Números"),
+    WORDS: t("📚 Paraules", "📚 Palabras"),
+  };
+  const items = missionItems(mission);
+  app.innerHTML = `
+    <div class="topbar">
+      <button class="btn secondary back" id="back">⬅️</button>
+      <h2 style="margin:0">${titles[mission]}</h2>
+    </div>
+    ${mission === "UPPER" || mission === "LOWER"
+      ? `<p class="muted">${t(
+          "Ordre dels kinestemes ➤ vocals, continus, forçats, breus i especials.",
+          "Orden de los kinestemas ➤ vocales, continuos, forzados, breves y especiales.")}</p>`
+      : ""}
+    <p class="level-legend">${LEVELS.map(lv => `${LEVEL_ICONS[lv]} ${levelName(lv)}`).join(" · ")}
+      · 🔒 ${t("3 ⭐ per desbloquejar", "3 ⭐ para desbloquear")}</p>
+    <div class="grid ${mission === "WORDS" ? "words" : ""}">
+      ${items.map(item => {
+        const info = letterInfo(item);
+        const perLevel = LEVELS.map(lv => {
+          if (!isUnlocked(p, lang, mission, item, lv))
+            return `<span class="lv locked" title="${levelName(lv)}">🔒</span>`;
+          const s = starsFor(p, mission, item, lv);
+          return `<span class="lv" title="${levelName(lv)}">${LEVEL_ICONS[lv]}${s ? "⭐".repeat(s) : "☆"}</span>`;
+        }).join("");
+        return `<button class="slot tile" data-item="${esc(item)}">
+          ${info && mission !== "WORDS" ? `<span class="emoji">${info.emoji}</span>` : ""}
+          <span class="glyph">${esc(item)}</span>
+          <span class="level-stars">${perLevel}</span>
+        </button>`;
+      }).join("")}
+    </div>`;
+  $("#back").addEventListener("click", () => go("home"));
+  app.querySelectorAll("[data-item]").forEach(b =>
+    b.addEventListener("click", () => go("trace", { mission, item: b.dataset.item })));
+}
+
+function renderTrace() {
+  const p = player();
+  const { mission, item } = screen;
+  /* Start on the requested/preferred level when it is unlocked for this
+     challenge, otherwise on the highest level already unlocked. */
+  let level = [screen.level, p.level].find(lv =>
+    LEVELS.includes(lv) && isUnlocked(p, lang, mission, item, lv))
+    || highestUnlocked(p, lang, mission, item);
+  const glyphs = [...item];
+  let glyphIndex = 0;
+  let userStrokes = [];
+  let current = null;
+  let scores = [];
+  let finished = false;
+  let demoStart = null;
+  let audio = null;
+
+  const title = mission === "NUMBERS"
+    ? `🔢 ${item} · ${DATA.digits[lang][Number(item)]}`
+    : mission === "WORDS" ? `📚 ${esc(item)}`
+    : `${letterInfo(item)?.emoji || ""} ${esc(item)} · ${letterInfo(item)?.["name_" + lang] || ""}`;
+
+  app.innerHTML = `
+    <div class="topbar">
+      <button class="btn secondary back" id="back">⬅️</button>
+      <h2 style="margin:0">${title}</h2>
+    </div>
+    <div class="level-picker" id="level-picker" role="group"
+         aria-label="${t("Nivell de dificultat", "Nivel de dificultad")}"></div>
+    <div class="word-progress" id="word-progress"></div>
+    <canvas id="trace" width="700" height="700"></canvas>
+    <div class="row" style="margin-top:12px">
+      <button class="btn secondary" id="demo" style="flex:1">🪄 ${t("Mira com es fa", "Mira cómo se hace")}</button>
+      <button class="btn secondary" id="clear" style="flex:1">🧽 ${t("Esborra", "Borrar")}</button>
+    </div>
+    <button class="btn wide" id="done" style="margin-top:10px" disabled></button>
+    <p class="feedback" id="feedback"></p>
+    <div id="panel"></div>`;
+
+  const canvas = $("#trace");
+  const ctx = canvas.getContext("2d");
+  const doneBtn = $("#done");
+
+  function strokes() { return glyphStrokes(glyphs[glyphIndex]); }
+  function renderLevelPicker() {
+    $("#level-picker").innerHTML = LEVELS.map(lv => {
+      const unlocked = isUnlocked(p, lang, mission, item, lv);
+      const s = starsFor(p, mission, item, lv);
+      return `<button class="level-btn ${lv === level ? "on" : ""} ${unlocked ? "" : "locked"}"
+        data-level="${lv}" aria-pressed="${lv === level}">
+        <span class="lv-icon">${unlocked ? LEVEL_ICONS[lv] : "🔒"}</span>
+        <span class="lv-name">${levelName(lv)}</span>
+        <span class="lv-stars">${unlocked ? "⭐".repeat(s) + "☆".repeat(3 - s) : "🔒"}</span>
+      </button>`;
+    }).join("");
+    app.querySelectorAll("[data-level]").forEach(b =>
+      b.addEventListener("click", () => {
+        const lv = b.dataset.level;
+        if (!isUnlocked(p, lang, mission, item, lv)) {
+          const prev = LEVELS[LEVELS.indexOf(lv) - 1];
+          $("#feedback").textContent = t(
+            `🔒 Aconsegueix 3 ⭐ en ${levelName(prev).toLowerCase()} per desbloquejar ${levelName(lv).toLowerCase()}!`,
+            `🔒 ¡Consigue 3 ⭐ en ${levelName(prev).toLowerCase()} para desbloquear ${levelName(lv).toLowerCase()}!`);
+          return;
+        }
+        if (lv === level) return;
+        level = lv; p.level = lv; persist();
+        glyphIndex = 0; userStrokes = []; current = null; scores = [];
+        finished = false; demoStart = null;
+        $("#feedback").textContent = "";
+        updateChrome(); draw();
+      }));
+  }
+  function updateChrome() {
+    renderLevelPicker();
+    $("#word-progress").innerHTML = glyphs.length > 1
+      ? glyphs.map((c, i) =>
+          `<span class="${i < glyphIndex ? "done" : i === glyphIndex ? "now" : "todo"}">${esc(c)}</span>`).join("")
+      : "";
+    doneBtn.textContent = glyphIndex < glyphs.length - 1
+      ? `${t("Següent lletra", "Siguiente letra")} ➡️`
+      : `✅ ${t("He acabat!", "¡He terminado!")}`;
+    doneBtn.disabled = finished || userStrokes.length === 0;
+    renderPanel();
+  }
+  function renderPanel() {
+    const info = letterInfo(glyphs[glyphIndex]);
+    const panel = $("#panel");
+    if (mission === "NUMBERS") {
+      const n = Number(item);
+      panel.innerHTML = `<p style="font-size:2rem;text-align:center">${"⭐".repeat(n) || "🚫⭐"}</p>`;
+      return;
+    }
+    if (!info) { panel.innerHTML = ""; return; }
+    const gesture = info["gesture_" + lang];
+    panel.innerHTML = `
+      <div class="sheet row">
+        <div style="flex:1">
+          <strong style="font-size:1.4rem">${info.emoji} ${esc(glyphs[glyphIndex].toUpperCase())} · ${esc(info["name_" + lang])}${info.sound ? ` · «${esc(info.sound)}»` : ""}</strong>
+          <p>✋ ${esc(gesture[0].toUpperCase() + gesture.slice(1))}.</p>
+          <p><strong style="color:var(--leaf-dark)">${t("Exemple", "Ejemplo")}: ${esc(info["example_" + lang])}</strong></p>
+          <p class="muted">${t("Grup", "Grupo")}: ${groupLabel(info.group)}</p>
+        </div>
+        <button class="btn gold speaker" id="speaker" aria-label="audio">🔊</button>
+      </div>
+      <div class="legend">
+        ${Object.entries(DIR_COLORS).map(([dir, color]) =>
+          `<span><i style="background:${color}"></i>${{
+            down: t("baixa", "baja"), right: t("dreta", "derecha"),
+            diagonal: "diagonal", curve: t("corba", "curva"), detail: t("detall", "detalle"),
+          }[dir]}</span>`).join("")}
+      </div>`;
+    $("#speaker").addEventListener("click", () => {
+      /* Ç only has a Catalan audio and Ñ only a Spanish one: fall back to
+         the other language so the speaker works for every letter. */
+      const name = info["audio_" + lang] || info.audio_ca || info.audio_es;
+      if (!name) return;
+      if (audio && !audio.paused) { audio.pause(); $("#speaker").textContent = "🔊"; return; }
+      audio = new Audio(`audio/${name}.mp3`);
+      const reset = () => { const b = $("#speaker"); if (b) b.textContent = "🔊"; };
+      audio.addEventListener("ended", reset);
+      audio.addEventListener("error", () => {
+        reset();
+        $("#feedback").textContent = t(
+          "🔇 Encara no hi ha àudio per a aquesta lletra.",
+          "🔇 Todavía no hay audio para esta letra.");
+      });
+      audio.play().then(() => { $("#speaker").textContent = "⏹️"; }).catch(() => {
+        reset();
+        $("#feedback").textContent = t(
+          "🔇 Encara no hi ha àudio per a aquesta lletra.",
+          "🔇 Todavía no hay audio para esta letra.");
+      });
+    });
+  }
+
+  function draw(now = performance.now()) {
+    const W = canvas.width, scale = W / 100;
+    const X = p => [p[0] * scale, p[1] * scale];
+    ctx.clearRect(0, 0, W, W);
+    const drawStroke = (pts, color, width, alpha = 1) => {
+      if (pts.length < 2) return;
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width * scale;
+      ctx.lineCap = "round"; ctx.lineJoin = "round";
+      ctx.beginPath();
+      pts.forEach((p, i) => { const [x, y] = X(p); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
+      ctx.stroke();
+      ctx.restore();
+    };
+    const sts = strokes();
+    sts.forEach(stroke => {
+      const color = DIR_COLORS[direction(stroke)];
+      drawStroke(stroke, color, 11, 0.16);
+      drawStroke(stroke, color, 2.2, 0.65);
+      if (level !== "easy") return; // medium/hard: no direction arrows
+      // direction arrow
+      const samples = sample(stroke, 40);
+      const idx = clamp(Math.round(samples.length * 0.38), 1, samples.length - 2);
+      const at = samples[idx], ahead = samples[idx + 1];
+      const ang = Math.atan2(ahead[1] - at[1], ahead[0] - at[0]);
+      const [tx, ty] = X(at);
+      ctx.strokeStyle = color; ctx.lineWidth = 1.6 * scale; ctx.lineCap = "round";
+      for (const side of [2.6, -2.6]) {
+        ctx.beginPath();
+        ctx.moveTo(tx, ty);
+        ctx.lineTo(tx + 4.5 * scale * Math.cos(ang + side), ty + 4.5 * scale * Math.sin(ang + side));
+        ctx.stroke();
+      }
+    });
+    // Numbered start badges (non-overlapping): easy/medium only. They teach
+    // the order but never constrain the finger; there is no guide star.
+    const badges = level === "hard" ? [] : badgePositions(sts);
+    badges.forEach((pos, i) => {
+      const color = DIR_COLORS[direction(sts[i])];
+      const [x, y] = X(pos);
+      ctx.beginPath(); ctx.arc(x, y, 7 * scale, 0, Math.PI * 2);
+      ctx.fillStyle = "#fff"; ctx.fill();
+      ctx.lineWidth = 1.4 * scale; ctx.strokeStyle = color; ctx.stroke();
+      const [sx, sy] = X(sts[i][0]);
+      ctx.beginPath(); ctx.arc(sx, sy, 1.6 * scale, 0, Math.PI * 2);
+      ctx.fillStyle = color; ctx.fill();
+      ctx.fillStyle = color;
+      ctx.font = `bold ${8.5 * scale}px system-ui`;
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(String(i + 1), x, y + 0.4 * scale);
+    });
+    // demo
+    if (demoStart !== null) {
+      const duration = 900 * sts.length;
+      const progress = Math.min(1, (now - demoStart) / duration);
+      let remaining = sts.reduce((a, s) => a + pathLength(s), 0) * progress;
+      
+      for (const stroke of sts) {
+        if (remaining <= 0) break;
+        const len = pathLength(stroke);
+        const pts = sample(stroke, 60);
+        const shown = pts.slice(0, Math.max(2, Math.round(pts.length * Math.min(1, remaining / len))));
+        drawStroke(shown, "#6a4c93", 4.5);
+        remaining -= len;
+      }
+      if (progress < 1) requestAnimationFrame(draw);
+      else setTimeout(() => { demoStart = null; draw(); }, 400);
+    }
+    // child's strokes
+    [...userStrokes, ...(current ? [current] : [])].forEach(s =>
+      drawStroke(s, "rgba(106,76,147,.9)", 4.5));
+  }
+
+  function toGlyph(e) {
+    const r = canvas.getBoundingClientRect();
+    return [
+      clamp(((e.clientX - r.left) / r.width) * 100, 0, 100),
+      clamp(((e.clientY - r.top) / r.height) * 100, 0, 100),
+    ];
+  }
+  canvas.addEventListener("pointerdown", e => {
+    if (finished) return;
+    canvas.setPointerCapture(e.pointerId);
+    current = [toGlyph(e)];
+    draw();
+  });
+  canvas.addEventListener("pointermove", e => {
+    if (!current) return;
+    const p = toGlyph(e);
+    const last = current[current.length - 1];
+    if (Math.hypot(p[0] - last[0], p[1] - last[1]) > 0.8) { current.push(p); draw(); }
+  });
+  const endStroke = () => {
+    if (current && current.length > 1) userStrokes.push(current);
+    current = null;
+    updateChrome(); draw();
+  };
+  canvas.addEventListener("pointerup", endStroke);
+  canvas.addEventListener("pointercancel", endStroke);
+
+  $("#back").addEventListener("click", () => go("grid", { mission }));
+  $("#clear").addEventListener("click", () => {
+    userStrokes = []; current = null; $("#feedback").textContent = "";
+    updateChrome(); draw();
+  });
+  $("#demo").addEventListener("click", () => { demoStart = performance.now(); draw(); });
+  doneBtn.addEventListener("click", () => {
+    const score = scoreGlyph(strokes(), userStrokes);
+    const stars = starsForScore(score);
+    if (stars === 0) {
+      $("#feedback").textContent = level === "easy"
+        ? t("Gairebé! Segueix els números i les fletxes ➤ i torna-ho a provar 💪",
+            "¡Casi! Sigue los números y las flechas ➤ e inténtalo otra vez 💪")
+        : level === "medium"
+        ? t("Gairebé! Segueix els números en ordre i torna-ho a provar 💪",
+            "¡Casi! Sigue los números en orden e inténtalo otra vez 💪")
+        : t("Gairebé! Mira la varita 🪄 i torna-ho a provar 💪",
+            "¡Casi! Mira la varita 🪄 e inténtalo otra vez 💪");
+      return;
+    }
+    scores.push(score);
+    if (glyphIndex < glyphs.length - 1) {
+      glyphIndex++; userStrokes = []; current = null;
+      $("#feedback").textContent = "";
+      updateChrome(); draw();
+      return;
+    }
+    finished = true;
+    // The celebration always judges this attempt. A weaker repeat is
+    // shown honestly, while the stored best below never goes down.
+    let overall = Math.max(1, starsForScore(scores.reduce((a, b) => a + b, 0) / scores.length));
+    if (overall === 3 && scores.some(score => score < 0.8)) overall = 2;
+    const nextLevel = LEVELS[LEVELS.indexOf(level) + 1] || null;
+    const wasLocked = nextLevel && !isUnlocked(p, lang, mission, item, nextLevel);
+    const key = progressKey(lang, mission, item, level);
+    const bestBefore = Number(p.progress[key]) || 0;
+    if (overall > bestBefore) p.progress[key] = overall;
+    const justUnlocked = wasLocked && isUnlocked(p, lang, mission, item, nextLevel)
+      ? nextLevel : null;
+    p.attempts.push({ lang, mission, item, level, stars: overall, epochMs: Date.now() });
+    p.attempts = p.attempts.slice(-300);
+    persist();
+    updateChrome();
+    const items = missionItems(mission);
+    const next = items[items.indexOf(item) + 1];
+    const back = document.createElement("div");
+    back.className = "dialog-back";
+    back.innerHTML = `
+      <div class="sheet dialog celebration">
+        <h2>🎉 ${t(`Molt bé, ${esc(p.name)}!`, `¡Muy bien, ${esc(p.name)}!`)}</h2>
+        <p class="celebration-level">${LEVEL_ICONS[level]} ${levelName(level)}</p>
+        <img class="hero-dragon" src="img/hero-dragon.svg" alt="">
+        <div class="bigstars">${"⭐".repeat(overall)}${"☆".repeat(3 - overall)}</div>
+        ${bestBefore > overall ? `<p class="best-mark">${t("La teva millor marca", "Tu mejor marca")}: ${"⭐".repeat(bestBefore)}${"☆".repeat(3 - bestBefore)}</p>` : ""}
+        <p style="font-size:1.6rem;margin:.2em 0">🎊 ✨ 🐉 ✨ 🎊</p>
+        ${justUnlocked ? `<p class="unlock-note">🔓 ${t(
+          `Has desbloquejat el nivell ${levelName(justUnlocked).toLowerCase()} ${LEVEL_ICONS[justUnlocked]}!`,
+          `¡Has desbloqueado el nivel ${levelName(justUnlocked).toLowerCase()} ${LEVEL_ICONS[justUnlocked]}!`)}</p>` : ""}
+        <div class="row celebration-actions">
+          <button class="btn secondary" id="dlg-back">${t("Torna a les missions", "Volver a las misiones")}</button>
+          <button class="btn secondary" id="dlg-retry">🔁 ${t("Torna-ho a fer", "Hazlo otra vez")}</button>
+          ${justUnlocked ? `<button class="btn gold" id="dlg-level">${LEVEL_ICONS[justUnlocked]} ${levelName(justUnlocked)} ➡️</button>` : ""}
+          ${next ? `<button class="btn" id="dlg-next">${t("Següent", "Siguiente")} ➡️</button>` : ""}
+        </div>
+      </div>`;
+    document.body.appendChild(back);
+    $("#dlg-back", back).addEventListener("click", () => { back.remove(); go("grid", { mission }); });
+    $("#dlg-retry", back).addEventListener("click", () => {
+      back.remove(); go("trace", { mission, item, level });
+    });
+    const levelBtn = $("#dlg-level", back);
+    if (levelBtn) levelBtn.addEventListener("click", () => {
+      back.remove(); go("trace", { mission, item, level: justUnlocked });
+    });
+    const nextBtn = $("#dlg-next", back);
+    if (nextBtn) nextBtn.addEventListener("click", () => { back.remove(); go("trace", { mission, item: next, level }); });
+  });
+
+  updateChrome();
+  draw();
+}
+
+function renderHistory() {
+  const p = player();
+  if (!p) return go("profiles");
+  app.innerHTML = `
+    <div class="topbar">
+      <button class="btn secondary back" id="back">⬅️</button>
+      <h2 style="margin:0">📜 ${t("La meva història", "Mi historia")}</h2>
+    </div>
+    <div class="sheet">
+      <strong style="font-size:1.5rem">${p.avatar} ${esc(p.name)}</strong>
+      <p>Català: ⭐ ${totalStars(p, "ca")} · Español: ⭐ ${totalStars(p, "es")}</p>
+      <p>${LEVELS.map(lv =>
+        `${LEVEL_ICONS[lv]} ${levelName(lv)}: ⭐ ${totalStars(p, lang, lv)}`).join(" · ")}</p>
+      ${[["UPPER", t("Majúscules", "Mayúsculas")], ["LOWER", t("Minúscules", "Minúsculas")],
+         ["NUMBERS", t("Números", "Números")], ["WORDS", t("Paraules", "Palabras")]].map(([m, label]) => {
+        const items = missionItems(m);
+        const perLevel = LEVELS.map(lv => {
+          const s = items.reduce((a, it) => a + starsFor(p, m, it, lv), 0);
+          const done = items.filter(it => starsFor(p, m, it, lv) > 0).length;
+          return `${LEVEL_ICONS[lv]} ${done}/${items.length} · ⭐ ${s}`;
+        }).join(" &nbsp; ");
+        return `<p class="muted"><strong>${label}</strong><br>${perLevel}</p>`;
+      }).join("")}
+    </div>
+    ${p.attempts.length === 0
+      ? `<p>${t("Encara no hi ha reptes. A jugar! 🐉", "Todavía no hay retos. ¡A jugar! 🐉")}</p>`
+      : [...p.attempts].reverse().slice(0, 100).map(a => {
+          const lv = LEVELS.includes(a.level) ? a.level : "easy"; // old attempts = easy
+          return `
+        <div class="history-row">
+          <strong style="flex:1;font-size:1.3rem">${esc(a.item)}</strong>
+          <span title="${levelName(lv)}">${LEVEL_ICONS[lv]} ${levelName(lv)}</span>
+          <span>${"⭐".repeat(a.stars)}${"☆".repeat(Math.max(0, 3 - a.stars))}</span>
+          <span class="muted">${new Date(a.epochMs).toLocaleString()}</span>
+        </div>`;
+        }).join("")}`;
+  $("#back").addEventListener("click", () => go("home"));
+}
+
+function renderAbout() {
+  app.innerHTML = `
+    <div class="topbar">
+      <button class="btn secondary back" id="back">⬅️</button>
+      <h2 style="margin:0">ℹ️ ${t("Sobre l'app", "Sobre la app")}</h2>
+    </div>
+    <div class="sheet">
+      <p>${t(
+        "Kinestemas: L'aventura d'aprendre a escriure. App infantil de traçat de lletres, números i paraules en català i espanyol, sense internet ni comptes: els perfils i el progrés es guarden només en aquest dispositiu.",
+        "Kinestemas: L'aventura d'aprendre a escriure. App infantil de trazado de letras, números y palabras en catalán y español, sin internet ni cuentas: los perfiles y el progreso se guardan solo en este dispositivo.")}</p>
+      <p>${t(
+        "Nivells: 🌱 fàcil amb cercles numerats i fletxes; ⚔️ mitjà sense fletxes; 🐉 difícil sense cercles numerats. Sense estrella guia en jugar: el traçat és lliure. Cada repte desbloqueja el nivell següent en aconseguir 3 ⭐, i cada nivell té les seves pròpies estrelles.",
+        "Niveles: 🌱 fácil con círculos numerados y flechas; ⚔️ medio sin flechas; 🐉 difícil sin círculos numerados. Sin estrella guía al jugar: el trazado es libre. Cada reto desbloquea el siguiente nivel al conseguir 3 ⭐, y cada nivel tiene sus propias estrellas.")}</p>
+      <p>${t(
+        "Mètode LEK: els gestos són una adaptació inspirada en els principis públics del mètode LEK (Lectura y escritura por kinestemas), no els gestos oficials exactes de la seva guia impresa.",
+        "Método LEK: los gestos son una adaptación inspirada en los principios públicos del método LEK (Lectura y escritura por kinestemas), no los gestos oficiales exactos de su guía impresa.")}</p>
+      <p>${t(
+        "Veu en català: audiodescripcions generades amb Matxa-TTS v2 (Barcelona Supercomputing Center / Projecte Aina), veu balear femenina. Matxa és d'ús no comercial: aquests àudios no estan coberts per la llicència del codi i cal substituir-los per a un ús comercial.",
+        "Voz en catalán: audiodescripciones generadas con Matxa-TTS v2 (Barcelona Supercomputing Center / Projecte Aina), voz balear femenina. Matxa es de uso no comercial: estos audios no están cubiertos por la licencia del código y deben sustituirse para un uso comercial.")}</p>
+      <p>${t(
+        "Codi obert amb llicència MIT. Vegeu LICENSE i NOTICE al repositori.",
+        "Código abierto con licencia MIT. Véase LICENSE y NOTICE en el repositorio.")}</p>
+    </div>`;
+  $("#back").addEventListener("click", () => go("home"));
+}
+
+async function boot() {
+  try {
+    [DATA, GLYPHS] = await Promise.all([
+      fetch("data/letters.json").then(r => r.json()),
+      fetch("data/glyphs.json").then(r => r.json()),
+    ]);
+    render();
+  } catch (e) {
+    app.innerHTML = `<div class="sheet"><h2>⚠️</h2>
+      <p>No s'han pogut carregar les dades. Executa <code>npm run prepare</code> i serveix la carpeta <code>www</code> per HTTP.</p>
+      <p>No se han podido cargar los datos. Ejecuta <code>npm run prepare</code> y sirve la carpeta <code>www</code> por HTTP.</p></div>`;
+  }
+}
+if (typeof document !== "undefined") boot();
+
+/* Pure-logic exports for Node checks (npm run check); unused in browser. */
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = {
+    LEVELS, progressKey, keyLevel, starsAt, totalStars, isUnlocked,
+    highestUnlocked, normalizePlayer, badgePositions, scoreGlyph,
+    starsForScore, direction, glyphStrokes, letterInfo,
+    _setData: (data, glyphs) => { DATA = data; GLYPHS = glyphs; },
+  };
+}
