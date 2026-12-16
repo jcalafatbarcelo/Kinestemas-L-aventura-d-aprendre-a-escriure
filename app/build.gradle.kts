@@ -1,3 +1,5 @@
+import java.util.Base64
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -30,7 +32,7 @@ val decodeAudio by tasks.registering {
             val name = f.name.removeSuffix(".b64")
             if (!bundled.resolve(name).exists()) {
                 out.resolve(name)
-                    .writeBytes(java.util.Base64.getMimeDecoder().decode(f.readText()))
+                    .writeBytes(Base64.getMimeDecoder().decode(f.readText()))
             }
         }
     }
@@ -89,14 +91,3 @@ dependencies {
     implementation("androidx.compose.material3:material3")
 }
 
-// TEMP diagnostic: isolate whether assembleDebug or bundleRelease fails in CI.
-tasks.matching { it.name == "bundleRelease" }.configureEach { enabled = false }
-
-// TEMP diagnostic: surface the Gradle failure as a workflow annotation.
-gradle.buildFinished {
-    failure?.let {
-        val msg = (it.toString() + " | cause: " + it.cause.toString())
-            .replace("%", "%25").replace("\n", "%0A").replace("\r", "%0D")
-        println("::error title=Gradle failure::$msg")
-    }
-}
