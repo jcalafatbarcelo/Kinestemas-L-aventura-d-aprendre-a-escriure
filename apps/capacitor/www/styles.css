@@ -435,3 +435,14 @@ canvas#trace{border:5px solid #d9a441;outline:3px solid var(--wood-dark);outline
 .celebration-actions .img-btn{flex:1;height:72px;padding:0;border:0;background:none;cursor:pointer}
 .celebration-actions .img-btn img{width:100%;height:100%;object-fit:contain;display:block}
 .celebration-back{margin:10px 0 22px}
+
+/* Validated shields everywhere a level is mentioned: whole, uncropped. */
+.shield-icon{flex:none;vertical-align:middle;object-fit:contain!important}
+.level-inline{display:inline-flex;align-items:center;gap:6px;vertical-align:middle}
+.mission-shields{display:inline-flex;align-items:center;gap:3px}
+.shield-dim{opacity:.28}
+.about-shields{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.unlock-note{display:flex;align-items:center;justify-content:center;gap:8px}
+#feedback{display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap}
+.level-badge{display:inline-flex;align-items:center;justify-content:center;overflow:visible}
+.lv-top{display:flex;align-items:center;justify-content:center;gap:5px;overflow:visible}

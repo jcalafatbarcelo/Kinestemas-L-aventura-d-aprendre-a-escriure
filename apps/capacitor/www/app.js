@@ -23,7 +23,6 @@ const DIR_COLORS = { down: "#1565c0", right: "#2e9e4f", diagonal: "#8e44ad", cur
    3 stars on easy, hard with 3 stars on medium. Each level keeps its own
    best stars, while every attempt is recorded with its real stars. */
 const LEVELS = ["easy", "medium", "hard"];
-const LEVEL_ICONS = { easy: "🌱", medium: "⚔️", hard: "🐉" };
 const levelName = lv => ({
   easy: t("Fàcil", "Fácil"), medium: t("Mitjà", "Medio"), hard: t("Difícil", "Difícil"),
 }[lv]);
@@ -330,10 +329,7 @@ const starsForScore = s => (s >= 0.8 ? 3 : s >= 0.6 ? 2 : s >= 0.4 ? 1 : 0);
 const HAND={O:"👌",I:"☝️",A:"🖐️",U:"🤏",E:"🫲",M:"✋",S:"🐍",F:"🖐️",L:"☝️",N:"👃","Ç":"🪝","Ñ":"🌊",B:"🖐️",D:"👉",G:"✋",V:"🫳",Z:"🫨",J:"☝️",P:"✊",T:"👇",C:"🖐️",K:"✌️",Q:"👌",R:"🫨",H:"👻",X:"🤞",Y:"✌️",W:"🌊"};
 const handEmoji=item=>HAND[String(item).toUpperCase()]||"✋";
 function shieldSvg(level,size=26){
- return `<img class="shield-icon" width="${size}" height="${size}" style="object-fit:contain" src="img/shield-${level}.webp" alt="">`;
- const c={easy:["#c68a4a","#7a4e24"],medium:["#d9a441","#8a5a12"],hard:["#b8c4ce","#5e6b76"]}[level]||["#d9a441","#8a5a12"];
- const extra=level==="easy"?'<path d="M15 6v26M25 6v26" stroke="#7a4e2488" stroke-width="2"/>':level==="hard"?'<path d="M20 7l11 4v10c0 7-5 11-11 14C14 32 9 28 9 21V11z" fill="none" stroke="#5e6b76" stroke-width="2"/><circle cx="20" cy="20" r="5" fill="#3e9bc4"/><circle cx="8" cy="10" r="2" fill="#5e6b76"/><circle cx="32" cy="10" r="2" fill="#5e6b76"/>':'<path d="M20 7l11 4v10c0 7-5 11-11 14C14 32 9 28 9 21V11z" fill="none" stroke="#8a5a12" stroke-width="2"/><circle cx="20" cy="20" r="3.5" fill="#8a5a12"/>';
- return `<svg class="shield-icon" width="${size}" height="${size}" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="sg${level}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c[0]}" stop-opacity=".7"/><stop offset="1" stop-color="${c[0]}"/></linearGradient></defs><path d="M20 2l15 5v14c0 9-7 14-15 17C12 35 5 30 5 21V7z" fill="url(#sg${level})" stroke="${c[1]}" stroke-width="2.5"/>${extra}</svg>`;
+ return `<img class="shield-icon" height="${size}" style="height:${size}px;width:auto;max-width:${size}px;object-fit:contain" src="img/shield-${level}.webp" alt="">`;
 }
 const backArrowSvg='<svg width="42" height="42" viewBox="0 0 48 48" aria-hidden="true"><path d="M4 24L22 7v9h22v16H22v9z" fill="#8a5a2b"/><path d="M10 24l11-10v7h17v6H21v7z" fill="#fff3d6"/></svg>';
 const starsSvg=(filled,size=18)=>[0,1,2].map(i=>`<svg width="${size}" height="${size}" viewBox="0 0 24 24"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z" fill="${i<filled?"#f2a93b":"#e5d9bd"}" stroke="${i<filled?"#b97a00":"#cbbd96"}" stroke-width="1.2"/></svg>`).join("");
@@ -475,7 +471,7 @@ function renderHome() {
           <span class="name">${name}</span>
           <span class="mission-subtitle">${missionSubtitle(m)}</span>
           <span class="reward">${starsSvg(filled,17)}
-            <span class="diamonds">${"◆".repeat(diamonds)}${"◇".repeat(3 - diamonds)}</span></span>
+            <span class="mission-shields">${LEVELS.map((lv,i)=>`<span class="${i<diamonds?"":"shield-dim"}">${shieldSvg(lv,22)}</span>`).join("")}</span></span>
           <span class="progress-row"><span class="progress-bar"><span style="width:${items.length ? Math.round(done / items.length * 100) : 0}%"></span></span>
           <span class="mission-progress">${done}/${items.length}</span></span>
         </button>`;
@@ -647,9 +643,9 @@ function renderTrace() {
         const lv = b.dataset.level;
         if (!isUnlocked(p, lang, mission, item, lv)) {
           const prev = LEVELS[LEVELS.indexOf(lv) - 1];
-          $("#feedback").textContent = t(
-            `🔒 Aconsegueix 3 ⭐ en ${levelName(prev).toLowerCase()} per desbloquejar ${levelName(lv).toLowerCase()}!`,
-            `🔒 ¡Consigue 3 ⭐ en ${levelName(prev).toLowerCase()} para desbloquear ${levelName(lv).toLowerCase()}!`);
+          $("#feedback").innerHTML = `${shieldSvg(lv,28)} ${t(
+            `L'escut ${levelName(lv).toLowerCase()} s'obre amb 3 ⭐ a l'escut ${levelName(prev).toLowerCase()}!`,
+            `¡El escudo ${levelName(lv).toLowerCase()} se abre con 3 ⭐ en el escudo ${levelName(prev).toLowerCase()}!`)} ${shieldSvg(prev,28)}`;
           return;
         }
         if (lv === level) return;
@@ -887,7 +883,7 @@ function renderTrace() {
         <div class="bigstars">${"⭐".repeat(overall)}${"☆".repeat(3 - overall)}</div>
         ${bestBefore > overall ? `<p class="best-mark">${t("La teva millor marca", "Tu mejor marca")}: ${"⭐".repeat(bestBefore)}${"☆".repeat(3 - bestBefore)}</p>` : ""}
         <p style="font-size:1.6rem;margin:.2em 0">🎊 ✨ 🐉 ✨ 🎊</p>
-        ${justUnlocked ? `<p class="unlock-note">🔓 ${t(
+        ${justUnlocked ? `<p class="unlock-note">${shieldSvg(justUnlocked,34)} ${t(
           `Has desbloquejat el nivell ${levelName(justUnlocked).toLowerCase()}!`,
           `¡Has desbloqueado el nivel ${levelName(justUnlocked).toLowerCase()}!`)}</p>` : ""}
         ${justUnlocked ? `<button class="btn gold" id="dlg-level">${shieldSvg(justUnlocked,30)} ${levelName(justUnlocked)}</button>` : ""}
@@ -926,14 +922,14 @@ function renderHistory() {
       <strong style="font-size:1.5rem">${avatarImg(p.avatar,"history-avatar")} ${esc(p.name)}</strong>
       <p>Català: ⭐ ${totalStars(p, "ca")} · Español: ⭐ ${totalStars(p, "es")}</p>
       <p>${LEVELS.map(lv =>
-        `${LEVEL_ICONS[lv]} ${levelName(lv)}: ⭐ ${totalStars(p, lang, lv)}`).join(" · ")}</p>
+        `<span class="level-inline">${shieldSvg(lv,28)} ${levelName(lv)}: ⭐ ${totalStars(p, lang, lv)}</span>`).join(" · ")}</p>
       ${[["UPPER", t("Majúscules", "Mayúsculas")], ["LOWER", t("Minúscules", "Minúsculas")],
          ["NUMBERS", t("Números", "Números")], ["WORDS", t("Paraules", "Palabras")]].map(([m, label]) => {
         const items = missionItems(m);
         const perLevel = LEVELS.map(lv => {
           const s = items.reduce((a, it) => a + starsFor(p, m, it, lv), 0);
           const done = items.filter(it => starsFor(p, m, it, lv) > 0).length;
-          return `${LEVEL_ICONS[lv]} ${done}/${items.length} · ⭐ ${s}`;
+          return `<span class="level-inline">${shieldSvg(lv,24)} ${levelName(lv)} ${done}/${items.length} · ⭐ ${s}</span>`;
         }).join(" &nbsp; ");
         return `<p class="muted"><strong>${label}</strong><br>${perLevel}</p>`;
       }).join("")}
@@ -945,7 +941,7 @@ function renderHistory() {
           return `
         <div class="history-row">
           <strong style="flex:1;font-size:1.3rem">${esc(a.item)}</strong>
-          <span title="${levelName(lv)}">${LEVEL_ICONS[lv]} ${levelName(lv)}</span>
+          <span class="level-inline" title="${levelName(lv)}">${shieldSvg(lv,28)} ${levelName(lv)}</span>
           <span>${"⭐".repeat(a.stars)}${"☆".repeat(Math.max(0, 3 - a.stars))}</span>
           <span class="muted">${new Date(a.epochMs).toLocaleString()}</span>
         </div>`;
@@ -966,6 +962,10 @@ function renderAbout() {
       <p>${t(
         "Nivells: 🌱 fàcil amb cercles numerats i fletxes; ⚔️ mitjà sense fletxes; 🐉 difícil sense cercles numerats. Sense estrella guia en jugar: el traçat és lliure. Cada repte desbloqueja el nivell següent en aconseguir 3 ⭐, i cada nivell té les seves pròpies estrelles.",
         "Niveles: 🌱 fácil con círculos numerados y flechas; ⚔️ medio sin flechas; 🐉 difícil sin círculos numerados. Sin estrella guía al jugar: el trazado es libre. Cada reto desbloquea el siguiente nivel al conseguir 3 ⭐, y cada nivel tiene sus propias estrellas.")}</p>
+      <p class="about-shields">${LEVELS.map(lv=>`<span class="level-inline">${shieldSvg(lv,44)} <strong>${levelName(lv)}</strong></span>`).join("")}</p>
+      <p>${t(
+        "Dificultat: l'escut fàcil té números i fletxes; el mitjà, números sense fletxes; el difícil, ni números ni fletxes. Cada escut guarda la millor marca i s'obre amb ⭐⭐⭐ a l'escut anterior del mateix repte.",
+        "Dificultad: el escudo fácil tiene números y flechas; el medio, números sin flechas; el difícil, ni números ni flechas. Cada escudo guarda la mejor marca y se abre con ⭐⭐⭐ en el escudo anterior del mismo reto.")}</p>
       <p>${t(
         "Mètode LEK: els gestos són una adaptació inspirada en els principis públics del mètode LEK (Lectura y escritura por kinestemas), no els gestos oficials exactes de la seva guia impresa.",
         "Método LEK: los gestos son una adaptación inspirada en los principios públicos del método LEK (Lectura y escritura por kinestemas), no los gestos oficiales exactos de su guía impresa.")}</p>

@@ -316,8 +316,6 @@ private fun difficultyLabel(lang: Lang, difficulty: Difficulty): String = when (
     Difficulty.HARD -> t(lang, "Difícil", "Difícil")
 }
 
-/** One, two or three shields: the visual difficulty code for pre-readers. */
-private fun shieldIcons(difficulty: Difficulty): String = "🛡️" // single corresponding shield
 
 private fun missionLabel(lang: Lang, mission: Mission): String = when (mission) {
     Mission.UPPER -> t(lang, "Majúscules", "Mayúsculas")
@@ -511,7 +509,19 @@ private fun handEmoji(letter: String): String = when (letter.uppercase()) {
     "X" -> "🤞"; "Y" -> "✌️"; "W" -> "🌊"; else -> "✋"
 }
 
-/** Three distinct shields, icon only: wood practice, bronze, ornate metal. */
+/** Validated shield artwork per level; always fit whole, never cropped. */
+@Composable
+private fun ShieldIcon(difficulty: Difficulty, modifier: Modifier = Modifier) {
+    AssetTexture(
+        when (difficulty) {
+            Difficulty.EASY -> "art/shield-easy.webp"
+            Difficulty.MEDIUM -> "art/shield-medium.webp"
+            Difficulty.HARD -> "art/shield-hard.webp"
+        },
+        modifier.aspectRatio(0.83f),
+        ContentScale.Fit,
+    )
+}
 @Composable
 private fun ShieldIcon(difficulty: Difficulty, modifier: Modifier = Modifier) {
     AssetTexture(when(difficulty){Difficulty.EASY->"art/shield-easy.webp";Difficulty.MEDIUM->"art/shield-medium.webp";Difficulty.HARD->"art/shield-hard.webp"},modifier,ContentScale.Fit);return
@@ -997,12 +1007,11 @@ private fun HomeScreen(
                                     Row(verticalAlignment = Alignment.CenterVertically) {
                                         StarsRow(filled)
                                         Spacer(Modifier.size(8.dp))
-                                        Row {
-                                            repeat(3) { i ->
-                                                Text(
-                                                    "◆", fontSize = 13.sp, maxLines = 1,
-                                                    color = if (i < diamonds) Green else StarEmpty,
-                                                )
+                                        Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+                                            Difficulty.entries.forEachIndexed { i, level ->
+                                                Box(Modifier.graphicsLayer(alpha = if (i < diamonds) 1f else 0.28f)) {
+                                                    ShieldIcon(level, Modifier.height(22.dp))
+                                                }
                                             }
                                         }
                                     }
@@ -1203,7 +1212,7 @@ private fun GridItemCard(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         StarsRow(best, fontSize = 15)
-                        ShieldIcon(Difficulty.entries[levelBadge-1], Modifier.size(24.dp))
+                        ShieldIcon(Difficulty.entries[levelBadge-1], Modifier.height(24.dp))
                     }
                 }
             }
@@ -1631,7 +1640,7 @@ private fun DifficultySelector(
                 ) {
                     Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center) {
                         Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(5.dp)){
-                            ShieldIcon(difficulty,Modifier.size(30.dp))
+                            ShieldIcon(difficulty,Modifier.height(30.dp))
                             StarsRow(if(unlocked)player.starsFor(lang,mission,item,difficulty) else 0,fontSize=15)
                         }
                         Text(difficultyLabel(lang,difficulty),fontSize=13.sp,fontWeight=FontWeight.Bold,maxLines=1,textAlign=TextAlign.Center,color=if(unlocked)Ink else Color.Gray)
@@ -1683,7 +1692,7 @@ private fun TraceScreen(
     val currentStroke = remember(item, session, glyphIndex) { mutableStateListOf<Pt>() }
     val glyphScores = remember(item, session) { mutableStateListOf<Float>() }
     var feedback by remember(item, session) { mutableStateOf<String?>(null) }
-    var lockedHint by remember(item) { mutableStateOf<String?>(null) }
+    var lockedHint by remember(item) { mutableStateOf<Pair<Difficulty, Difficulty>?>(null) }
     var finishedStars by remember(item, session) { mutableStateOf<Int?>(null) }
     var finishedBestBefore by remember(item, session) { mutableIntStateOf(0) }
     var finishedNextWasLocked by remember(item, session) { mutableStateOf(false) }
@@ -1820,21 +1829,27 @@ BackArrow(onBack)
                 }
             },
             onLocked = { locked ->
-                val needed = Difficulty.entries[locked.ordinal - 1]
-                lockedHint = t(
-                    lang,
-                    "🔒 L'escut ${difficultyLabel(lang, locked).lowercase()} s'obre amb " +
-                        "⭐⭐⭐ a l'escut ${difficultyLabel(lang, needed).lowercase()} d'aquest repte.",
-                    "🔒 El escudo ${difficultyLabel(lang, locked).lowercase()} se abre con " +
-                        "⭐⭐⭐ en el escudo ${difficultyLabel(lang, needed).lowercase()} de este reto.",
-                )
+                lockedHint = locked to Difficulty.entries[locked.ordinal - 1]
             },
         )
-        lockedHint?.let {
-            Text(
-                it, fontSize = 16.sp, color = WoodDark, fontWeight = FontWeight.Bold,
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
-            )
+        lockedHint?.let { (locked, needed) ->
+            Row(
+                Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                ShieldIcon(locked, Modifier.height(28.dp))
+                Text(
+                    t(
+                        lang,
+                        "L'escut ${difficultyLabel(lang, locked).lowercase()} s'obre amb ⭐⭐⭐ a l'escut ${difficultyLabel(lang, needed).lowercase()} d'aquest repte.",
+                        "El escudo ${difficultyLabel(lang, locked).lowercase()} se abre con ⭐⭐⭐ en el escudo ${difficultyLabel(lang, needed).lowercase()} de este reto.",
+                    ),
+                    fontSize = 16.sp, color = WoodDark, fontWeight = FontWeight.Bold,
+                    modifier = Modifier.weight(1f),
+                )
+                ShieldIcon(needed, Modifier.height(28.dp))
+            }
         }
 
         // ---- Tracing board (the protagonist: big, flat, honey-wood frame) ----
@@ -2091,24 +2106,26 @@ BackArrow(onBack)
                         )
                     }
                     Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(6.dp)){
-                        ShieldIcon(difficulty,Modifier.size(26.dp))
+                        ShieldIcon(difficulty,Modifier.height(26.dp))
                         Text(t(lang,"Escut ${difficultyLabel(lang,difficulty).lowercase()}","Escudo ${difficultyLabel(lang,difficulty).lowercase()}")+" · $item",fontSize=18.sp,color=WoodDark,fontWeight=FontWeight.Bold)
                     }
                     Text("🎊 ✨ 🐉 ✨ 🎊", fontSize = 26.sp)
                     if (stars >= 3 && nextDifficulty != null) {
-                        if (finishedNextWasLocked) Text(
-                            t(
-                                lang,
-                                "🔓 Has desbloquejat l'escut " +
-                                    "${difficultyLabel(lang, nextDifficulty).lowercase()} " +
-                                    "d'aquest repte!",
-                                "¡🔓 Has desbloqueado el escudo " +
-                                    "${difficultyLabel(lang, nextDifficulty).lowercase()} " +
-                                    "de este reto!",
-                            ),
-                            fontSize = 18.sp, fontWeight = FontWeight.Bold,
-                            color = GreenDark, textAlign = TextAlign.Center,
-                        )
+                        if (finishedNextWasLocked) Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            ShieldIcon(nextDifficulty, Modifier.height(34.dp))
+                            Text(
+                                t(
+                                    lang,
+                                    "Has desbloquejat l'escut ${difficultyLabel(lang, nextDifficulty).lowercase()} d'aquest repte!",
+                                    "¡Has desbloqueado el escudo ${difficultyLabel(lang, nextDifficulty).lowercase()} de este reto!",
+                                ),
+                                fontSize = 18.sp, fontWeight = FontWeight.Bold,
+                                color = GreenDark, textAlign = TextAlign.Center,
+                            )
+                        }
                         Button(
                             onClick = {
                                 difficulty = nextDifficulty
@@ -2123,20 +2140,26 @@ BackArrow(onBack)
                             border = BorderStroke(2.dp, WoodDark),
                             elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp),
                         ) {
-                            ShieldIcon(nextDifficulty,Modifier.size(30.dp)); Spacer(Modifier.width(8.dp))
+                            ShieldIcon(nextDifficulty,Modifier.height(30.dp)); Spacer(Modifier.width(8.dp))
                             Text(t(lang,"Prova l'escut ${difficultyLabel(lang,nextDifficulty).lowercase()}","Prueba el escudo ${difficultyLabel(lang,nextDifficulty).lowercase()}"),fontSize=19.sp,fontWeight=FontWeight.Bold)
                         }
                     }
                     if (stars >= 3 && nextDifficulty == null) {
-                        Text(
-                            t(
-                                lang,
-                                "🏆 Escut més difícil completat amb ⭐⭐⭐!",
-                                "¡🏆 Escudo más difícil completado con ⭐⭐⭐!",
-                            ),
-                            fontSize = 18.sp, fontWeight = FontWeight.Bold,
-                            color = GreenDark, textAlign = TextAlign.Center,
-                        )
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            ShieldIcon(Difficulty.HARD, Modifier.height(34.dp))
+                            Text(
+                                t(
+                                    lang,
+                                    "Escut més difícil completat amb ⭐⭐⭐!",
+                                    "¡Escudo más difícil completado con ⭐⭐⭐!",
+                                ),
+                                fontSize = 18.sp, fontWeight = FontWeight.Bold,
+                                color = GreenDark, textAlign = TextAlign.Center,
+                            )
+                        }
                     }
                     Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(12.dp)){
                         Box(Modifier.weight(1f).height(72.dp).clickable{session++}){
@@ -2174,11 +2197,16 @@ private fun HistoryScreen(lang: Lang, player: Player, onBack: () -> Unit) {
             )
             // Stars per shield level in the current language.
             Difficulty.entries.forEach { difficulty ->
-                Text(
-                    "${shieldIcons(difficulty)} ${difficultyLabel(lang, difficulty)}: " +
-                        "⭐ ${player.totalStars(lang, difficulty)}",
-                    fontSize = 16.sp, color = WoodDark, fontWeight = FontWeight.Bold,
-                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(7.dp),
+                ) {
+                    ShieldIcon(difficulty, Modifier.height(28.dp))
+                    Text(
+                        "${difficultyLabel(lang, difficulty)}: ⭐ ${player.totalStars(lang, difficulty)}",
+                        fontSize = 16.sp, color = WoodDark, fontWeight = FontWeight.Bold,
+                    )
+                }
             }
             Spacer(Modifier.height(4.dp))
             Mission.entries.forEach { mission ->
@@ -2220,15 +2248,20 @@ private fun HistoryScreen(lang: Lang, player: Player, onBack: () -> Unit) {
                         Text(
                             a.item, fontSize = 22.sp, fontWeight = FontWeight.Bold,
                         )
-                        Text(
-                            (attemptMission?.let {
-                                "${missionEmoji(it)} ${missionLabel(lang, it)} · "
-                            } ?: "") +
-                                "${shieldIcons(a.difficulty)} " +
-                                "${difficultyLabel(lang, a.difficulty)} · " +
-                                if (attemptLang == Lang.CA) "Català" else "Español",
-                            fontSize = 13.sp, color = WoodDark,
-                        )
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(5.dp),
+                        ) {
+                            ShieldIcon(a.difficulty, Modifier.height(24.dp))
+                            Text(
+                                (attemptMission?.let {
+                                    "${missionEmoji(it)} ${missionLabel(lang, it)} · "
+                                } ?: "") +
+                                    "${difficultyLabel(lang, a.difficulty)} · " +
+                                    if (attemptLang == Lang.CA) "Català" else "Español",
+                                fontSize = 13.sp, color = WoodDark,
+                            )
+                        }
                     }
                     StarsRow(a.stars)
                     Spacer(Modifier.size(10.dp))
@@ -2257,11 +2290,23 @@ private fun AboutScreen(lang: Lang, onBack: () -> Unit) {
                 ),
                 fontSize = 16.sp,
             )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Difficulty.entries.forEach { level ->
+                    ShieldIcon(level, Modifier.height(44.dp))
+                    Text(
+                        difficultyLabel(lang, level),
+                        fontSize = 15.sp, fontWeight = FontWeight.Bold, color = WoodDark,
+                    )
+                }
+            }
             Text(
                 t(
                     lang,
-                    "🛡️ Dificultat: l'escut fàcil té números i fletxes; el mitjà, números sense fletxes; el difícil, ni números ni fletxes. Sense estrella guia en jugar: el traçat és lliure i es jutja l'ordre i la direcció. Cada escut guarda la millor marca, s'obre amb ⭐⭐⭐ a l'escut anterior del mateix repte i l'historial guarda cada intent.",
-                    "🛡️ Dificultad: el escudo fácil tiene números y flechas; el medio, números sin flechas; el difícil, ni números ni flechas. Sin estrella guía al jugar: el trazado es libre y se juzgan el orden y la dirección. Cada escudo guarda la mejor marca, se abre con ⭐⭐⭐ en el escudo anterior del mismo reto y el historial guarda cada intento.",
+                    "Dificultat: l'escut fàcil té números i fletxes; el mitjà, números sense fletxes; el difícil, ni números ni fletxes. Sense estrella guia en jugar: el traçat és lliure i es jutja l'ordre i la direcció. Cada escut guarda la millor marca, s'obre amb ⭐⭐⭐ a l'escut anterior del mateix repte i l'historial guarda cada intent.",
+                    "Dificultad: el escudo fácil tiene números y flechas; el medio, números sin flechas; el difícil, ni números ni flechas. Sin estrella guía al jugar: el trazado es libre y se juzgan el orden y la dirección. Cada escudo guarda la mejor marca, se abre con ⭐⭐⭐ en el escudo anterior del mismo reto y el historial guarda cada intento.",
                 ),
                 fontSize = 16.sp,
             )
