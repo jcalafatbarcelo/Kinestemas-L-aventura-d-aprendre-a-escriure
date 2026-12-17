@@ -608,13 +608,11 @@ function renderTrace() {
          aria-label="${t("Nivell de dificultat", "Nivel de dificultad")}"></div>
     <div class="word-progress" id="word-progress"></div>
     <canvas id="trace" width="700" height="700"></canvas>
-    <button class="btn wide" id="done" style="margin-top:12px" disabled></button>
     <p class="feedback" id="feedback"></p>
-    <div class="trace-nav">
-      <button class="nav-arrow" id="prev" ${itemIndex <= 0 ? "disabled" : ""} aria-label="previous">◀</button>
-      <button class="btn demo-btn" id="demo">🪄 ${t("Mira-ho", "Míralo")}</button>
-      <button class="nav-reset" id="clear" aria-label="${t("Esborra", "Borrar")}">↻</button>
-      <button class="nav-arrow next" id="next" ${itemIndex >= itemsAll.length - 1 ? "disabled" : ""} aria-label="next">▶</button>
+    <div class="trace-actions">
+      <button class="btn demo-btn" id="demo">📖 ? ${t("Mira-ho", "Míralo")}</button>
+      <button class="btn secondary" id="clear">🧽 ${t("Esborra", "Borra")}</button>
+      <button class="btn done-btn" id="done" disabled></button>
     </div>
     <div id="legend"></div>`;
 
@@ -658,8 +656,8 @@ function renderTrace() {
           `<span class="${i < glyphIndex ? "done" : i === glyphIndex ? "now" : "todo"}">${esc(c)}</span>`).join("")
       : "";
     doneBtn.textContent = glyphIndex < glyphs.length - 1
-      ? `${t("Següent lletra", "Siguiente letra")} ➡️`
-      : `✅ ${t("He acabat!", "¡He terminado!")}`;
+      ? `✅ ${t("Llest!", "¡Ja està!")}`
+      : `✅ ${t("Llest!", "¡Ja està!")}`;
     doneBtn.disabled = finished || userStrokes.length === 0;
     renderPanel();
   }
@@ -822,12 +820,6 @@ function renderTrace() {
   canvas.addEventListener("pointercancel", endStroke);
 
   $("#back").addEventListener("click", () => go("grid", { mission }));
-  $("#prev").addEventListener("click", () => {
-    if (itemIndex > 0) go("trace", { mission, item: itemsAll[itemIndex - 1] });
-  });
-  $("#next").addEventListener("click", () => {
-    if (itemIndex < itemsAll.length - 1) go("trace", { mission, item: itemsAll[itemIndex + 1] });
-  });
   $("#clear").addEventListener("click", () => {
     userStrokes = []; current = null; $("#feedback").textContent = "";
     updateChrome(); draw();

@@ -1557,7 +1557,7 @@ private fun DifficultySelector(
                 val unlocked = player.isUnlocked(lang, mission, item, difficulty)
                 val isSelected = difficulty == selected
                 Box(
-                    modifier = Modifier.weight(1f).height(76.dp)
+                    modifier = Modifier.weight(1f).height(56.dp)
                         .clip(RoundedCornerShape(14.dp))
                         .background(
                             when {
@@ -1657,10 +1657,10 @@ private fun TraceScreen(
     val nextItem = items.getOrNull(items.indexOf(item) + 1)
 
     Column(
-        Modifier.fillMaxSize().background(SkyPale).verticalScroll(rememberScrollState()).padding(bottom = 24.dp),
+        Modifier.fillMaxSize().background(SkyPale).padding(bottom = 8.dp),
     ) {
         Row(
-            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
+            Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
@@ -1694,14 +1694,14 @@ BackArrow(onBack)
                 elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
             ) {
                 Row(
-                    Modifier.padding(16.dp),
+                    Modifier.padding(horizontal=12.dp,vertical=6.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Column(Modifier.weight(1f)) {
                         Text(
                             t(lang, "Gest", "Gesto") + " {${baseLetter(glyph).lowercase()}} " +
                                 info.sound,
-                            fontSize = 22.sp, fontWeight = FontWeight.Bold,
+                            fontSize = 19.sp, fontWeight = FontWeight.Bold,
                         )
                         Box(
                             Modifier.padding(vertical = 6.dp).clip(RoundedCornerShape(10.dp))
@@ -1716,7 +1716,7 @@ BackArrow(onBack)
                         }
                         Text(
                             info.gesture(lang).replaceFirstChar { it.uppercase() } + ".",
-                            fontSize = 17.sp,
+                            fontSize = 14.sp,maxLines=2,
                         )
                         Text(
                             t(lang, "Exemple: ", "Ejemplo: ") + info.example(lang),
@@ -1779,7 +1779,7 @@ BackArrow(onBack)
 
         // ---- Tracing board (the protagonist: big, flat, honey-wood frame) ----
         Box(
-            Modifier.fillMaxWidth().padding(16.dp).aspectRatio(1f)
+            Modifier.fillMaxWidth().weight(1f).padding(horizontal=12.dp,vertical=6.dp)
                 .clip(RoundedCornerShape(14.dp))
                 .background(ParchmentCard)
                 .border(2.dp, WoodDark, RoundedCornerShape(14.dp)),
@@ -1962,7 +1962,7 @@ BackArrow(onBack)
                     if (demoPlaying) {
                         t(lang, "⏹️ Para", "⏹️ Para")
                     } else {
-                        t(lang, "🪄 Mira-ho", "🪄 Míralo")
+                        t(lang, "📖 ? Mira-ho", "📖 ? Míralo")
                     },
                     fontSize = 18.sp, fontWeight = FontWeight.Bold, maxLines = 1,
                 )
@@ -1974,164 +1974,73 @@ BackArrow(onBack)
                 border = BorderStroke(2.dp, WoodDark),
             ) {
                 Text(
-                    t(lang, "🧽 Esborra", "🧽 Borrar"),
+                    t(lang, "🧽 Esborra", "🧽 Borra"),
                     fontSize = 18.sp, fontWeight = FontWeight.Bold, maxLines = 1,
                 )
             }
-        }
-        Spacer(Modifier.height(10.dp))
-        Button(
-            onClick = {
-                if (finishedStars != null) return@Button // never save twice
-                val score = scoreGlyph(strokes, userStrokes)
-                val stars = starsForScore(score)
-                if (stars == 0) {
-                    feedback = when (difficulty) {
-                        Difficulty.EASY -> t(
-                            lang,
-                            "Gairebé! Segueix els números i les fletxes ➤ i torna-ho a provar 💪",
-                            "¡Casi! Sigue los números y las flechas ➤ e inténtalo otra vez 💪",
-                        )
-                        Difficulty.MEDIUM -> t(
-                            lang,
-                            "Gairebé! Segueix els números en ordre i torna-ho a provar 💪",
-                            "¡Casi! Sigue los números en orden e inténtalo otra vez 💪",
-                        )
-                        Difficulty.HARD -> t(
-                            lang,
-                            "Gairebé! Recorda l'ordre dels traços i torna-ho a provar 💪",
-                            "¡Casi! Recuerda el orden de los trazos e inténtalo otra vez 💪",
-                        )
+            Button(
+                onClick = {
+                    if (finishedStars != null) return@Button // never save twice
+                    val score = scoreGlyph(strokes, userStrokes)
+                    val stars = starsForScore(score)
+                    if (stars == 0) {
+                        feedback = when (difficulty) {
+                            Difficulty.EASY -> t(
+                                lang,
+                                "Gairebé! Segueix els números i les fletxes ➤ i torna-ho a provar 💪",
+                                "¡Casi! Sigue los números y las flechas ➤ e inténtalo otra vez 💪",
+                            )
+                            Difficulty.MEDIUM -> t(
+                                lang,
+                                "Gairebé! Segueix els números en ordre i torna-ho a provar 💪",
+                                "¡Casi! Sigue los números en orden e inténtalo otra vez 💪",
+                            )
+                            Difficulty.HARD -> t(
+                                lang,
+                                "Gairebé! Recorda l'ordre dels traços i torna-ho a provar 💪",
+                                "¡Casi! Recuerda el orden de los trazos e inténtalo otra vez 💪",
+                            )
+                        }
+                    } else if (glyphIndex < glyphs.size - 1) {
+                        glyphScores += score
+                        feedback = null
+                        glyphIndex++
+                    } else {
+                        glyphScores += score
+                        // Celebration judges this attempt; the stored best is
+                        // captured first and never goes down on a weaker repeat.
+                        var overall = starsForScore(glyphScores.average().toFloat()).coerceAtLeast(1)
+                        if (overall == 3 && glyphScores.any { it < 0.80f }) overall = 2
+                        finishedBestBefore = player.starsFor(lang, mission, item, difficulty)
+                        finishedNextWasLocked = difficulty.next()?.let {
+                            !player.isUnlocked(lang, mission, item, it)
+                        } ?: false
+                        finishedStars = overall
+                        onSave(overall, difficulty)
                     }
-                } else if (glyphIndex < glyphs.size - 1) {
-                    glyphScores += score
-                    feedback = null
-                    glyphIndex++
-                } else {
-                    glyphScores += score
-                    // Celebration judges this attempt; the stored best is
-                    // captured first and never goes down on a weaker repeat.
-                    var overall = starsForScore(glyphScores.average().toFloat()).coerceAtLeast(1)
-                    if (overall == 3 && glyphScores.any { it < 0.80f }) overall = 2
-                    finishedBestBefore = player.starsFor(lang, mission, item, difficulty)
-                    finishedNextWasLocked = difficulty.next()?.let {
-                        !player.isUnlocked(lang, mission, item, it)
-                    } ?: false
-                    finishedStars = overall
-                    onSave(overall, difficulty)
-                }
-            },
-            enabled = finishedStars == null && userStrokes.isNotEmpty(),
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).height(64.dp),
-            shape = RoundedCornerShape(14.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = Green, contentColor = Color.White,
-            ),
-            elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp),
-        ) {
-            Text(
-                if (glyphIndex < glyphs.size - 1) {
-                    t(lang, "Següent lletra ➡️", "Siguiente letra ➡️")
-                } else {
-                    t(lang, "He acabat! ✅", "¡He terminado! ✅")
                 },
-                fontSize = 22.sp,
-            )
+                enabled = finishedStars == null && userStrokes.isNotEmpty(),
+                modifier = Modifier.weight(1.15f).height(56.dp),
+                shape = RoundedCornerShape(14.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Green, contentColor = Color.White,
+                ),
+                elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp),
+            ) {
+                Text(
+                    if (glyphIndex < glyphs.size - 1) {
+                        t(lang, "Llest! ✅", "¡Ja està! ✅")
+                    } else {
+                        t(lang, "Llest! ✅", "¡Ja està! ✅")
+                    },
+                    fontSize = 22.sp,
+                )
+            }
         }
         feedback?.let {
             Text(
                 it, fontSize = 18.sp, color = WoodDark, fontWeight = FontWeight.Bold,
                 modifier = Modifier.padding(16.dp), textAlign = TextAlign.Center,
-            )
-        }
-        // Bottom navigation like the Muse app: previous, demo, reset, next.
-        Row(
-            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            val prevItem = items.getOrNull(items.indexOf(item) - 1)
-            Box(
-                Modifier.size(64.dp).clip(RoundedCornerShape(14.dp))
-                    .background(if (prevItem != null) SkyDeep else Cream)
-                    .border(2.dp, WoodDark, RoundedCornerShape(14.dp))
-                    .clickable(enabled = prevItem != null) { prevItem?.let(onNavigate) },
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    "◀", fontSize = 28.sp, fontWeight = FontWeight.Bold,
-                    color = if (prevItem != null) Color.White else Color.Gray,
-                )
-            }
-            Button(
-                onClick = {
-                    if (demoPlaying) { demoPlaying = false; demoProgress = 0f }
-                    else demoPlaying = true
-                },
-                modifier = Modifier.weight(1f).height(64.dp),
-                shape = RoundedCornerShape(14.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = SkyDeep, contentColor = Color.White),
-                border = BorderStroke(2.dp, WoodDark),
-                elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp),
-            ) {
-                Text(
-                    t(lang, "🪄 Mira-ho", "🪄 Míralo"),
-                    fontSize = 19.sp, fontWeight = FontWeight.Bold, maxLines = 1,
-                )
-            }
-            Box(
-                Modifier.size(64.dp).clip(RoundedCornerShape(14.dp)).background(ParchmentCard)
-                    .border(2.dp, WoodDark, RoundedCornerShape(14.dp))
-                    .clickable { userStrokes.clear(); currentStroke.clear(); feedback = null },
-                contentAlignment = Alignment.Center,
-            ) { Text("↻", fontSize = 30.sp, fontWeight = FontWeight.Bold) }
-            Box(
-                Modifier.size(64.dp).clip(RoundedCornerShape(14.dp))
-                    .background(if (nextItem != null) Color(0xFFF07818) else Cream)
-                    .border(2.dp, WoodDark, RoundedCornerShape(14.dp))
-                    .clickable(enabled = nextItem != null) { nextItem?.let(onNavigate) },
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    "▶", fontSize = 28.sp, fontWeight = FontWeight.Bold,
-                    color = if (nextItem != null) Color.White else Color.Gray,
-                )
-            }
-        }
-
-        if (info != null && mission != Mission.NUMBERS) {
-            // stroke colour legend (two rows, so it never clips on narrow phones)
-            val legend = listOf(
-                Glyphs.Dir.DOWN to t(lang, "baixa", "baja"),
-                Glyphs.Dir.RIGHT to t(lang, "dreta", "derecha"),
-                Glyphs.Dir.DIAGONAL to "diagonal",
-                Glyphs.Dir.CURVE to t(lang, "corba", "curva"),
-                Glyphs.Dir.DETAIL to t(lang, "detall", "detalle"),
-            )
-            legend.chunked(3).forEach { rowItems ->
-                Row(
-                    Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 2.dp),
-                    horizontalArrangement = Arrangement.spacedBy(14.dp),
-                ) {
-                    rowItems.forEach { (dir, label) ->
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Box(
-                                Modifier.size(14.dp).clip(CircleShape)
-                                    .background(dirColor(dir)),
-                            )
-                            Text(" $label", fontSize = 14.sp)
-                        }
-                    }
-                }
-            }
-            LekNotice(lang, Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
-        }
-        if (mission == Mission.NUMBERS) {
-            val n = item.toInt()
-            Text(
-                "⭐".repeat(n) + if (n == 0) "🚫⭐" else "",
-                fontSize = 30.sp, textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth().padding(16.dp),
             )
         }
     }
@@ -2140,20 +2049,20 @@ BackArrow(onBack)
     // clips on small phones however many options there are ----
     finishedStars?.let { stars ->
         val nextDifficulty = difficulty.next()
-        Dialog(onDismissRequest = {}) {
+        Dialog(onDismissRequest = {}, properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth=false)) {
             Card(
-                modifier = Modifier.fillMaxWidth().heightIn(max = 600.dp),
+                modifier = Modifier.fillMaxSize().padding(12.dp),
                 colors = CardDefaults.cardColors(containerColor = ParchmentCard),
                 shape = RoundedCornerShape(14.dp),
                 border = BorderStroke(2.dp, WoodDark),
                 elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
             ) {
                 Column(
-                    Modifier.verticalScroll(rememberScrollState()).padding(20.dp),
+                    Modifier.fillMaxSize().padding(18.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    DragonBadge(Modifier.width(210.dp))
+                    DragonBadge(Modifier.weight(1f).fillMaxWidth())
                     Text(
                         t(lang, "🎉 Molt bé, ${player.name}!", "🎉 ¡Muy bien, ${player.name}!"),
                         fontSize = 26.sp, fontWeight = FontWeight.Bold,
@@ -2268,7 +2177,7 @@ BackArrow(onBack)
                     TextButton(onClick = onBack, modifier = Modifier.fillMaxWidth()) {
                         Text(
                             t(lang, "Torna a les missions", "Volver a las misiones"),
-                            fontSize = 17.sp,
+                            fontSize = 14.sp,maxLines=2,
                         )
                     }
                 }
