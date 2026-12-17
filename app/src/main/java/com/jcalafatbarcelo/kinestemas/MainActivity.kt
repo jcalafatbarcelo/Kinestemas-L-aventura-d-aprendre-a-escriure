@@ -606,7 +606,7 @@ private fun avatarPalette(avatar:String):AvatarPalette=when(avatarId(avatar).sub
 /** Lletres màgiques logo artwork with its subtitle, not text plus a book icon. */
 @Composable private fun KinestemasLogo(){
  // Validated child-friendly logo artwork; subtitle is integrated in it.
- AssetTexture("art/logo-kinestemas.webp",Modifier.width(196.dp).height(151.dp),ContentScale.Fit)
+ AssetTexture("art/logo-lletres-magiques.webp",Modifier.width(196.dp).height(151.dp),ContentScale.Fit)
 }
 
 @Composable

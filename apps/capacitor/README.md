@@ -27,7 +27,6 @@ empezar por el trazo 2 o revertir un trazo cuesta una estrella. La
 celebración muestra el último intento (con la mejor marca en pequeño si es
 mayor), la marca guardada nunca baja y el historial guarda cada intento con
 sus estrellas reales. El dragoncito de la celebración es
-`../../shared/hero-dragon.svg`, cuadrado y sin recorte.
 
 El nivel siguiente se desbloquea **por reto, perfil e idioma** al conseguir
 3 ⭐ en el nivel anterior de ese mismo reto. Cada nivel tiene sus propias

@@ -16,6 +16,5 @@ apps/capacitor/www/audio/*.mp3
 apps/capacitor/node_modules/
 apps/capacitor/android/
 apps/capacitor/ios/
-apps/capacitor/www/img/hero-dragon.svg
 shared/art/*.webp
 apps/capacitor/www/img/*.webp

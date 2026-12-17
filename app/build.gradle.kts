@@ -22,6 +22,13 @@ plugins {
 // directory instead makes Gradle 8 fail the build with "uses this output
 // of task ':app:decodeAudio' without declaring an explicit or implicit
 // dependency".
+// Retired artwork: excluded even if a stale copy lingers in art-src
+// until it is deleted from the repository by hand.
+private val retiredArt = setOf(
+    "guild-reception", "dragon-celebration", "mission-upper", "mission-lower",
+    "mission-numbers", "mission-words", "icon", "logo-kinestemas",
+)
+
 abstract class DecodeAssets : DefaultTask() {
     @get:InputDirectory
     abstract val audioSrc: DirectoryProperty
@@ -41,7 +48,7 @@ abstract class DecodeAssets : DefaultTask() {
             }
         val artOut = root.resolve("art").apply { mkdirs() }
         val artFiles = artSrc.asFile.get()
-            .listFiles { f -> f.name.endsWith(".webp.b64") }
+            .listFiles { f -> f.name.endsWith(".webp.b64") && f.name.removeSuffix(".webp.b64") !in retiredArt }
             ?: error("app/art-src not found: guild artwork would be missing")
         check(artFiles.size >= 2) { "guild artwork missing in app/art-src" }
         artFiles.forEach { f ->
@@ -127,12 +134,11 @@ tasks.matching { it.name == "assembleDebug" || it.name == "bundleRelease" }
                 check("assets/art/guild-hero.webp" in names) {
                     "guild artwork missing from APK: $names"
                 }
-                listOf("hero-knight", "hero-elf", "hero-owl", "hero-dragon", "quest-sheet", "quest-sheet-wide", "icon").forEach { art ->
+                listOf("hero-knight", "hero-elf", "hero-owl", "hero-dragon", "quest-sheet", "quest-sheet-wide").forEach { art ->
                     check("assets/art/$art.webp" in names) { "original artwork missing from APK: $art" }
                 }
-                check("assets/art/guild-reception.webp" in names) { "reception artwork missing from APK" }
                 check("assets/art/guild-reception-full.webp" in names) { "full-screen reception artwork missing from APK" }
-                listOf("logo-kinestemas","btn-grimori","btn-goma","btn-check","btn-arrow-left","btn-arrow-right","btn-lock","btn-repeat","btn-next","shield-easy","shield-medium","shield-hard").forEach { art ->
+                listOf("logo-lletres-magiques","btn-grimori","btn-goma","btn-check","btn-arrow-left","btn-arrow-right","btn-lock","btn-repeat","btn-next","shield-easy","shield-medium","shield-hard").forEach { art ->
                     check("assets/art/$art.webp" in names) { "illustrated UI artwork missing from APK: $art" }
                 }
                 check(names.count { it.startsWith("assets/art/avatar-") } >= 24) { "player avatar set missing from APK" }

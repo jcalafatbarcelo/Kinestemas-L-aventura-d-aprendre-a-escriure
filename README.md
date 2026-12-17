@@ -123,7 +123,6 @@ app/audio-src/      audiodescripciones ca_*.mp3.b64 / es_*.mp3.b64
                     assets/audio/*.mp3 dentro del APK al compilar)
 apps/capacitor/     versión web/Capacitor (www/ + scripts/prepare.mjs)
 shared/             letters.json (compartido) + glyphs.json (solo web) +
-                    hero-dragon.svg
 tools/
   letters_data.py   fuente única de los datos de letras
   generate_audio.py regenera los audios (Matxa en catalán, TTS en español)

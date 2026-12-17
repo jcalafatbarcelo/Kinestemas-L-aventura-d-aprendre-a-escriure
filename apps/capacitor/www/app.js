@@ -357,7 +357,7 @@ function renderProfiles() {
       </article>`;
   app.innerHTML = `
   <section class="reception-full">
-    <div class="reception-logo"><img class="logo-img" src="img/logo-kinestemas.webp" alt="Lletres màgiques"></div>
+    <div class="reception-logo"><img class="logo-img" src="img/logo-lletres-magiques.webp" alt="Lletres màgiques"></div>
     <div class="reception-bottom">
     <section class="reception-slider">
       <div class="reception-viewport"><div class="reception-track ${players.length<=2?"few":""}" style="--start:${profileStart}">
