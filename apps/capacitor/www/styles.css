@@ -324,14 +324,19 @@ canvas#trace{border:5px solid #d9a441;outline:3px solid var(--wood-dark);outline
 .del-btn{background:none;border:0;font-size:1.2rem;cursor:pointer}
 .nou-jugador{width:100%;min-height:68px;margin-top:18px;background:#f3dca8;color:var(--ink);border:2px solid var(--wood-dark);border-radius:14px;font:inherit;font-size:1.35rem;font-weight:900;cursor:pointer;box-shadow:0 4px 0 rgba(124,79,33,.4)}
 
-/* Guild reception player selection (Kali), approved mockup */
-.reception-logo{font-size:2rem;font-weight:900;color:var(--leaf-dark)}.reception-logo strong{color:var(--wood)}.logo-book{float:right}
-.reception-scene{position:relative;height:min(58vh,520px);border:2px solid var(--wood-dark);border-radius:18px;overflow:hidden;margin:8px 0 12px}
-.reception-scene>img{width:100%;height:100%;object-fit:cover;display:block}
-.reception-counter{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch;background:linear-gradient(rgba(253,243,220,.15),rgba(253,243,220,.15)),url("img/wood-board.webp") center/560px;border:2px solid var(--wood-dark);border-radius:18px;padding:14px 8px}
-.reception-card{flex:1 1 150px;min-width:150px;display:flex;flex-direction:column;align-items:center;gap:5px;background:var(--parchment2);border:1.5px solid #d9a441;border-radius:16px;padding:12px 8px;cursor:pointer;text-align:center}
-.reception-card strong{font-size:1.35rem}.reception-avatar{width:96px;height:96px;object-fit:cover;border-radius:50%;border:2px solid #d9a441}
-.reception-stars{color:var(--wood-dark);font-weight:900}.play-btn{background:var(--leaf);color:#fff;border:0;border-radius:12px;padding:10px 18px;font:inherit;font-weight:900;cursor:pointer;white-space:nowrap}.reception-card strong,.reception-stars,.reception-card small{white-space:nowrap}.new-card{flex:1 1 100%;flex-direction:row;justify-content:center;background:#fff3d6;border-color:#d9a441}.slider-arrow{order:-1}.slider-arrow:last-child{margin-left:auto}
+/* Guild reception player selection (Kali): full-screen scene, cards on
+   the counter at the bottom, "Nou jugador" apart below them. */
+.reception-full{position:relative;min-height:100dvh;margin:-14px -14px -40px;background:url("img/guild-reception-full.webp") center/cover no-repeat;display:flex;flex-direction:column}
+.reception-logo{font-size:2rem;font-weight:900;color:var(--leaf-dark);padding:calc(10px + env(safe-area-inset-top)) 16px 0;text-shadow:0 1px 0 #fff8}.reception-logo strong{color:var(--wood)}.logo-book{float:right}
+.reception-bottom{margin-top:auto;padding:12px 14px calc(12px + env(safe-area-inset-bottom))}
+.reception-counter{position:relative;display:flex;flex-wrap:wrap;gap:10px;align-items:stretch}
+.reception-card{flex:1 1 150px;min-width:150px;display:flex;flex-direction:column;align-items:center;gap:5px;background:var(--parchment2);border:1.5px solid #d9a441;border-radius:16px;padding:12px 8px;cursor:pointer;text-align:center;box-shadow:0 4px 10px #0003}
+.reception-card strong{font-size:1.35rem}.reception-avatar{width:92px;height:92px;object-fit:cover;border-radius:50%;border:2px solid #d9a441}
+.reception-stars{color:var(--wood-dark);font-weight:900;background:#f2a81d59;border-radius:999px;padding:2px 10px}.play-btn{background:var(--leaf);color:#fff;border:0;border-radius:12px;padding:10px 18px;font:inherit;font-weight:900;cursor:pointer;white-space:nowrap}.reception-card strong,.reception-stars,.reception-card small{white-space:nowrap}
+.new-card{flex:1 1 100%;flex-direction:row;justify-content:flex-start;background:#fff3d6;border-color:#d9a441;padding:10px 16px}
+.new-plus{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:var(--amber);color:#fff;font-size:2rem;font-weight:900}
+.slider-arrow{position:absolute;top:38%;z-index:2;width:44px;height:44px;border-radius:50%;border:1.5px solid #d9a441;background:var(--parchment2);color:var(--leaf-dark);font-size:1.7rem;font-weight:900;cursor:pointer}
+#prof-prev{left:-6px}#prof-next{right:-6px}
 .reception-actions button{background:none;border:0;font-size:1.15rem;cursor:pointer;padding:5px}
 .new-card{flex:.82;background:#eaf7ee;border-color:var(--leaf);justify-content:center}
 .new-plus{width:72px;height:72px;border-radius:50%;background:var(--amber);color:#fff;display:flex;align-items:center;justify-content:center;font-size:2.8rem;font-weight:900}

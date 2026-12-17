@@ -346,10 +346,9 @@ function renderProfiles() {
   const attempts=p=>(p.attempts||[]).length;
   const visible=players.length<=2?players:[0,1].map(i=>players[(profileStart+i)%players.length]);
   app.innerHTML = `
+  <section class="reception-full">
     <div class="reception-logo"><span>Kine</span><strong>stemas</strong><span class="logo-book">📖</span></div>
-    <section class="reception-scene">
-      <img src="img/guild-reception.webp" alt="">
-    </section>
+    <div class="reception-bottom">
     <section class="reception-counter">
       ${players.length>2?'<button class="slider-arrow" id="prof-prev" aria-label="previous">‹</button>':''}
       ${visible.map(p=>`
@@ -366,7 +365,9 @@ function renderProfiles() {
         <small>📜 ${t("Crea el teu heroi","Crea tu héroe")}</small>
       </article>
       ${players.length>2?'<button class="slider-arrow" id="prof-next" aria-label="next">›</button>':''}
-    </section>`;
+    </section>
+    </div>
+  </section>`;
   const prev=$("#prof-prev"),next=$("#prof-next");
   if(prev)prev.addEventListener("click",()=>{profileStart=(profileStart-1+players.length)%players.length;render();});
   if(next)next.addEventListener("click",()=>{profileStart=(profileStart+1)%players.length;render();});
