@@ -595,6 +595,51 @@ private fun SheetIllustration(modifier: Modifier = Modifier) {
 private val AVATARS = listOf("dragon-m","dragon-f","fox-m","fox-f","owl","cat-f","catbad-m","cat2-f","dog-m","dog-f","eagle-m","eagle-f","rabbit-f","bear","penguin","unicorn","knight-m","knight-f","wizard-m","wizard-f","elf-m","elf-f","pirate-m","pirate-f")
 private fun avatarId(a:String)=when(a){"🐉"->"dragon-m";"🦊"->"fox-m";"🐱"->"cat-f";"🦉"->"owl";"🦄"->"unicorn";else->if(a in AVATARS)a else "dragon-m"}
 @Composable private fun AvatarImage(avatar:String,modifier:Modifier=Modifier){AssetTexture("art/avatar-${avatarId(avatar)}.webp",modifier.clip(CircleShape).border(2.dp,GoldFrame,CircleShape),ContentScale.Crop)}
+/** Card accent follows the avatar: fox amber, dragon teal, cat plum… */
+private data class AvatarPalette(val accent:Color,val soft:Color,val deep:Color)
+private fun avatarPalette(avatar:String):AvatarPalette=when(avatarId(avatar).substringBefore('-')){
+ "fox"->AvatarPalette(Color(0xFFE07B2A),Color(0xFFFBE3C8),Color(0xFF9A4E12))
+ "dragon"->AvatarPalette(Color(0xFF1F9E8E),Color(0xFFD3F0E8),Color(0xFF14665C))
+ "cat","catbad","cat2"->AvatarPalette(Color(0xFF8E5AA8),Color(0xFFEBDFF5),Color(0xFF5E3A73))
+ "dog"->AvatarPalette(Color(0xFFB07A3F),Color(0xFFF3E2C8),Color(0xFF75501F))
+ "owl","eagle"->AvatarPalette(Color(0xFF7A6AA8),Color(0xFFE4DEF5),Color(0xFF4E4370))
+ "rabbit","unicorn"->AvatarPalette(Color(0xFFD96C9E),Color(0xFFFBE0EC),Color(0xFF96456B))
+ "bear"->AvatarPalette(Color(0xFF9A6A42),Color(0xFFF0DFC9),Color(0xFF66452A))
+ "penguin"->AvatarPalette(Color(0xFF3E7FA8),Color(0xFFD8EBF5),Color(0xFF28536E))
+ "knight"->AvatarPalette(Color(0xFFC24E3A),Color(0xFFF9DCD4),Color(0xFF82301F))
+ "wizard","elf"->AvatarPalette(Color(0xFF3E8E4F),Color(0xFFDDF0DF),Color(0xFF2E6B3A))
+ "pirate"->AvatarPalette(Color(0xFFB03A48),Color(0xFFF7D9DC),Color(0xFF75262F))
+ else->AvatarPalette(GoldFrame,Color(0xFFFFF3D6),WoodDark)
+}
+/** Wooden sign arrow for the player slider, in the guild design. */
+@Composable private fun SliderArrow(left:Boolean,enabled:Boolean,onClick:()->Unit){
+ Box(Modifier.size(44.dp).clip(RoundedCornerShape(12.dp))
+   .background(Brush.verticalGradient(listOf(Wood,WoodDark)))
+   .border(2.dp,Color(0xFF5E3A17),RoundedCornerShape(12.dp))
+   .clickable(enabled=enabled){onClick()},
+   contentAlignment=Alignment.Center){
+  Canvas(Modifier.size(26.dp)){
+   val a=if(enabled)1f else .35f
+   val path=Path().apply{
+    if(left){moveTo(size.width*.78f,size.height*.12f);lineTo(size.width*.22f,size.height*.5f);lineTo(size.width*.78f,size.height*.88f)}
+    else{moveTo(size.width*.22f,size.height*.12f);lineTo(size.width*.78f,size.height*.5f);lineTo(size.width*.22f,size.height*.88f)}
+    close()}
+   drawPath(path,Color(0xFFFFF3D6).copy(alpha=a))
+   drawPath(path,Color(0xFF5E3A17).copy(alpha=a),style=DrawStroke(width=2f))
+  }
+ }
+}
+/** Kinestemas logo as a carved wooden guild plaque, not outlined text. */
+@Composable private fun KinestemasLogo(){
+ Row(Modifier.clip(RoundedCornerShape(14.dp))
+   .background(Brush.verticalGradient(listOf(Color(0xFFD9A45E),Wood)))
+   .border(2.dp,WoodDark,RoundedCornerShape(14.dp))
+   .padding(horizontal=14.dp,vertical=5.dp),verticalAlignment=Alignment.CenterVertically){
+  Text("Kine",fontSize=26.sp,fontWeight=FontWeight.Bold,color=GreenDark)
+  Text("stemas",fontSize=26.sp,fontWeight=FontWeight.Bold,color=Color(0xFFFFF3D6))
+  Spacer(Modifier.width(8.dp));Text("📖",fontSize=20.sp)
+ }
+}
 
 @Composable
 private fun ProfilesScreen(
@@ -606,7 +651,7 @@ private fun ProfilesScreen(
     var editing by remember { mutableStateOf<Player?>(null) }
     var deleting by remember { mutableStateOf<Player?>(null) }
     var start by remember { mutableIntStateOf(0) }
-    val visible = if (players.size<=2) players else List(2){players[(start+it)%players.size]}
+    val maxStart=max(0,players.size-2); val clampedStart=start.coerceIn(0,maxStart); val visible=players.drop(clampedStart).take(2); val prevPeek=if(clampedStart>0)players[clampedStart-1] else null; val nextPeek=players.getOrNull(clampedStart+2)
     // Full-screen reception scene: the illustration reaches every edge,
     // player cards sit on the counter at the bottom and "Nou jugador"
     // stays apart below them, as in the approved mockup.
@@ -617,9 +662,7 @@ private fun ProfilesScreen(
                 .padding(horizontal=16.dp,vertical=10.dp),
             verticalAlignment=Alignment.CenterVertically,
         ){
-            Text("Kine",fontSize=30.sp,fontWeight=FontWeight.Bold,color=GreenDark)
-            Text("stemas",fontSize=30.sp,fontWeight=FontWeight.Bold,color=Wood)
-            Spacer(Modifier.weight(1f)); Text("📖",fontSize=26.sp)
+            KinestemasLogo(); Spacer(Modifier.weight(1f))
         }
         Column(
             Modifier.align(Alignment.BottomCenter).fillMaxWidth()
@@ -627,30 +670,29 @@ private fun ProfilesScreen(
                 .padding(horizontal=14.dp,vertical=12.dp),
             verticalArrangement=Arrangement.spacedBy(10.dp),
         ){
-            Box(Modifier.fillMaxWidth()){
-              Row(
-                Modifier.fillMaxWidth().padding(horizontal=if(players.size>2) 36.dp else 0.dp),
-                horizontalArrangement=Arrangement.spacedBy(10.dp),
-                verticalAlignment=Alignment.CenterVertically,
-              ){
-                visible.forEach{p->
-                    Card(Modifier.weight(1f).clickable{onPick(p)},colors=CardDefaults.cardColors(containerColor=ParchmentCard),shape=RoundedCornerShape(16.dp),border=BorderStroke(1.5.dp,GoldFrame),elevation=CardDefaults.cardElevation(4.dp)){
-                        Column(Modifier.padding(horizontal=10.dp,vertical=12.dp),horizontalAlignment=Alignment.CenterHorizontally){
-                            AvatarImage(p.avatar,Modifier.size(88.dp))
-                            Text(p.name,fontSize=22.sp,fontWeight=FontWeight.Bold,maxLines=1)
-                            Text("★ ${p.totalStars(Lang.CA)+p.totalStars(Lang.ES)} "+t(lang,"estrelles","estrellas"),maxLines=1,fontSize=14.sp,color=WoodDark,fontWeight=FontWeight.Bold,modifier=Modifier.clip(RoundedCornerShape(50)).background(Gold.copy(alpha=0.35f)).padding(horizontal=10.dp,vertical=2.dp))
-                            Text("${p.attempts.size} "+t(lang,"reptes fets","retos hechos"),fontSize=12.sp,color=WoodDark)
-                            Button(onClick={onPick(p)},colors=ButtonDefaults.buttonColors(containerColor=Green),shape=RoundedCornerShape(12.dp)){Text(t(lang,"Jugar ▶","Jugar ▶"),fontWeight=FontWeight.Bold,maxLines=1)}
-                            Row{Text("✏️",fontSize=18.sp,modifier=Modifier.clickable{editing=p}.padding(4.dp));Text("🗑️",fontSize=18.sp,modifier=Modifier.clickable{deleting=p}.padding(4.dp))}
-                        }
-                    }
+            Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp),verticalAlignment=Alignment.CenterVertically){
+              if(players.size>2) SliderArrow(true,clampedStart>0){start=clampedStart-1}
+              // Peek of previous card: signals there is one to the left.
+              prevPeek?.let{p->val pal=avatarPalette(p.avatar);Card(Modifier.width(30.dp).height(210.dp),colors=CardDefaults.cardColors(containerColor=pal.soft),shape=RoundedCornerShape(16.dp),border=BorderStroke(2.dp,pal.accent)){Column(Modifier.fillMaxSize(),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center){AvatarImage(p.avatar,Modifier.size(44.dp))}}}
+              visible.forEach{p->
+                val pal=avatarPalette(p.avatar)
+                Card(Modifier.weight(1f).height(230.dp).clickable{onPick(p)},colors=CardDefaults.cardColors(containerColor=ParchmentCard),shape=RoundedCornerShape(16.dp),border=BorderStroke(2.dp,pal.accent),elevation=CardDefaults.cardElevation(4.dp)){
+                  Column(Modifier.fillMaxSize().padding(horizontal=10.dp,vertical=12.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center){
+                    Box(Modifier.clip(CircleShape).background(pal.soft).padding(4.dp)){AvatarImage(p.avatar,Modifier.size(84.dp))}
+                    Spacer(Modifier.height(6.dp))
+                    Text(p.name,fontSize=22.sp,fontWeight=FontWeight.Bold,maxLines=1,textAlign=TextAlign.Center,color=pal.deep)
+                    Text("★ ${p.totalStars(Lang.CA)+p.totalStars(Lang.ES)} "+t(lang,"estrelles","estrellas"),maxLines=1,fontSize=14.sp,color=pal.deep,fontWeight=FontWeight.Bold,textAlign=TextAlign.Center,modifier=Modifier.clip(RoundedCornerShape(50)).background(pal.soft).padding(horizontal=10.dp,vertical=2.dp))
+                    Text("${p.attempts.size} "+t(lang,"reptes fets","retos hechos"),fontSize=12.sp,color=WoodDark,textAlign=TextAlign.Center)
+                    Spacer(Modifier.height(6.dp))
+                    Button(onClick={onPick(p)},colors=ButtonDefaults.buttonColors(containerColor=pal.accent),shape=RoundedCornerShape(12.dp)){Text(t(lang,"Jugar ▶","Jugar ▶"),fontWeight=FontWeight.Bold,maxLines=1)}
+                    Row(horizontalArrangement=Arrangement.Center){Text("✏️",fontSize=18.sp,modifier=Modifier.clickable{editing=p}.padding(4.dp));Text("🗑️",fontSize=18.sp,modifier=Modifier.clickable{deleting=p}.padding(4.dp))}
+                  }
                 }
-                if(visible.size==1) Spacer(Modifier.weight(1f))
               }
-              if(players.size>2){
-                Text("‹",fontSize=30.sp,fontWeight=FontWeight.Bold,color=GreenDark,modifier=Modifier.align(Alignment.CenterStart).clip(CircleShape).background(ParchmentCard).border(1.5.dp,GoldFrame,CircleShape).clickable{start=(start-1+players.size)%players.size}.padding(horizontal=12.dp,vertical=2.dp))
-                Text("›",fontSize=30.sp,fontWeight=FontWeight.Bold,color=GreenDark,modifier=Modifier.align(Alignment.CenterEnd).clip(CircleShape).background(ParchmentCard).border(1.5.dp,GoldFrame,CircleShape).clickable{start=(start+1)%players.size}.padding(horizontal=12.dp,vertical=2.dp))
-              }
+              if(visible.size==1) Spacer(Modifier.weight(1f))
+              // Peek of next card: signals there is another player.
+              nextPeek?.let{p->val pal=avatarPalette(p.avatar);Card(Modifier.width(30.dp).height(210.dp),colors=CardDefaults.cardColors(containerColor=pal.soft),shape=RoundedCornerShape(16.dp),border=BorderStroke(2.dp,pal.accent)){Column(Modifier.fillMaxSize(),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center){AvatarImage(p.avatar,Modifier.size(44.dp))}}}
+              if(players.size>2) SliderArrow(false,clampedStart<maxStart){start=clampedStart+1}
             }
             Card(Modifier.fillMaxWidth().clickable{showCreate=true},colors=CardDefaults.cardColors(containerColor=Color(0xFFFFF3D6)),shape=RoundedCornerShape(16.dp),border=BorderStroke(1.5.dp,GoldFrame),elevation=CardDefaults.cardElevation(4.dp)){
                 Row(Modifier.padding(horizontal=16.dp,vertical=10.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(14.dp)){

@@ -9,6 +9,9 @@ const app = typeof document !== "undefined" ? $("#app") : null;
 const AVATARS = ["dragon-m","dragon-f","fox-m","fox-f","owl","cat-f","catbad-m","cat2-f","dog-m","dog-f","eagle-m","eagle-f","rabbit-f","bear","penguin","unicorn","knight-m","knight-f","wizard-m","wizard-f","elf-m","elf-f","pirate-m","pirate-f"];
 const avatarId=a=>({"🐉":"dragon-m","🦊":"fox-m","🐱":"cat-f","🦉":"owl","🦄":"unicorn"}[a]||(AVATARS.includes(a)?a:"dragon-m"));
 const avatarImg=(a,cls="avatar-img")=>`<img class="${cls}" src="img/avatar-${avatarId(a)}.webp" alt="">`;
+const AVATAR_PALETTES={fox:["#e07b2a","#fbe3c8","#9a4e12"],dragon:["#1f9e8e","#d3f0e8","#14665c"],cat:["#8e5aa8","#ebdff5","#5e3a73"],catbad:["#8e5aa8","#ebdff5","#5e3a73"],cat2:["#8e5aa8","#ebdff5","#5e3a73"],dog:["#b07a3f","#f3e2c8","#75501f"],owl:["#7a6aa8","#e4def5","#4e4370"],eagle:["#7a6aa8","#e4def5","#4e4370"],rabbit:["#d96c9e","#fbe0ec","#96456b"],unicorn:["#d96c9e","#fbe0ec","#96456b"],bear:["#9a6a42","#f0dfc9","#66452a"],penguin:["#3e7fa8","#d8ebf5","#28536e"],knight:["#c24e3a","#f9dcd4","#82301f"],wizard:["#3e8e4f","#ddf0df","#2e6b3a"],elf:["#3e8e4f","#ddf0df","#2e6b3a"],pirate:["#b03a48","#f7d9dc","#75262f"]};
+const avatarStyle=a=>{const c=AVATAR_PALETTES[avatarId(a).split("-")[0]]||["#d9a441","#fff3d6","#7a4e24"];return `--acc:${c[0]};--soft:${c[1]};--deep:${c[2]}`};
+const sliderArrowSvg=left=>`<svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="${left?"M20 3L6 13l14 10z":"M6 3l14 10L6 23z"}" fill="#fff3d6" stroke="#5e3a17" stroke-width="2" stroke-linejoin="round"/></svg>`;
 const DIR_COLORS = { down: "#1565c0", right: "#2e9e4f", diagonal: "#8e44ad", curve: "#d32f2f", detail: "#f06292" };
 
 /* Difficulty levels, approved rules:
@@ -344,33 +347,40 @@ function go(name, extra = {}) { screen = { name, ...extra }; render(); window.sc
 let profileStart=0;
 function renderProfiles() {
   const attempts=p=>(p.attempts||[]).length;
-  const visible=players.length<=2?players:[0,1].map(i=>players[(profileStart+i)%players.length]);
+  const maxStart=Math.max(0,players.length-2);
+  profileStart=Math.min(Math.max(0,profileStart),maxStart); // no loop
+  const visible=players.slice(profileStart,profileStart+2);
+  const prevPeek=profileStart>0?players[profileStart-1]:null;
+  const nextPeek=players[profileStart+2]||null;
+  const peek=p=>p?`<article class="reception-peek" style="${avatarStyle(p.avatar)}" aria-hidden="true">${avatarImg(p.avatar,"reception-avatar")}</article>`:"";
   app.innerHTML = `
   <section class="reception-full">
-    <div class="reception-logo"><span>Kine</span><strong>stemas</strong><span class="logo-book">📖</span></div>
+    <div class="reception-logo"><span class="logo-plaque"><span class="logo-kine">Kine</span><span class="logo-stemas">stemas</span><span class="logo-book">📖</span></span></div>
     <div class="reception-bottom">
     <section class="reception-counter">
-      ${players.length>2?'<button class="slider-arrow" id="prof-prev" aria-label="previous">‹</button>':''}
+      ${players.length>2?`<button class="slider-arrow" id="prof-prev" aria-label="previous" ${profileStart===0?"disabled":""}>${sliderArrowSvg(true)}</button>`:""}
+      ${peek(prevPeek)}
       ${visible.map(p=>`
-      <article class="reception-card" data-pick="${p.id}">
-        ${avatarImg(p.avatar,"reception-avatar")}
+      <article class="reception-card" data-pick="${p.id}" style="${avatarStyle(p.avatar)}">
+        <span class="reception-avatar-wrap">${avatarImg(p.avatar,"reception-avatar")}</span>
         <strong>${esc(p.name)}</strong>
         <span class="reception-stars">★ ${totalStars(p,"ca")+totalStars(p,"es")} ${t("estrelles","estrellas")}</span>
         <small>${attempts(p)} ${t("reptes fets","retos hechos")}</small>
         <button class="play-btn">${t("Jugar ▶","Jugar ▶")}</button>
         <span class="reception-actions"><button data-edit="${p.id}" aria-label="edit">✏️</button><button data-del="${p.id}" aria-label="delete">🗑️</button></span>
       </article>`).join("")}
+      ${peek(nextPeek)}
+      ${players.length>2?`<button class="slider-arrow" id="prof-next" aria-label="next" ${profileStart>=maxStart?"disabled":""}>${sliderArrowSvg(false)}</button>`:""}
       <article class="reception-card new-card" id="new-player">
-        <span class="new-plus">+</span><strong>${t("Nou jugador","Nuevo jugador")}</strong>
-        <small>📜 ${t("Crea el teu heroi","Crea tu héroe")}</small>
+        <span class="new-plus">+</span><span class="new-text"><strong>${t("Nou jugador","Nuevo jugador")}</strong>
+        <small>📜 ${t("Crea el teu heroi","Crea tu héroe")}</small></span>
       </article>
-      ${players.length>2?'<button class="slider-arrow" id="prof-next" aria-label="next">›</button>':''}
     </section>
     </div>
   </section>`;
   const prev=$("#prof-prev"),next=$("#prof-next");
-  if(prev)prev.addEventListener("click",()=>{profileStart=(profileStart-1+players.length)%players.length;render();});
-  if(next)next.addEventListener("click",()=>{profileStart=(profileStart+1)%players.length;render();});
+  if(prev)prev.addEventListener("click",()=>{profileStart=Math.max(0,profileStart-1);render();});
+  if(next)next.addEventListener("click",()=>{profileStart=Math.min(maxStart,profileStart+1);render();});
   app.querySelectorAll("[data-pick]").forEach(el=>el.addEventListener("click",e=>{
     if(e.target.closest("[data-edit],[data-del]"))return;
     currentId=Number(el.dataset.pick);persist();go("home");

@@ -352,3 +352,22 @@ canvas#trace{border:5px solid #d9a441;outline:3px solid var(--wood-dark);outline
 .dialog-back{padding:8px;overflow:hidden}.celebration{width:min(96vw,620px);height:94dvh;max-height:94dvh;display:flex;flex-direction:column;overflow:hidden}
 .celebration .hero-dragon{flex:1;min-height:0;width:auto;max-width:88%;object-fit:contain}
 .celebration-actions{flex-wrap:nowrap}.celebration-actions .btn{flex:1;padding:12px 6px;white-space:nowrap}
+
+/* Reception polish: wooden logo plaque, centred avatar-coloured cards,
+   peek slider without loop, wooden sign arrows. */
+.reception-logo{padding:calc(10px + env(safe-area-inset-top)) 16px 0;text-shadow:none}
+.logo-plaque{display:inline-flex;align-items:center;gap:2px;background:linear-gradient(#d9a45e,#c68b4e);border:2px solid var(--wood-dark);border-radius:14px;padding:4px 14px;box-shadow:0 3px 0 #5e3a17;font-size:1.7rem;font-weight:900}
+.logo-kine{color:var(--leaf-dark)}.logo-stemas{color:#fff3d6}.logo-book{float:none;margin-left:8px;font-size:1.25rem}
+.reception-counter{flex-wrap:nowrap;align-items:center;justify-content:center}
+.reception-card{flex:1 1 0;min-width:0;min-height:230px;justify-content:center;border:2px solid var(--acc,#d9a441)}
+.reception-card strong{color:var(--deep,var(--ink));text-align:center}
+.reception-avatar-wrap{display:grid;place-items:center;background:var(--soft,#fff3d6);border-radius:50%;padding:4px}
+.reception-avatar{border-color:var(--acc,#d9a441)}
+.reception-stars{background:var(--soft,#f2a81d59);color:var(--deep,var(--wood-dark))}
+.play-btn{background:var(--acc,var(--leaf))}
+.reception-peek{flex:0 0 30px;height:210px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:var(--soft);border:2px solid var(--acc);border-radius:16px}
+.reception-peek .reception-avatar{width:56px;height:56px;flex:none}
+.slider-arrow{position:static;flex:0 0 44px;width:44px;height:44px;border-radius:12px;border:2px solid #5e3a17;background:linear-gradient(#c68b4e,#7a4e24);display:grid;place-items:center;cursor:pointer;box-shadow:0 3px 0 #5e3a17}
+.slider-arrow:disabled{opacity:.35;cursor:default}
+.new-card{flex:1 1 100%;min-height:0;flex-direction:row;justify-content:flex-start;text-align:left}
+.new-text{display:flex;flex-direction:column;gap:2px}
