@@ -18,7 +18,7 @@ plugins {
 // dependency".
 val decodeAudio by tasks.registering {
     val srcDir = layout.projectDirectory.dir("audio-src")
-    val outRoot = layout.buildDirectory.dir("generated/audioAssets")
+    val outRoot = layout.projectDirectory.dir("src/main/assets")
     inputs.dir(srcDir)
     // Artwork is an input too, otherwise a cached decodeAudio run from
     // before the artwork existed is restored without assets/art/.
@@ -86,13 +86,6 @@ android {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
         }
     }
-    sourceSets {
-        getByName("main") {
-            // Decoded letter audio; the task reference wires the
-            // implicit dependency for merge/lint tasks (see above).
-            assets.srcDir(decodeAudio)
-        }
-    }
 }
 
 dependencies {
@@ -127,3 +120,5 @@ tasks.matching { it.name == "assembleDebug" || it.name == "bundleRelease" }
             }
         }
     }
+
+tasks.named("preBuild") { dependsOn(decodeAudio) }
