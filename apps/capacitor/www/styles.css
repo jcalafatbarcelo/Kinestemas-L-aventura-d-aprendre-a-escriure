@@ -298,3 +298,28 @@ canvas#trace{border:5px solid #d9a441;outline:3px solid var(--wood-dark);outline
 /* All screens use the original sheet artwork for decoration; no extra
    leaf overlays on missions, tiles, panels or history rows. */
 .mission::after,.sheet::after{content:none}
+
+/* Jaume list: thin frames, relief pins, centred missions, shields, players */
+.board{border-width:3px}
+.sheet,.tile,.mission{border:1.5px solid #d9a441;outline:1px solid rgba(217,164,65,.55);outline-offset:-7px}
+.gest-panel,.history-row,.playing-card,.guild-card{border-width:2px;outline-width:1px}
+.lang-pill,.stars-pill,.bell-btn,.playing-card,.history-card,.board-title,.castle-btn,.done-pill,.group-num{border-width:2px}
+.sheet::before,.tile::before,.mission::before{width:14px;height:14px;margin-left:-7px;box-shadow:0 2px 3px rgba(90,58,18,.55),inset 0 -2px 3px rgba(122,78,36,.45)}
+.mission{align-items:center;text-align:center}
+.mission .name,.mission-subtitle,.mission .reward{text-align:center}
+.mission .reward{display:flex;align-items:center;gap:6px;justify-content:center}
+.mission .progress-row{width:100%}
+.tile-stars{display:inline-flex;gap:1px;line-height:0}
+.level-badge{background:transparent;border:0;padding:0}
+.shield-icon{flex:none;vertical-align:middle}
+.lv-name{display:flex;align-items:center;justify-content:center;gap:6px}
+.lv-stars{display:inline-flex;justify-content:center;line-height:0}
+.back-sprite{display:flex;align-items:center;justify-content:center;background:var(--sky-dark)!important}
+.qui-juga{font-size:2.1rem;margin:20px 0 12px}
+.players-board{margin-top:0;display:flex;flex-direction:column;gap:16px}
+.player-sheet{display:flex;align-items:center;gap:16px;padding:16px;cursor:pointer;margin:0}
+.player-avatar{width:72px;height:72px;flex:none;display:flex;align-items:center;justify-content:center;background:var(--parchment);border:1.5px solid #d9a441;border-radius:12px;font-size:2.7rem}
+.player-info{flex:1;display:flex;flex-direction:column;gap:4px}.player-info strong{font-size:1.75rem}.player-info span{color:var(--wood-dark);font-weight:800}
+.edit-btn{width:56px;height:56px;flex:none;background:var(--parchment);border:1.5px solid #d9a441;border-radius:12px;font-size:1.5rem;cursor:pointer}
+.del-btn{background:none;border:0;font-size:1.2rem;cursor:pointer}
+.nou-jugador{width:100%;min-height:68px;margin-top:18px;background:#f3dca8;color:var(--ink);border:2px solid var(--wood-dark);border-radius:14px;font:inherit;font-size:1.35rem;font-weight:900;cursor:pointer;box-shadow:0 4px 0 rgba(124,79,33,.4)}

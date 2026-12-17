@@ -321,6 +321,17 @@ function scoreGlyph(strokes, userStrokes) {
 }
 const starsForScore = s => (s >= 0.8 ? 3 : s >= 0.6 ? 2 : s >= 0.4 ? 1 : 0);
 
+
+const HAND={O:"👌",I:"☝️",A:"🖐️",U:"🤏",E:"🫲",M:"✋",S:"🐍",F:"🖐️",L:"☝️",N:"👃","Ç":"🪝","Ñ":"🌊",B:"🖐️",D:"👉",G:"✋",V:"🫳",Z:"🫨",J:"☝️",P:"✊",T:"👇",C:"🖐️",K:"✌️",Q:"👌",R:"🫨",H:"👻",X:"🤞",Y:"✌️",W:"🌊"};
+const handEmoji=item=>HAND[String(item).toUpperCase()]||"✋";
+function shieldSvg(level,size=26){
+ const c={easy:["#c68a4a","#7a4e24"],medium:["#d9a441","#8a5a12"],hard:["#b8c4ce","#5e6b76"]}[level]||["#d9a441","#8a5a12"];
+ const extra=level==="easy"?'<path d="M15 6v26M25 6v26" stroke="#7a4e2488" stroke-width="2"/>':level==="hard"?'<path d="M20 7l11 4v10c0 7-5 11-11 14C14 32 9 28 9 21V11z" fill="none" stroke="#5e6b76" stroke-width="2"/><circle cx="20" cy="20" r="5" fill="#3e9bc4"/><circle cx="8" cy="10" r="2" fill="#5e6b76"/><circle cx="32" cy="10" r="2" fill="#5e6b76"/>':'<path d="M20 7l11 4v10c0 7-5 11-11 14C14 32 9 28 9 21V11z" fill="none" stroke="#8a5a12" stroke-width="2"/><circle cx="20" cy="20" r="3.5" fill="#8a5a12"/>';
+ return `<svg class="shield-icon" width="${size}" height="${size}" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="sg${level}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c[0]}" stop-opacity=".7"/><stop offset="1" stop-color="${c[0]}"/></linearGradient></defs><path d="M20 2l15 5v14c0 9-7 14-15 17C12 35 5 30 5 21V7z" fill="url(#sg${level})" stroke="${c[1]}" stroke-width="2.5"/>${extra}</svg>`;
+}
+const backArrowSvg='<svg width="42" height="42" viewBox="0 0 48 48" aria-hidden="true"><path d="M4 24L22 7v9h22v16H22v9z" fill="#8a5a2b"/><path d="M10 24l11-10v7h17v6H21v7z" fill="#fff3d6"/></svg>';
+const starsSvg=(filled,size=18)=>[0,1,2].map(i=>`<svg width="${size}" height="${size}" viewBox="0 0 24 24"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z" fill="${i<filled?"#f2a93b":"#e5d9bd"}" stroke="${i<filled?"#b97a00":"#cbbd96"}" stroke-width="1.2"/></svg>`).join("");
+
 /* ---------------- screens ---------------- */
 function render() {
   ({ profiles: renderProfiles, home: renderHome, grid: renderGrid,
@@ -329,20 +340,23 @@ function render() {
 function go(name, extra = {}) { screen = { name, ...extra }; render(); window.scrollTo(0, 0); }
 
 function renderProfiles() {
+  const attempts=p=>(p.attempts||[]).length;
   app.innerHTML = `
-    <section class="guild-card"><img class="guild-hero" src="img/guild-hero.webp" alt="">
+    <div class="home-top"><div class="lang-pill"><button class="${lang==="ca"?"on":""}">Català</button><button class="${lang==="es"?"on":""}">Español</button></div><div class="stars-pill">★ 0</div><button class="bell-btn">🔔</button></div>
+    <section class="guild-card" style="margin-top:14px"><img class="guild-hero" src="img/guild-hero.webp" alt="">
       <div class="guild-greeting"><h1>Kinestemas</h1><p>${t("L'aventura d'aprendre a escriure", "La aventura de aprender a escribir")}</p></div>
     </section>
-    <h2>${t("Qui juga avui? ➤", "¿Quién juega hoy? ➤")}</h2>
+    <h2 class="qui-juga">${t("Qui juga?", "¿Quién juega?")}</h2>
+    <section class="board players-board">
     ${players.map(p => `
-      <div class="sheet row" data-pick="${p.id}" role="button" style="cursor:pointer">
-        <span class="avatar">${p.avatar}</span>
-        <span style="flex:1"><strong style="font-size:1.5rem">${esc(p.name)}</strong><br>
-        ⭐ ${totalStars(p, "ca") + totalStars(p, "es")}</span>
-        <button class="btn secondary" data-edit="${p.id}" aria-label="edit">✏️</button>
-        <button class="btn secondary" data-del="${p.id}" aria-label="delete">🗑️</button>
+      <div class="sheet player-sheet" data-pick="${p.id}" role="button">
+        <span class="player-avatar">${p.avatar}</span>
+        <span class="player-info"><strong>${esc(p.name)}</strong><span>★ ${totalStars(p,"ca")+totalStars(p,"es")} · ${attempts(p)} ${t("reptes fets","retos hechos")}</span></span>
+        <button class="edit-btn" data-edit="${p.id}" aria-label="edit">✏️</button>
+        <button class="del-btn" data-del="${p.id}" aria-label="delete">🗑️</button>
       </div>`).join("")}
-    <button class="btn wide" id="new-player">➕ ${t("Nou jugador", "Nuevo jugador")}</button>`;
+    </section>
+    <button class="nou-jugador" id="new-player">+ ${t("Nou jugador", "Nuevo jugador")}</button>`;
   app.querySelectorAll("[data-pick]").forEach(el =>
     el.addEventListener("click", e => {
       if (e.target.closest("[data-edit],[data-del]")) return;
@@ -408,8 +422,8 @@ function renderHome() {
   const missions = [
     ["UPPER", "A", t("Majúscules", "Mayúsculas")],
     ["LOWER", "a", t("Minúscules", "Minúsculas")],
-    ["NUMBERS", "1", t("Números", "Números")],
-    ["WORDS", "sol", t("Paraules", "Palabras")],
+    ["NUMBERS", "3", t("Números", "Números")],
+    ["WORDS", "🐉", t("Paraules", "Palabras")],
   ];
   app.innerHTML = `
     <div class="home-top">
@@ -442,7 +456,7 @@ function renderHome() {
           <span class="mission-art"><img src="img/${{UPPER:"hero-knight",LOWER:"hero-elf",NUMBERS:"hero-owl",WORDS:"hero-dragon"}[m]}.webp" alt=""><span class="mission-badge">${badge}</span></span>
           <span class="name">${name}</span>
           <span class="mission-subtitle">${missionSubtitle(m)}</span>
-          <span class="reward">${"★".repeat(filled)}${"☆".repeat(3 - filled)}
+          <span class="reward">${starsSvg(filled,17)}
             <span class="diamonds">${"◆".repeat(diamonds)}${"◇".repeat(3 - diamonds)}</span></span>
           <span class="progress-row"><span class="progress-bar"><span style="width:${items.length ? Math.round(done / items.length * 100) : 0}%"></span></span>
           <span class="mission-progress">${done}/${items.length}</span></span>
@@ -479,10 +493,10 @@ function gridCard(p, mission, item) {
     : `<canvas class="coloured-glyph" data-glyph="${esc(item)}" width="140" height="140" aria-label="${esc(item)}"></canvas>`;
   return `<button class="slot tile" data-item="${esc(item)}">
     ${glyph}
-    ${info && mission !== "WORDS" ? `<span class="gesture-sound">${info.emoji} ${esc(info.sound || "—")}</span>` : ""}
+    ${info && mission !== "WORDS" ? `<span class="gesture-sound">${handEmoji(item)} ${esc(info.sound || "—")}</span>` : ""}
     <span class="tile-bottom">
-      <span class="tile-stars">${"★".repeat(best)}${"☆".repeat(3 - best)}</span>
-      <span class="level-badge">🛡️<strong>${badge}</strong></span>
+      <span class="tile-stars">${starsSvg(best,17)}</span>
+      <span class="level-badge">${shieldSvg(LEVELS[badge-1],25)}</span>
     </span>
   </button>`;
 }
@@ -526,7 +540,7 @@ function renderGrid() {
       <button class="bell-btn" id="about" aria-label="about">🔔</button>
     </div>
     <div class="grid-head">
-      <button class="castle-btn" id="back" aria-label="back">🏰</button>
+      <button class="castle-btn back-sprite" id="back" aria-label="back">${backArrowSvg}</button>
       <h2>${titles[mission]}</h2>
       <span class="done-pill">${done}/${items.length} ${t("fetes", "hechas")}</span>
     </div>
@@ -573,11 +587,11 @@ function renderTrace() {
   const title = mission === "NUMBERS"
     ? `🔢 ${item} · ${DATA.digits[lang][Number(item)]}`
     : mission === "WORDS" ? `📚 ${esc(item)}`
-    : `${letterInfo(item)?.emoji || ""} ${esc(item)} · ${esc(letterInfo(item)?.["example_" + lang] || "")}`;
+    : `${handEmoji(item)} ${esc(item)} · ${esc(letterInfo(item)?.["example_" + lang] || "")}`;
 
   app.innerHTML = `
     <div class="trace-head">
-      <button class="btn secondary back" id="back" aria-label="back">◀</button>
+      <button class="btn secondary back back-sprite" id="back" aria-label="back">${backArrowSvg}</button>
       <h2>${title}</h2>
       <span class="done-pill">${itemIndex + 1}/${itemsAll.length}</span>
     </div>
@@ -607,8 +621,8 @@ function renderTrace() {
       const s = starsFor(p, mission, item, lv);
       return `<button class="level-btn ${lv === level ? "on" : ""} ${unlocked ? "" : "locked"}"
         data-level="${lv}" aria-pressed="${lv === level}">
-        <span class="lv-name">🛡️ ${LEVELS.indexOf(lv) + 1} ${levelName(lv)}</span>
-        <span class="lv-stars">${unlocked ? "★".repeat(s) + "☆".repeat(3 - s) : "🔒"}</span>
+        <span class="lv-name">${shieldSvg(lv,28)} ${levelName(lv)}</span>
+        <span class="lv-stars">${unlocked ? starsSvg(s,16) : "🔒"}</span>
       </button>`;
     }).join("");
     app.querySelectorAll("[data-level]").forEach(b =>
@@ -892,7 +906,7 @@ function renderHistory() {
   if (!p) return go("profiles");
   app.innerHTML = `
     <div class="topbar">
-      <button class="btn secondary back" id="back" aria-label="back">◀</button>
+      <button class="btn secondary back back-sprite" id="back" aria-label="back">${backArrowSvg}</button>
       <h2 style="margin:0">📜 ${t("La meva història", "Mi historia")}</h2>
     </div>
     <div class="sheet">
@@ -929,7 +943,7 @@ function renderHistory() {
 function renderAbout() {
   app.innerHTML = `
     <div class="topbar">
-      <button class="btn secondary back" id="back" aria-label="back">◀</button>
+      <button class="btn secondary back back-sprite" id="back" aria-label="back">${backArrowSvg}</button>
       <h2 style="margin:0">ℹ️ ${t("Sobre l'app", "Sobre la app")}</h2>
     </div>
     <div class="sheet">

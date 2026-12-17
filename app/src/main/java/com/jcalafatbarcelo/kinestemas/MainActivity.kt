@@ -72,6 +72,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.drawscope.Stroke as DrawStroke
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
@@ -388,11 +390,11 @@ private fun ArtImage(asset: String, modifier: Modifier = Modifier) {
             contentScale = ContentScale.Crop,
             colorFilter = ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0.86f) }),
             modifier = modifier.clip(RoundedCornerShape(8.dp))
-                .border(3.dp, WoodDark, RoundedCornerShape(8.dp)),
+                .border(2.dp, WoodDark, RoundedCornerShape(8.dp)),
         )
     } else {
         Box(modifier.clip(RoundedCornerShape(8.dp)).background(Sky)
-            .border(3.dp, WoodDark, RoundedCornerShape(8.dp)))
+            .border(2.dp, WoodDark, RoundedCornerShape(8.dp)))
     }
 }
 
@@ -418,7 +420,7 @@ private fun MissionTile(mission: Mission) {
     }
     Box(
         Modifier.size(64.dp).clip(RoundedCornerShape(8.dp)).background(bg)
-            .border(3.dp, WoodDark, RoundedCornerShape(8.dp)),
+            .border(2.dp, WoodDark, RoundedCornerShape(8.dp)),
         contentAlignment = Alignment.Center,
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -436,15 +438,7 @@ private fun TopBar(title: String, onBack: (() -> Unit)? = null) {
     ) {
         if (onBack != null) {
             // Big square wooden signpost button, easy for small fingers.
-            Box(
-                Modifier.size(64.dp).clip(RoundedCornerShape(8.dp))
-                    .background(SkyDeep)
-                    .border(3.dp, WoodDark, RoundedCornerShape(8.dp))
-                    .clickable { onBack() },
-                contentAlignment = Alignment.Center,
-            ) {
-                Text("◀", fontSize = 30.sp, fontWeight = FontWeight.Bold, color = Color.White)
-            }
+BackArrow(onBack)
             Spacer(Modifier.size(12.dp))
         }
         Text(title, fontSize = 26.sp, fontWeight = FontWeight.Bold, color = Ink)
@@ -454,10 +448,11 @@ private fun TopBar(title: String, onBack: (() -> Unit)? = null) {
 /** Brass pin that holds a mission sheet on the guild board. */
 @Composable
 private fun SheetPin(modifier: Modifier = Modifier) {
-    Box(
-        modifier.size(20.dp).clip(CircleShape).background(Gold)
-            .border(3.dp, WoodDark, CircleShape)
-    )
+    Canvas(modifier.size(18.dp)){
+        drawCircle(Color(0x559A6A14),radius=size.minDimension/2,center=Offset(size.width/2,size.height/2+1.5f))
+        drawCircle(Brush.radialGradient(listOf(Color(0xFFFFE9A8),Color(0xFFD99A26),Color(0xFF9A6A14)),center=Offset(size.width*.35f,size.height*.3f),radius=size.minDimension*.65f),radius=size.minDimension/2)
+        drawCircle(Color.White.copy(alpha=.75f),radius=size.minDimension*.13f,center=Offset(size.width*.35f,size.height*.3f))
+    }
 }
 
 /** Original Muse board texture with its parchment wash (theme.css .wood-board). */
@@ -494,16 +489,83 @@ private fun AssetTexture(asset: String, modifier: Modifier, scale: ContentScale)
     }
 }
 
+
+/** Kinesteme hand position, as in the original Muse cards (not example word). */
+private fun handEmoji(letter: String): String = when (letter.uppercase()) {
+    "O" -> "👌"; "I" -> "☝️"; "A" -> "🖐️"; "U" -> "🤏"; "E" -> "🫲"
+    "M" -> "✋"; "S" -> "🐍"; "F" -> "🖐️"; "L" -> "☝️"; "N" -> "👃"
+    "Ç" -> "🪝"; "Ñ" -> "🌊"; "B" -> "🖐️"; "D" -> "👉"; "G" -> "✋"
+    "V" -> "🫳"; "Z" -> "🫨"; "J" -> "☝️"; "P" -> "✊"; "T" -> "👇"
+    "C" -> "🖐️"; "K" -> "✌️"; "Q" -> "👌"; "R" -> "🫨"; "H" -> "👻"
+    "X" -> "🤞"; "Y" -> "✌️"; "W" -> "🌊"; else -> "✋"
+}
+
+/** Three distinct shields, icon only: wood practice, bronze, ornate metal. */
+@Composable
+private fun ShieldIcon(difficulty: Difficulty, modifier: Modifier = Modifier) {
+    Canvas(modifier.size(24.dp)) {
+        val w=size.width; val h=size.height
+        fun shield():Path=Path().apply{
+            moveTo(w*.5f,h*.05f); lineTo(w*.88f,h*.18f); lineTo(w*.88f,h*.52f)
+            quadraticBezierTo(w*.88f,h*.82f,w*.5f,h*.97f)
+            quadraticBezierTo(w*.12f,h*.82f,w*.12f,h*.52f); lineTo(w*.12f,h*.18f); close()
+        }
+        val (fill,edge)=when(difficulty){
+            Difficulty.EASY->Color(0xFFC68A4A) to Color(0xFF7A4E24)
+            Difficulty.MEDIUM->Color(0xFFD9A441) to Color(0xFF8A5A12)
+            Difficulty.HARD->Color(0xFFB8C4CE) to Color(0xFF5E6B76)
+        }
+        drawPath(shield(),Brush.verticalGradient(listOf(fill.copy(alpha=.75f),fill)))
+        drawPath(shield(),edge,style=DrawStroke(width=w*.07f))
+        if(difficulty==Difficulty.EASY){
+            drawLine(edge.copy(alpha=.55f),Offset(w*.36f,h*.16f),Offset(w*.36f,h*.78f),w*.05f)
+            drawLine(edge.copy(alpha=.55f),Offset(w*.64f,h*.16f),Offset(w*.64f,h*.78f),w*.05f)
+        } else {
+            val inner=Path().apply{moveTo(w*.5f,h*.18f);lineTo(w*.76f,h*.28f);lineTo(w*.76f,h*.52f);quadraticBezierTo(w*.76f,h*.74f,w*.5f,h*.86f);quadraticBezierTo(w*.24f,h*.74f,w*.24f,h*.52f);lineTo(w*.24f,h*.28f);close()}
+            drawPath(inner,edge.copy(alpha=.8f),style=DrawStroke(width=w*.05f))
+            if(difficulty==Difficulty.HARD){
+                drawCircle(Color(0xFF3E9BC4),w*.13f,Offset(w*.5f,h*.48f))
+                drawCircle(Color.White.copy(alpha=.8f),w*.045f,Offset(w*.46f,h*.43f))
+                listOf(.2f,.8f).forEach{x->drawCircle(edge,w*.05f,Offset(w*x,h*.24f))}
+            } else drawCircle(edge,w*.09f,Offset(w*.5f,h*.48f))
+        }
+    }
+}
+
+/** Wooden signpost back arrow sprite, big for children. */
+@Composable
+private fun BackArrow(onBack: () -> Unit, modifier: Modifier = Modifier) {
+    Box(modifier.size(64.dp).clip(RoundedCornerShape(14.dp)).background(SkyDeep)
+        .border(2.dp,WoodDark,RoundedCornerShape(14.dp)).clickable{onBack()},
+        contentAlignment=Alignment.Center){
+        Canvas(Modifier.size(40.dp)){
+            val w=size.width;val h=size.height
+            val arrow=Path().apply{moveTo(w*.08f,h*.5f);lineTo(w*.48f,h*.14f);lineTo(w*.48f,h*.34f);lineTo(w*.92f,h*.34f);lineTo(w*.92f,h*.66f);lineTo(w*.48f,h*.66f);lineTo(w*.48f,h*.86f);close()}
+            drawPath(arrow,Color(0xFF8A5A2B))
+            val inner=Path().apply{moveTo(w*.16f,h*.5f);lineTo(w*.46f,h*.23f);lineTo(w*.46f,h*.4f);lineTo(w*.84f,h*.4f);lineTo(w*.84f,h*.6f);lineTo(w*.46f,h*.6f);lineTo(w*.46f,h*.77f);close()}
+            drawPath(inner,Color(0xFFFFF3D6))
+        }
+    }
+}
+
 /** Golden stars, empty ones still visible in pale parchment. */
 @Composable
 private fun StarsRow(filled: Int, fontSize: Int = 16) {
-    Row {
-        repeat(3) { i ->
-            Text(
-                if (i < filled) "★" else "☆", fontSize = fontSize.sp,
-                color = if (i < filled) Gold else StarEmpty,
-                fontWeight = FontWeight.Bold, maxLines = 1,
-            )
+    Row(horizontalArrangement=Arrangement.spacedBy(2.dp),verticalAlignment=Alignment.CenterVertically){
+        repeat(3){i->
+            Canvas(Modifier.size((fontSize+3).dp)){
+                val cx=size.width/2;val cy=size.height/2;val r=size.minDimension/2*0.92f
+                val p=Path()
+                for(k in 0 until 10){
+                    val rad=if(k%2==0)r else r*0.45f
+                    val a=-Math.PI/2+k*Math.PI/5
+                    val x=cx+(rad*Math.cos(a)).toFloat();val y=cy+(rad*Math.sin(a)).toFloat()
+                    if(k==0)p.moveTo(x,y)else p.lineTo(x,y)
+                }
+                p.close()
+                drawPath(p,if(i<filled)Color(0xFFF2A93B)else StarEmpty)
+                drawPath(p,if(i<filled)Color(0xFFB97A00)else StarEmpty.copy(alpha=.8f),style=DrawStroke(width=1.2f))
+            }
         }
     }
 }
@@ -540,63 +602,52 @@ private fun ProfilesScreen(
     var editing by remember { mutableStateOf<Player?>(null) }
     var deleting by remember { mutableStateOf<Player?>(null) }
     Column(Modifier.fillMaxSize().background(SkyPale).verticalScroll(rememberScrollState()).padding(16.dp)) {
-        GuildScene(Modifier.fillMaxWidth().height(190.dp))
-        Spacer(Modifier.height(12.dp))
-        Text("Kinestemas", fontSize = 34.sp, fontWeight = FontWeight.Bold, color = GreenDark)
-        Text(
-            t(lang, "L'aventura d'aprendre a escriure", "La aventura de aprender a escribir"),
-            fontSize = 18.sp, color = Ink,
-        )
-        Spacer(Modifier.height(20.dp))
-        Text(
-            t(lang, "Qui juga avui?", "¿Quién juega hoy?"),
-            fontSize = 22.sp, fontWeight = FontWeight.Bold,
-        )
-        Spacer(Modifier.height(12.dp))
-        players.forEach { p ->
-            Card(
-                modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp)
-                    .clickable { onPick(p) },
-                colors = CardDefaults.cardColors(containerColor = ParchmentCard),
-                shape = RoundedCornerShape(14.dp),
-                border = BorderStroke(4.dp, GoldFrame),
-                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-            ) {
-                Row(
-                    Modifier.padding(5.dp).border(2.dp, GoldFrame, RoundedCornerShape(11.dp)).padding(11.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(p.avatar, fontSize = 44.sp)
-                    Spacer(Modifier.size(14.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text(p.name, fontSize = 24.sp, fontWeight = FontWeight.Bold)
-                        Text(
-                            "⭐ ${p.totalStars(Lang.CA) + p.totalStars(Lang.ES)}",
-                            fontSize = 16.sp,
-                        )
-                    }
-                    Text(
-                        "✏️", fontSize = 24.sp,
-                        modifier = Modifier.clip(CircleShape)
-                            .clickable { editing = p }.padding(8.dp),
-                    )
-                    Text(
-                        "🗑️", fontSize = 24.sp,
-                        modifier = Modifier.clip(CircleShape)
-                            .clickable { deleting = p }.padding(8.dp),
-                    )
+        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(10.dp),verticalAlignment=Alignment.CenterVertically){
+            Row(Modifier.weight(1.25f).clip(RoundedCornerShape(14.dp)).background(ParchmentCard).border(2.dp,WoodDark,RoundedCornerShape(14.dp)).padding(5.dp),horizontalArrangement=Arrangement.spacedBy(5.dp)){
+                listOf(Lang.CA to "Català",Lang.ES to "Español").forEach{(v,label)->
+                    Box(Modifier.weight(1f).height(52.dp).clip(RoundedCornerShape(10.dp)).background(if(lang==v)Gold else Color.Transparent),contentAlignment=Alignment.Center){Text(label,fontSize=17.sp,fontWeight=FontWeight.Bold,maxLines=1)}
                 }
             }
+            Box(Modifier.weight(.75f).height(62.dp).clip(RoundedCornerShape(14.dp)).background(ParchmentCard).border(2.dp,WoodDark,RoundedCornerShape(14.dp)),contentAlignment=Alignment.Center){Text("★ 0",fontSize=22.sp,fontWeight=FontWeight.Bold,color=WoodDark)}
+            Box(Modifier.size(62.dp).clip(RoundedCornerShape(14.dp)).background(ParchmentCard).border(2.dp,WoodDark,RoundedCornerShape(14.dp)),contentAlignment=Alignment.Center){Text("🔔",fontSize=28.sp)}
         }
-        Spacer(Modifier.height(16.dp))
-        Button(
-            onClick = { showCreate = true },
-            modifier = Modifier.fillMaxWidth().height(60.dp),
-            shape = RoundedCornerShape(14.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = Green, contentColor = Color.White),
-            elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp),
-        ) {
-            Text(t(lang, "➕ Nou jugador", "➕ Nuevo jugador"), fontSize = 20.sp)
+        Spacer(Modifier.height(14.dp))
+        GuildScene(Modifier.fillMaxWidth().height(190.dp))
+        Spacer(Modifier.height(10.dp))
+        Text("Kinestemas",fontSize=32.sp,fontWeight=FontWeight.Bold,color=GreenDark)
+        Text(t(lang,"L'aventura d'aprendre a escriure","La aventura de aprender a escribir"),fontSize=17.sp,color=Ink)
+        Spacer(Modifier.height(18.dp))
+        Text(t(lang,"Qui juga?","¿Quién juega?"),fontSize=34.sp,fontWeight=FontWeight.Bold,color=Ink)
+        Spacer(Modifier.height(14.dp))
+        WoodBoard {
+            players.forEach { p ->
+                Box(Modifier.fillMaxWidth().padding(vertical=8.dp)){
+                    Card(modifier=Modifier.fillMaxWidth().clickable{onPick(p)},colors=CardDefaults.cardColors(containerColor=ParchmentCard),shape=RoundedCornerShape(14.dp),border=BorderStroke(1.5.dp,GoldFrame),elevation=CardDefaults.cardElevation(defaultElevation=0.dp)){
+                        Box{
+                            QuestSheetTexture(Modifier.matchParentSize(),wide=true)
+                            Row(Modifier.padding(horizontal=16.dp,vertical=14.dp),verticalAlignment=Alignment.CenterVertically){
+                                Box(Modifier.size(72.dp).clip(RoundedCornerShape(12.dp)).background(Cream).border(1.5.dp,GoldFrame,RoundedCornerShape(12.dp)),contentAlignment=Alignment.Center){Text(p.avatar,fontSize=44.sp)}
+                                Spacer(Modifier.size(16.dp))
+                                Column(Modifier.weight(1f)){
+                                    Text(p.name,fontSize=28.sp,fontWeight=FontWeight.Bold,maxLines=1)
+                                    Text("★ ${p.totalStars(Lang.CA)+p.totalStars(Lang.ES)} · ${p.attempts.size} "+t(lang,"reptes fets","retos hechos"),fontSize=16.sp,color=WoodDark,fontWeight=FontWeight.Bold)
+                                }
+                                Box(Modifier.size(56.dp).clip(RoundedCornerShape(12.dp)).background(Cream).border(1.5.dp,GoldFrame,RoundedCornerShape(12.dp)).clickable{editing=p},contentAlignment=Alignment.Center){Text("✏️",fontSize=26.sp)}
+                                Spacer(Modifier.size(8.dp))
+                                Text("🗑️",fontSize=22.sp,modifier=Modifier.clip(CircleShape).clickable{deleting=p}.padding(6.dp))
+                            }
+                        }
+                    }
+                    SheetPin(Modifier.align(Alignment.TopCenter).offset(y=(-8).dp))
+                    Text("🌿",fontSize=16.sp,modifier=Modifier.align(Alignment.TopStart).offset(x=6.dp,y=4.dp))
+                    Text("🌿",fontSize=16.sp,modifier=Modifier.align(Alignment.BottomEnd).offset(x=(-6).dp,y=(-4).dp))
+                }
+            }
+            if(players.isEmpty()) Text(t(lang,"Crea el primer jugador!","¡Crea el primer jugador!"),fontSize=18.sp,fontWeight=FontWeight.Bold,color=ParchmentCard)
+        }
+        Spacer(Modifier.height(18.dp))
+        Button(onClick={showCreate=true},modifier=Modifier.fillMaxWidth().height(68.dp),shape=RoundedCornerShape(14.dp),colors=ButtonDefaults.buttonColors(containerColor=Color(0xFFF3DCA8),contentColor=Ink),border=BorderStroke(2.dp,WoodDark),elevation=ButtonDefaults.buttonElevation(defaultElevation=0.dp)){
+            Text(t(lang,"+ Nou jugador","+ Nuevo jugador"),fontSize=22.sp,fontWeight=FontWeight.Bold)
         }
     }
     if (showCreate) {
@@ -727,7 +778,7 @@ private fun HomeScreen(
             Row(
                 Modifier.weight(1.25f).clip(RoundedCornerShape(14.dp))
                     .background(ParchmentCard)
-                    .border(3.dp, WoodDark, RoundedCornerShape(14.dp))
+                    .border(2.dp, WoodDark, RoundedCornerShape(14.dp))
                     .padding(5.dp),
                 horizontalArrangement = Arrangement.spacedBy(5.dp),
             ) {
@@ -746,7 +797,7 @@ private fun HomeScreen(
             Box(
                 Modifier.weight(0.75f).height(62.dp).clip(RoundedCornerShape(14.dp))
                     .background(ParchmentCard)
-                    .border(3.dp, WoodDark, RoundedCornerShape(14.dp)),
+                    .border(2.dp, WoodDark, RoundedCornerShape(14.dp)),
                 contentAlignment = Alignment.Center,
             ) {
                 Text("★ ${player.totalStars(lang)}", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = WoodDark)
@@ -754,7 +805,7 @@ private fun HomeScreen(
             Box(
                 Modifier.size(62.dp).clip(RoundedCornerShape(14.dp))
                     .background(ParchmentCard)
-                    .border(3.dp, WoodDark, RoundedCornerShape(14.dp))
+                    .border(2.dp, WoodDark, RoundedCornerShape(14.dp))
                     .clickable { onAbout() },
                 contentAlignment = Alignment.Center,
             ) { Text("🔔", fontSize = 28.sp) }
@@ -767,7 +818,7 @@ private fun HomeScreen(
             Row(
                 Modifier.weight(2.2f).fillMaxSize().clip(RoundedCornerShape(14.dp))
                     .background(ParchmentCard)
-                    .border(3.dp, WoodDark, RoundedCornerShape(14.dp))
+                    .border(2.dp, WoodDark, RoundedCornerShape(14.dp))
                     .clickable { onProfiles() }.padding(14.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -789,7 +840,7 @@ private fun HomeScreen(
             Column(
                 Modifier.weight(1f).fillMaxSize().clip(RoundedCornerShape(14.dp))
                     .background(GreenDark)
-                    .border(3.dp, WoodDark, RoundedCornerShape(14.dp))
+                    .border(2.dp, WoodDark, RoundedCornerShape(14.dp))
                     .clickable { onHistory() }.padding(8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center,
@@ -806,7 +857,7 @@ private fun HomeScreen(
         Column(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
                 .background(ParchmentCard)
-                .border(3.dp, WoodDark, RoundedCornerShape(16.dp))
+                .border(2.dp, WoodDark, RoundedCornerShape(16.dp))
         ) {
             GuildScene(Modifier.fillMaxWidth().height(220.dp))
             Column(Modifier.padding(horizontal = 20.dp, vertical = 16.dp)) {
@@ -823,7 +874,7 @@ private fun HomeScreen(
         Spacer(Modifier.height(18.dp))
         Box(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
-                .border(4.dp, WoodDark, RoundedCornerShape(18.dp))
+                .border(2.5.dp, WoodDark, RoundedCornerShape(18.dp))
         ) {
         WoodTexture(Modifier.matchParentSize())
         Column(
@@ -833,7 +884,7 @@ private fun HomeScreen(
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                 Box(
                     Modifier.clip(RoundedCornerShape(14.dp)).background(ParchmentCard)
-                        .border(3.dp, WoodDark, RoundedCornerShape(14.dp))
+                        .border(2.dp, WoodDark, RoundedCornerShape(14.dp))
                         .padding(horizontal = 22.dp, vertical = 10.dp)
                 ) {
                     Text(
@@ -854,14 +905,13 @@ private fun HomeScreen(
                                 modifier = Modifier.fillMaxWidth().clickable { onMission(mission) },
                                 colors = CardDefaults.cardColors(containerColor = ParchmentCard),
                                 shape = RoundedCornerShape(14.dp),
-                                border = BorderStroke(4.dp, GoldFrame),
+                                border = BorderStroke(1.5.dp, GoldFrame),
                                 elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
                             ) {
                               Box {
                                 QuestSheetTexture(Modifier.matchParentSize())
-                                Column(
-                                    Modifier.padding(5.dp)
-                                        .border(2.dp, GoldFrame, RoundedCornerShape(11.dp))
+                                Column(horizontalAlignment=Alignment.CenterHorizontally, modifier=Modifier.padding(5.dp)
+                                        .border(1.dp, GoldFrame.copy(alpha=0.55f), RoundedCornerShape(11.dp))
                                         .padding(8.dp)
                                 ) {
                                     Box {
@@ -893,10 +943,10 @@ private fun HomeScreen(
                                                 when (mission) {
                                                     Mission.UPPER -> "A"
                                                     Mission.LOWER -> "a"
-                                                    Mission.NUMBERS -> "1"
-                                                    Mission.WORDS -> "sol"
+                                                    Mission.NUMBERS -> "3"
+                                                    Mission.WORDS -> "🐉"
                                                 },
-                                                fontSize = if (mission == Mission.WORDS) 18.sp else 30.sp,
+                                                fontSize = 30.sp,
                                                 fontWeight = FontWeight.Bold,
                                                 color = when (mission) {
                                                     Mission.UPPER -> Color(0xFFC96A2B)
@@ -910,7 +960,7 @@ private fun HomeScreen(
                                     Spacer(Modifier.height(20.dp))
                                     Text(
                                         missionLabel(lang, mission),
-                                        fontSize = 21.sp, fontWeight = FontWeight.Bold, maxLines = 1,
+                                        fontSize = 21.sp, fontWeight = FontWeight.Bold, maxLines = 1, textAlign=TextAlign.Center, textAlign=TextAlign.Center,
                                     )
                                     Text(
                                         missionSubtitle(lang, mission),
@@ -1030,7 +1080,7 @@ private fun LangStarsBell(lang: Lang, player: Player, onLang: (Lang) -> Unit, on
     ) {
         Row(
             Modifier.weight(1.25f).clip(RoundedCornerShape(14.dp)).background(ParchmentCard)
-                .border(3.dp, WoodDark, RoundedCornerShape(14.dp)).padding(5.dp),
+                .border(2.dp, WoodDark, RoundedCornerShape(14.dp)).padding(5.dp),
             horizontalArrangement = Arrangement.spacedBy(5.dp),
         ) {
             listOf(Lang.CA to "Català", Lang.ES to "Español").forEach { (value, label) ->
@@ -1044,14 +1094,14 @@ private fun LangStarsBell(lang: Lang, player: Player, onLang: (Lang) -> Unit, on
         }
         Box(
             Modifier.weight(0.75f).height(62.dp).clip(RoundedCornerShape(14.dp))
-                .background(ParchmentCard).border(3.dp, WoodDark, RoundedCornerShape(14.dp)),
+                .background(ParchmentCard).border(2.dp, WoodDark, RoundedCornerShape(14.dp)),
             contentAlignment = Alignment.Center,
         ) {
             Text("★ ${player.totalStars(lang)}", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = WoodDark)
         }
         Box(
             Modifier.size(62.dp).clip(RoundedCornerShape(14.dp)).background(ParchmentCard)
-                .border(3.dp, WoodDark, RoundedCornerShape(14.dp)).clickable { onAbout() },
+                .border(2.dp, WoodDark, RoundedCornerShape(14.dp)).clickable { onAbout() },
             contentAlignment = Alignment.Center,
         ) { Text("🔔", fontSize = 28.sp) }
     }
@@ -1106,7 +1156,7 @@ private fun GridItemCard(
                 .clickable { onItem(item) },
             colors = CardDefaults.cardColors(containerColor = ParchmentCard),
             shape = RoundedCornerShape(14.dp),
-            border = BorderStroke(4.dp, GoldFrame),
+            border = BorderStroke(1.5.dp, GoldFrame),
             elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         ) {
             Box(Modifier.fillMaxSize()) {
@@ -1124,7 +1174,7 @@ private fun GridItemCard(
                     }
                     if (info != null && mission != Mission.WORDS) {
                         Text(
-                            "${info.emoji} ${info.sound.ifEmpty { "—" }}",
+                            "${handEmoji(item)} ${info.sound.ifEmpty { "—" }}",
                             fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1,
                         )
                     }
@@ -1134,15 +1184,7 @@ private fun GridItemCard(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         StarsRow(best, fontSize = 15)
-                        Row(
-                            Modifier.clip(RoundedCornerShape(8.dp))
-                                .background(Cream).border(2.dp, Wood, RoundedCornerShape(8.dp))
-                                .padding(horizontal = 5.dp, vertical = 1.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Text("🛡️", fontSize = 11.sp, maxLines = 1)
-                            Text("$levelBadge", fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1)
-                        }
+                        ShieldIcon(Difficulty.entries[levelBadge-1], Modifier.size(24.dp))
                     }
                 }
             }
@@ -1155,7 +1197,7 @@ private fun GridItemCard(
 private fun WoodBoard(content: @Composable () -> Unit) {
     Box(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))
-            .border(4.dp, WoodDark, RoundedCornerShape(20.dp)),
+            .border(2.5.dp, WoodDark, RoundedCornerShape(20.dp)),
     ) {
         WoodTexture(Modifier.matchParentSize())
         Column(Modifier.padding(horizontal = 14.dp, vertical = 18.dp)) { content() }
@@ -1184,11 +1226,7 @@ private fun GridScreen(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Box(
-                Modifier.size(64.dp).clip(RoundedCornerShape(14.dp)).background(ParchmentCard)
-                    .border(3.dp, WoodDark, RoundedCornerShape(14.dp)).clickable { onBack() },
-                contentAlignment = Alignment.Center,
-            ) { Text("🏰", fontSize = 32.sp) }
+BackArrow(onBack)
             Text(
                 missionLabel(lang, mission),
                 fontSize = 30.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f),
@@ -1196,7 +1234,7 @@ private fun GridScreen(
             )
             Box(
                 Modifier.clip(RoundedCornerShape(14.dp)).background(ParchmentCard)
-                    .border(3.dp, WoodDark, RoundedCornerShape(14.dp))
+                    .border(2.dp, WoodDark, RoundedCornerShape(14.dp))
                     .padding(horizontal = 14.dp, vertical = 10.dp),
             ) {
                 Text(
@@ -1235,7 +1273,7 @@ private fun GridScreen(
                                 Box(
                                     Modifier.size(44.dp).clip(RoundedCornerShape(10.dp))
                                         .background(Gold)
-                                        .border(3.dp, WoodDark, RoundedCornerShape(10.dp)),
+                                        .border(2.dp, WoodDark, RoundedCornerShape(10.dp)),
                                     contentAlignment = Alignment.Center,
                                 ) {
                                     Text(
@@ -1277,7 +1315,7 @@ private fun GridScreen(
                         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                             Box(
                                 Modifier.clip(RoundedCornerShape(16.dp)).background(ParchmentCard)
-                                    .border(3.dp, WoodDark, RoundedCornerShape(16.dp))
+                                    .border(2.dp, WoodDark, RoundedCornerShape(16.dp))
                                     .padding(horizontal = 20.dp, vertical = 9.dp),
                             ) {
                                 Text(
@@ -1581,20 +1619,11 @@ private fun DifficultySelector(
                     contentAlignment = Alignment.Center,
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(
-                            "🛡️ ${difficulty.ordinal + 1} ${difficultyLabel(lang, difficulty)}",
-                            fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1,
-                            color = if (unlocked) Ink else Color.Gray,
-                        )
-                        Text(
-                            if (unlocked) {
-                                starsText(player.starsFor(lang, mission, item, difficulty))
-                            } else {
-                                "🔒"
-                            },
-                            fontSize = 14.sp,
-                            color = if (unlocked) Color(0xFFB26A00) else Color.Gray,
-                        )
+                        Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(6.dp)){
+                            ShieldIcon(difficulty,Modifier.size(28.dp))
+                            Text(difficultyLabel(lang,difficulty),fontSize=16.sp,fontWeight=FontWeight.Bold,maxLines=1,color=if(unlocked)Ink else Color.Gray)
+                        }
+                        if(unlocked) StarsRow(player.starsFor(lang,mission,item,difficulty),fontSize=14) else Text("🔒",fontSize=14.sp)
                     }
                 }
             }
@@ -1678,23 +1707,19 @@ private fun TraceScreen(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Box(
-                Modifier.size(64.dp).clip(RoundedCornerShape(14.dp)).background(SkyDeep)
-                    .border(3.dp, WoodDark, RoundedCornerShape(14.dp)).clickable { onBack() },
-                contentAlignment = Alignment.Center,
-            ) { Text("◀", fontSize = 30.sp, fontWeight = FontWeight.Bold, color = Color.White) }
+BackArrow(onBack)
             Text(
                 when (mission) {
                     Mission.NUMBERS -> "🔢 $item · ${data.digitNames.getValue(lang)[item.toInt()]}"
                     Mission.WORDS -> "📚 $item"
-                    else -> "${info?.emoji ?: ""} $item · ${info?.example(lang) ?: ""}"
+                    else -> "${handEmoji(item)} $item · ${info?.example(lang) ?: ""}"
                 },
                 fontSize = 28.sp, fontWeight = FontWeight.Bold,
                 modifier = Modifier.weight(1f), maxLines = 1,
             )
             Box(
                 Modifier.clip(RoundedCornerShape(14.dp)).background(ParchmentCard)
-                    .border(3.dp, WoodDark, RoundedCornerShape(14.dp))
+                    .border(2.dp, WoodDark, RoundedCornerShape(14.dp))
                     .padding(horizontal = 14.dp, vertical = 10.dp),
             ) {
                 Text(
@@ -1708,7 +1733,7 @@ private fun TraceScreen(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
                 colors = CardDefaults.cardColors(containerColor = ParchmentCard),
                 shape = RoundedCornerShape(14.dp),
-                border = BorderStroke(3.dp, WoodDark),
+                border = BorderStroke(2.dp, WoodDark),
                 elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
             ) {
                 Row(
@@ -1800,7 +1825,7 @@ private fun TraceScreen(
             Modifier.fillMaxWidth().padding(16.dp).aspectRatio(1f)
                 .clip(RoundedCornerShape(14.dp))
                 .background(ParchmentCard)
-                .border(5.dp, WoodDark, RoundedCornerShape(14.dp)),
+                .border(2.dp, WoodDark, RoundedCornerShape(14.dp)),
         ) {
             Canvas(
                 Modifier.fillMaxSize().pointerInput(glyphIndex, session, finishedStars) {
@@ -2072,7 +2097,7 @@ private fun TraceScreen(
             Box(
                 Modifier.size(64.dp).clip(RoundedCornerShape(14.dp))
                     .background(if (prevItem != null) SkyDeep else Cream)
-                    .border(3.dp, WoodDark, RoundedCornerShape(14.dp))
+                    .border(2.dp, WoodDark, RoundedCornerShape(14.dp))
                     .clickable(enabled = prevItem != null) { prevItem?.let(onNavigate) },
                 contentAlignment = Alignment.Center,
             ) {
@@ -2089,7 +2114,7 @@ private fun TraceScreen(
                 modifier = Modifier.weight(1f).height(64.dp),
                 shape = RoundedCornerShape(14.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = SkyDeep, contentColor = Color.White),
-                border = BorderStroke(3.dp, WoodDark),
+                border = BorderStroke(2.dp, WoodDark),
                 elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp),
             ) {
                 Text(
@@ -2099,14 +2124,14 @@ private fun TraceScreen(
             }
             Box(
                 Modifier.size(64.dp).clip(RoundedCornerShape(14.dp)).background(ParchmentCard)
-                    .border(3.dp, WoodDark, RoundedCornerShape(14.dp))
+                    .border(2.dp, WoodDark, RoundedCornerShape(14.dp))
                     .clickable { userStrokes.clear(); currentStroke.clear(); feedback = null },
                 contentAlignment = Alignment.Center,
             ) { Text("↻", fontSize = 30.sp, fontWeight = FontWeight.Bold) }
             Box(
                 Modifier.size(64.dp).clip(RoundedCornerShape(14.dp))
                     .background(if (nextItem != null) Color(0xFFF07818) else Cream)
-                    .border(3.dp, WoodDark, RoundedCornerShape(14.dp))
+                    .border(2.dp, WoodDark, RoundedCornerShape(14.dp))
                     .clickable(enabled = nextItem != null) { nextItem?.let(onNavigate) },
                 contentAlignment = Alignment.Center,
             ) {
@@ -2163,7 +2188,7 @@ private fun TraceScreen(
                 modifier = Modifier.fillMaxWidth().heightIn(max = 600.dp),
                 colors = CardDefaults.cardColors(containerColor = ParchmentCard),
                 shape = RoundedCornerShape(14.dp),
-                border = BorderStroke(3.dp, WoodDark),
+                border = BorderStroke(2.dp, WoodDark),
                 elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
             ) {
                 Column(
@@ -2301,7 +2326,7 @@ private fun HistoryScreen(lang: Lang, player: Player, onBack: () -> Unit) {
         TopBar(t(lang, "La meva història", "Mi historia"), onBack)
         Column(
             Modifier.padding(horizontal = 16.dp).clip(RoundedCornerShape(16.dp))
-                .background(ParchmentCard).border(3.dp, WoodDark, RoundedCornerShape(16.dp))
+                .background(ParchmentCard).border(2.dp, WoodDark, RoundedCornerShape(16.dp))
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
