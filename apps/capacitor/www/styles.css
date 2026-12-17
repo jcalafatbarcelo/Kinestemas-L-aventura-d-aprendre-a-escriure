@@ -164,3 +164,39 @@ canvas#trace{
   .mission .drawing{font-size:2.1rem}
   .speaker{width:72px;height:72px}
 }
+
+/* Muse-app reference layout: sky background, safe-area air, pill header,
+   playing-now card, guild greeting card and two-column mission board. */
+body{background-color:#cdeaf7;background-image:none}
+#app{padding:calc(18px + env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom))}
+.topbar{margin-top:8px}
+.back{width:64px;height:64px;min-height:64px;padding:0;font-size:1.7rem;background:var(--sky-dark);color:#fff;border-radius:10px}
+.home-top{display:flex;gap:10px;align-items:stretch}
+.lang-pill{flex:1.25;display:flex;gap:5px;background:var(--parchment2);border:3px solid var(--wood-dark);border-radius:16px;padding:5px}
+.lang-pill button{flex:1;min-height:52px;border:0;border-radius:11px;background:transparent;font:inherit;font-weight:800;cursor:pointer}
+.lang-pill button.on{background:var(--amber)}
+.stars-pill{flex:.75;display:flex;align-items:center;justify-content:center;background:var(--parchment2);border:3px solid var(--wood-dark);border-radius:16px;font-size:1.35rem;font-weight:900;color:var(--wood-dark)}
+.bell-btn{width:62px;min-height:62px;background:var(--parchment2);border:3px solid var(--wood-dark);border-radius:16px;font-size:1.7rem;cursor:pointer}
+.playing-row{display:flex;gap:12px;margin:14px 0 16px;min-height:104px}
+.playing-card{flex:2.2;display:flex;align-items:center;gap:12px;text-align:left;background:var(--parchment2);border:3px solid var(--wood-dark);border-radius:16px;padding:14px;font:inherit;cursor:pointer;box-shadow:0 4px 0 var(--wood-dark)}
+.playing-avatar{width:64px;height:64px;display:flex;align-items:center;justify-content:center;background:var(--parchment);border:2px solid var(--honey);border-radius:11px;font-size:2.5rem;flex:none}
+.playing-text{flex:1;display:flex;flex-direction:column}.playing-text small{font-weight:900;color:var(--leaf-dark);letter-spacing:.04em}.playing-text strong{font-size:1.65rem}
+.swap{font-size:1.5rem;color:var(--wood-dark)}
+.history-card{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:var(--leaf-dark);color:#fff;border:3px solid var(--wood-dark);border-radius:16px;font:inherit;cursor:pointer;box-shadow:0 4px 0 var(--wood-dark)}
+.history-card span{font-size:1.9rem}.history-card strong{font-size:1.05rem;line-height:1.15}
+.guild-card{background:var(--parchment2);border:3px solid var(--wood-dark);border-radius:18px;overflow:hidden;box-shadow:0 5px 0 var(--wood-dark)}
+.guild-card .guild-hero{margin:0;border:0;border-radius:0;box-shadow:none;aspect-ratio:1.65}
+.guild-greeting{padding:16px 20px}.guild-greeting h1{color:var(--ink);text-shadow:none;margin:0;font-size:1.9rem}.guild-greeting p{margin:.25em 0 0;color:var(--leaf-dark);font-weight:700}
+.board{border-radius:20px;padding:16px 14px 20px;margin-top:18px}
+.board-title{position:relative;width:max-content;max-width:100%;margin:0 auto 20px;background:var(--parchment2);border:3px solid var(--wood-dark);border-radius:16px;padding:10px 22px;font-size:1.35rem;font-weight:900;text-align:center}
+.board-pin{position:absolute;left:-52px;top:50%;width:20px;height:20px;transform:translateY(-50%);border-radius:50%;background:var(--amber);border:3px solid var(--wood-dark)}
+.mission-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px 14px}
+.mission{display:flex;flex-direction:column;align-items:stretch;gap:6px;margin:0;padding:10px;background-image:none!important}
+.mission-art{position:relative;display:block}
+.mission-art img{display:block;width:100%;aspect-ratio:1.15;object-fit:cover;border:2px solid var(--honey);border-radius:11px}
+.mission-badge{position:absolute;right:6px;bottom:-16px;width:52px;height:52px;display:flex;align-items:center;justify-content:center;background:var(--parchment2);border:3px solid var(--wood-dark);border-radius:11px;font-size:1.8rem;font-weight:900;color:var(--wood-dark)}
+.mission-words .mission-badge{font-size:1.05rem}
+.mission .name{margin-top:18px;font-size:1.28rem;white-space:nowrap}
+.mission .reward{color:var(--amber);font-size:1rem;white-space:nowrap}
+.mission .shields{font-size:.68rem;letter-spacing:-.18em}
+.mission-progress{color:var(--wood-dark);font-weight:800}

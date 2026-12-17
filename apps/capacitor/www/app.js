@@ -376,43 +376,49 @@ function renderHome() {
   const p = player();
   if (!p) return go("profiles");
   const missions = [
-    ["UPPER", "A B<br>C D", t("Majúscules", "Mayúsculas")],
-    ["LOWER", "a b<br>c d", t("Minúscules", "Minúsculas")],
-    ["NUMBERS", "1 2<br>3 4", t("Números", "Números")],
-    ["WORDS", "sol<br>mar", t("Paraules", "Palabras")],
+    ["UPPER", "A", t("Majúscules", "Mayúsculas")],
+    ["LOWER", "a", t("Minúscules", "Minúsculas")],
+    ["NUMBERS", "1", t("Números", "Números")],
+    ["WORDS", "sol", t("Paraules", "Palabras")],
   ];
   app.innerHTML = `
-    <div class="banner row">
-      <span class="avatar">${p.avatar}</span>
-      <span style="flex:1"><strong style="font-size:1.6rem">${t(`Hola, ${esc(p.name)}!`, `¡Hola, ${esc(p.name)}!`)}</strong><br>
-      ⭐ ${totalStars(p, lang)} · 🏰 ${t("Gremi d'aventurers", "Gremio de aventureros")}</span>
-      <button class="btn gold" id="profiles" aria-label="players">👥</button>
+    <div class="home-top">
+      <div class="lang-pill" role="group">
+        <button class="${lang === "ca" ? "on" : ""}" data-lang="ca">Català</button>
+        <button class="${lang === "es" ? "on" : ""}" data-lang="es">Español</button>
+      </div>
+      <div class="stars-pill">★ ${totalStars(p, lang)}</div>
+      <button class="bell-btn" id="about" aria-label="about">🔔</button>
     </div>
-    <img class="guild-hero" src="img/guild-hero.webp" alt="">
-    <div class="row" style="margin:12px 0">
-      <button class="chip ${lang === "ca" ? "on" : ""}" data-lang="ca">Català</button>
-      <button class="chip ${lang === "es" ? "on" : ""}" data-lang="es">Español</button>
+    <div class="playing-row">
+      <button class="playing-card" id="profiles">
+        <span class="playing-avatar">${p.avatar}</span>
+        <span class="playing-text"><small>${t("JUGANT ARA", "JUGANDO AHORA")}</small><strong>${esc(p.name)}</strong></span>
+        <span class="swap">⇄</span>
+      </button>
+      <button class="history-card" id="history"><span>📜</span><strong>${t("La meva<br>història", "Mi<br>historia")}</strong></button>
     </div>
-    <h2>${t("Tria una missió del tauler ➤", "Elige una misión del tablón ➤")}</h2>
-    <div class="board">
-    ${missions.map(([m, drawing, name]) => {
-      const items = missionItems(m);
-      const done = items.filter(it => LEVELS.some(lv => starsFor(p, m, it, lv) > 0)).length;
-      return `
-      <button class="sheet mission mission-${m.toLowerCase()}" data-mission="${m}">
-        <span class="drawing">${drawing}</span>
-        <span><span class="name">${name}</span><br>
-        <span class="reward">${t("Recompensa", "Recompensa")}: ★★★ · ${done}/${items.length}</span></span>
-        <span class="go">➤</span>
-      </button>`;
-    }).join("")}
-    </div>
-    <p class="muted" style="text-align:center">${LEVELS.map(lv =>
-      `${LEVEL_ICONS[lv]} ${levelName(lv)}: ⭐ ${totalStars(p, lang, lv)}`).join(" · ")}
-      <br>${t("Aconsegueix 3 ⭐ per desbloquejar el nivell següent de cada repte 🔓",
-               "Consigue 3 ⭐ para desbloquear el siguiente nivel de cada reto 🔓")}</p>
-    <button class="btn secondary wide" id="history">📜 ${t("La meva història", "Mi historia")} ➤</button>
-    <p style="text-align:center"><button class="chip" id="about">ℹ️ ${t("Sobre l'app i llicències", "Sobre la app y licencias")}</button></p>`;
+    <section class="guild-card">
+      <img class="guild-hero" src="img/guild-hero.webp" alt="">
+      <div class="guild-greeting"><h1>${t("Hola, aventurer!", "¡Hola, aventurero!")}</h1>
+      <p>${t("Tria una missió i traça amb el dit", "Elige una misión y traza con el dedo")}</p></div>
+    </section>
+    <section class="board">
+      <div class="board-title"><span class="board-pin"></span>${t("Taulell de missions", "Tablón de misiones")}</div>
+      <div class="mission-grid">
+      ${missions.map(([m, badge, name]) => {
+        const items = missionItems(m);
+        const done = items.filter(it => LEVELS.some(lv => starsFor(p, m, it, lv) > 0)).length;
+        return `<button class="sheet mission mission-${m.toLowerCase()}" data-mission="${m}">
+          <span class="mission-art"><img src="img/mission-${m.toLowerCase()}.webp" alt=""><span class="mission-badge">${badge}</span></span>
+          <span class="name">${name}</span>
+          <span class="reward">★★★ <span class="shields">🛡️🛡️🛡️🛡️🛡️🛡️</span></span>
+          <span class="mission-progress">${done}/${items.length}</span>
+        </button>`;
+      }).join("")}
+      </div>
+    </section>
+    <p style="text-align:center"><button class="chip" id="about2">ℹ️ ${t("Sobre l'app i llicències", "Sobre la app y licencias")}</button></p>`;
   app.querySelectorAll("[data-lang]").forEach(b =>
     b.addEventListener("click", () => { lang = b.dataset.lang; persist(); render(); }));
   app.querySelectorAll("[data-mission]").forEach(b =>
@@ -420,6 +426,7 @@ function renderHome() {
   $("#profiles").addEventListener("click", () => go("profiles"));
   $("#history").addEventListener("click", () => go("history"));
   $("#about").addEventListener("click", () => go("about"));
+  $("#about2").addEventListener("click", () => go("about"));
 }
 
 function renderGrid() {
@@ -434,7 +441,7 @@ function renderGrid() {
   const items = missionItems(mission);
   app.innerHTML = `
     <div class="topbar">
-      <button class="btn secondary back" id="back">⬅️</button>
+      <button class="btn secondary back" id="back" aria-label="back">◀</button>
       <h2 style="margin:0">${titles[mission]}</h2>
     </div>
     ${mission === "UPPER" || mission === "LOWER"
@@ -489,7 +496,7 @@ function renderTrace() {
 
   app.innerHTML = `
     <div class="topbar">
-      <button class="btn secondary back" id="back">⬅️</button>
+      <button class="btn secondary back" id="back" aria-label="back">◀</button>
       <h2 style="margin:0">${title}</h2>
     </div>
     <div class="level-picker" id="level-picker" role="group"
@@ -790,7 +797,7 @@ function renderHistory() {
   if (!p) return go("profiles");
   app.innerHTML = `
     <div class="topbar">
-      <button class="btn secondary back" id="back">⬅️</button>
+      <button class="btn secondary back" id="back" aria-label="back">◀</button>
       <h2 style="margin:0">📜 ${t("La meva història", "Mi historia")}</h2>
     </div>
     <div class="sheet">
@@ -827,7 +834,7 @@ function renderHistory() {
 function renderAbout() {
   app.innerHTML = `
     <div class="topbar">
-      <button class="btn secondary back" id="back">⬅️</button>
+      <button class="btn secondary back" id="back" aria-label="back">◀</button>
       <h2 style="margin:0">ℹ️ ${t("Sobre l'app", "Sobre la app")}</h2>
     </div>
     <div class="sheet">
