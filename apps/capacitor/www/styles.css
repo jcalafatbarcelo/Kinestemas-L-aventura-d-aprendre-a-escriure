@@ -286,3 +286,15 @@ canvas#trace{border:5px solid #d9a441;outline:3px solid var(--wood-dark);outline
 .sheet,.tile,.mission{position:relative;border-radius:14px;background-color:#fdf3dc;background-image:url("img/quest-sheet.webp");background-size:100% 100%;background-repeat:no-repeat;box-shadow:4px 6px 0 rgba(90,58,18,.35)}
 .gest-panel,.celebration,.dialog{background-image:url("img/quest-sheet-wide.webp")}
 .sheet::before,.tile::before,.mission::before{content:"";position:absolute;top:5px;left:50%;width:12px;height:12px;margin-left:-6px;border-radius:999px;background:radial-gradient(circle at 35% 30%,#ffe9a8,#d99a26 62%,#9a6a14);box-shadow:0 1px 2px rgba(90,58,18,.5);z-index:2}
+
+/* Original quest-sheet card in flow: sheet art carries corner leaves;
+   stars left, shield right, nothing overlaid on letter or number. */
+.tile{justify-content:space-between;padding:14px 10px 10px;min-height:138px}
+.tile::after{content:none}
+.tile-bottom{display:flex;width:100%;align-items:center;justify-content:space-between;gap:4px}
+.tile .level-badge{position:static;flex-direction:row;align-items:center;gap:1px;padding:1px 5px}
+.tile-stars{white-space:nowrap}
+
+/* All screens use the original sheet artwork for decoration; no extra
+   leaf overlays on missions, tiles, panels or history rows. */
+.mission::after,.sheet::after{content:none}

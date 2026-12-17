@@ -494,17 +494,6 @@ private fun AssetTexture(asset: String, modifier: Modifier, scale: ContentScale)
     }
 }
 
-/** Little green leaves in the corners of a mission sheet. */
-@Composable
-private fun LeafCorners() {
-    Box(Modifier.fillMaxSize()) {
-        Text("🌿", fontSize = 13.sp, modifier = Modifier.align(Alignment.TopStart))
-        Text("🌿", fontSize = 13.sp, modifier = Modifier.align(Alignment.TopEnd))
-        Text("🌿", fontSize = 13.sp, modifier = Modifier.align(Alignment.BottomStart))
-        Text("🌿", fontSize = 13.sp, modifier = Modifier.align(Alignment.BottomEnd))
-    }
-}
-
 /** Golden stars, empty ones still visible in pale parchment. */
 @Composable
 private fun StarsRow(filled: Int, fontSize: Int = 16) {
@@ -970,7 +959,6 @@ private fun HomeScreen(
                                         )
                                     }
                                 }
-                                LeafCorners()
                               }
                             }
                             SheetPin(Modifier.align(Alignment.TopCenter).offset(y = (-10).dp))
@@ -1105,10 +1093,16 @@ private fun GridItemCard(
     val info = data.letters[item.uppercase()]
     val best = Difficulty.entries.maxOf { player.starsFor(lang, mission, item, it) }
     val levelBadge = player.highestUnlocked(lang, mission, item).ordinal + 1
+    // Original Muse quest-sheet template, converted to Compose: the sheet
+    // artwork already carries the corner leaves, so content sits in flow
+    // inside its frame — glyph, gesture+sound, then a bottom row with the
+    // stars on the left and the shield badge on the right. Nothing is
+    // overlaid, so the shield never covers the letter and no leaf sits
+    // over the shield number.
     Box {
         Card(
             modifier = Modifier.fillMaxWidth()
-                .aspectRatio(if (mission == Mission.WORDS) 1.25f else 0.78f)
+                .aspectRatio(if (mission == Mission.WORDS) 1.25f else 0.72f)
                 .clickable { onItem(item) },
             colors = CardDefaults.cardColors(containerColor = ParchmentCard),
             shape = RoundedCornerShape(14.dp),
@@ -1116,21 +1110,17 @@ private fun GridItemCard(
             elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         ) {
             Box(Modifier.fillMaxSize()) {
-              QuestSheetTexture(Modifier.matchParentSize(), wide = mission == Mission.WORDS)
-              Box(
-                Modifier.fillMaxSize().padding(4.dp)
-                    .border(2.dp, GoldFrame, RoundedCornerShape(11.dp))
-                    .padding(horizontal = 4.dp, vertical = 8.dp)
-            ) {
+                QuestSheetTexture(Modifier.matchParentSize(), wide = mission == Mission.WORDS)
                 Column(
-                    Modifier.fillMaxSize(),
+                    Modifier.fillMaxSize()
+                        .padding(horizontal = 10.dp, vertical = 12.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center,
+                    verticalArrangement = Arrangement.SpaceBetween,
                 ) {
                     if (mission == Mission.WORDS) {
                         Text(item, fontSize = 28.sp, fontWeight = FontWeight.Bold, maxLines = 1)
                     } else {
-                        ColouredGlyph(item, Modifier.size(58.dp))
+                        ColouredGlyph(item, Modifier.size(54.dp))
                     }
                     if (info != null && mission != Mission.WORDS) {
                         Text(
@@ -1138,21 +1128,23 @@ private fun GridItemCard(
                             fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1,
                         )
                     }
-                    StarsRow(best, fontSize = 15)
-                }
-                if (true) {
-                    Column(
-                        Modifier.align(Alignment.BottomEnd).clip(RoundedCornerShape(8.dp))
-                            .background(Cream).border(2.dp, Wood, RoundedCornerShape(8.dp))
-                            .padding(horizontal = 6.dp, vertical = 2.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Text("🛡️", fontSize = 12.sp, maxLines = 1)
-                        Text("$levelBadge", fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                        StarsRow(best, fontSize = 15)
+                        Row(
+                            Modifier.clip(RoundedCornerShape(8.dp))
+                                .background(Cream).border(2.dp, Wood, RoundedCornerShape(8.dp))
+                                .padding(horizontal = 5.dp, vertical = 1.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text("🛡️", fontSize = 11.sp, maxLines = 1)
+                            Text("$levelBadge", fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                        }
                     }
                 }
-                LeafCorners()
-              }
             }
         }
         SheetPin(Modifier.align(Alignment.TopCenter).offset(y = (-10).dp).size(16.dp))

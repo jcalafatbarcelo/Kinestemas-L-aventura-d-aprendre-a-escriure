@@ -478,11 +478,12 @@ function gridCard(p, mission, item) {
     ? `<span class="glyph word-glyph">${esc(item)}</span>`
     : `<canvas class="coloured-glyph" data-glyph="${esc(item)}" width="140" height="140" aria-label="${esc(item)}"></canvas>`;
   return `<button class="slot tile" data-item="${esc(item)}">
-    <span class="leaf leaf-tl">🌿</span><span class="leaf leaf-bl">🌿</span>
     ${glyph}
     ${info && mission !== "WORDS" ? `<span class="gesture-sound">${info.emoji} ${esc(info.sound || "—")}</span>` : ""}
-    <span class="tile-stars">${"★".repeat(best)}${"☆".repeat(3 - best)}</span>
-    <span class="level-badge">🛡️<strong>${badge}</strong></span>
+    <span class="tile-bottom">
+      <span class="tile-stars">${"★".repeat(best)}${"☆".repeat(3 - best)}</span>
+      <span class="level-badge">🛡️<strong>${badge}</strong></span>
+    </span>
   </button>`;
 }
 function drawColouredGlyphs() {
