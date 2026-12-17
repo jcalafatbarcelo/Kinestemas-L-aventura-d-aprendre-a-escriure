@@ -960,7 +960,7 @@ private fun HomeScreen(
                                     Spacer(Modifier.height(20.dp))
                                     Text(
                                         missionLabel(lang, mission),
-                                        fontSize = 21.sp, fontWeight = FontWeight.Bold, maxLines = 1, textAlign=TextAlign.Center, textAlign=TextAlign.Center,
+                                        fontSize = 21.sp, fontWeight = FontWeight.Bold, maxLines = 1, textAlign=TextAlign.Center,
                                     )
                                     Text(
                                         missionSubtitle(lang, mission),
