@@ -261,3 +261,21 @@ canvas#trace{border:5px solid var(--wood-dark);border-radius:16px;box-shadow:0 5
 .nav-arrow:disabled{background:var(--parchment);color:#999;cursor:default}
 .nav-reset{background:var(--parchment2);color:var(--ink)}
 .demo-btn{flex:1;background:var(--sky-dark);white-space:nowrap}
+
+/* Adventure details: wood-grain board texture, golden double frames,
+   leaf corners, coloured badges, visible empty stars. */
+.board{background-color:#e8be80;background-image:url("img/wood-board.webp");background-size:cover;background-position:center;border:4px solid var(--wood-dark)}
+.sheet,.tile,.mission{border:4px solid #d9a441;outline:2px solid #d9a441;outline-offset:-9px}
+.tile::after,.mission::after{content:"🌿";position:absolute;top:3px;left:5px;font-size:.8rem}
+.tile .leaf{font-size:.8rem}
+.mission-badge{border-color:#c96a2b;color:#c96a2b}
+.mission-lower .mission-badge{border-color:var(--sky-dark);color:var(--sky-dark)}
+.mission-numbers .mission-badge{border-color:var(--leaf-dark);color:var(--leaf-dark)}
+.mission-words .mission-badge{border-color:var(--wood-dark);color:var(--wood-dark)}
+.tile-stars,.mission .reward{color:#f2a93b}
+.progress-bar{border:2px solid #d9a441;background:#f7e8c3}
+.progress-row::before{content:"⭐";font-size:.8rem}
+.progress-row::after{content:"🌿";font-size:.8rem}
+.level-badge{display:flex}
+.gest-panel,.history-row,.playing-card,.guild-card{border:4px solid #d9a441;outline:2px solid #d9a441;outline-offset:-9px}
+canvas#trace{border:5px solid #d9a441;outline:3px solid var(--wood-dark);outline-offset:2px}

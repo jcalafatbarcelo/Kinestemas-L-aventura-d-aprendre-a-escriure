@@ -108,6 +108,8 @@ private val Sky = Color(0xFF9AD3EC)          // sky blue (illustration)
 private val SkyDeep = Color(0xFF2F7FA3)      // sky blue, readable / functional
 private val ParchmentCard = Color(0xFFFFF9EA)
 private val Ink = Color(0xFF33413A)
+private val GoldFrame = Color(0xFFD9A441)   // golden mission-sheet frame
+private val StarEmpty = Color(0xFFD8C9A3)   // unfilled star, still visible
 
 private fun dirColor(dir: Glyphs.Dir): Color = when (dir) {
     Glyphs.Dir.DOWN -> Color(0xFF1565C0)      // blue: downwards
@@ -455,6 +457,50 @@ private fun SheetPin(modifier: Modifier = Modifier) {
     )
 }
 
+/** Wood-grain board texture (planks, grain, knots), like the Muse app. */
+@Composable
+private fun WoodTexture(modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val bitmap = remember {
+        runCatching {
+            context.assets.open("art/wood-board.webp").use { BitmapFactory.decodeStream(it) }
+        }.getOrNull()
+    }
+    if (bitmap != null) {
+        Image(
+            bitmap = bitmap.asImageBitmap(), contentDescription = null,
+            contentScale = ContentScale.Crop, modifier = modifier,
+        )
+    } else {
+        Box(modifier.background(Wood))
+    }
+}
+
+/** Little green leaves in the corners of a mission sheet. */
+@Composable
+private fun LeafCorners() {
+    Box(Modifier.fillMaxSize()) {
+        Text("🌿", fontSize = 13.sp, modifier = Modifier.align(Alignment.TopStart))
+        Text("🌿", fontSize = 13.sp, modifier = Modifier.align(Alignment.TopEnd))
+        Text("🌿", fontSize = 13.sp, modifier = Modifier.align(Alignment.BottomStart))
+        Text("🌿", fontSize = 13.sp, modifier = Modifier.align(Alignment.BottomEnd))
+    }
+}
+
+/** Golden stars, empty ones still visible in pale parchment. */
+@Composable
+private fun StarsRow(filled: Int, fontSize: Int = 16) {
+    Row {
+        repeat(3) { i ->
+            Text(
+                if (i < filled) "★" else "☆", fontSize = fontSize.sp,
+                color = if (i < filled) Gold else StarEmpty,
+                fontWeight = FontWeight.Bold, maxLines = 1,
+            )
+        }
+    }
+}
+
 /** Flat illustrated strip (sky, sun, hills) along a mission sheet. */
 @Composable
 private fun SheetIllustration(modifier: Modifier = Modifier) {
@@ -506,11 +552,11 @@ private fun ProfilesScreen(
                     .clickable { onPick(p) },
                 colors = CardDefaults.cardColors(containerColor = ParchmentCard),
                 shape = RoundedCornerShape(14.dp),
-                border = BorderStroke(3.dp, WoodDark),
+                border = BorderStroke(4.dp, GoldFrame),
                 elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
             ) {
                 Row(
-                    Modifier.padding(16.dp),
+                    Modifier.padding(5.dp).border(2.dp, GoldFrame, RoundedCornerShape(11.dp)).padding(11.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(p.avatar, fontSize = 44.sp)
@@ -768,11 +814,13 @@ private fun HomeScreen(
             }
         }
         Spacer(Modifier.height(18.dp))
-        Column(
+        Box(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
-                .background(Wood)
                 .border(4.dp, WoodDark, RoundedCornerShape(18.dp))
-                .padding(horizontal = 14.dp, vertical = 16.dp),
+        ) {
+        WoodTexture(Modifier.matchParentSize())
+        Column(
+            Modifier.padding(horizontal = 14.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
@@ -799,10 +847,15 @@ private fun HomeScreen(
                                 modifier = Modifier.fillMaxWidth().clickable { onMission(mission) },
                                 colors = CardDefaults.cardColors(containerColor = ParchmentCard),
                                 shape = RoundedCornerShape(14.dp),
-                                border = BorderStroke(3.dp, WoodDark),
+                                border = BorderStroke(4.dp, GoldFrame),
                                 elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
                             ) {
-                                Column(Modifier.padding(10.dp)) {
+                              Box {
+                                Column(
+                                    Modifier.padding(5.dp)
+                                        .border(2.dp, GoldFrame, RoundedCornerShape(11.dp))
+                                        .padding(8.dp)
+                                ) {
                                     Box {
                                         ArtImage(
                                             "art/mission-${mission.name.lowercase()}.webp",
@@ -815,7 +868,12 @@ private fun HomeScreen(
                                                 .offset(x = (-6).dp, y = 14.dp)
                                                 .size(52.dp).clip(RoundedCornerShape(10.dp))
                                                 .background(ParchmentCard)
-                                                .border(3.dp, WoodDark, RoundedCornerShape(10.dp)),
+                                                .border(3.dp, when (mission) {
+                                                    Mission.UPPER -> Color(0xFFC96A2B)
+                                                    Mission.LOWER -> SkyDeep
+                                                    Mission.NUMBERS -> Green
+                                                    Mission.WORDS -> WoodDark
+                                                }, RoundedCornerShape(10.dp)),
                                             contentAlignment = Alignment.Center,
                                         ) {
                                             Text(
@@ -826,7 +884,13 @@ private fun HomeScreen(
                                                     Mission.WORDS -> "sol"
                                                 },
                                                 fontSize = if (mission == Mission.WORDS) 18.sp else 30.sp,
-                                                fontWeight = FontWeight.Bold, color = WoodDark,
+                                                fontWeight = FontWeight.Bold,
+                                                color = when (mission) {
+                                                    Mission.UPPER -> Color(0xFFC96A2B)
+                                                    Mission.LOWER -> SkyDeep
+                                                    Mission.NUMBERS -> Green
+                                                    Mission.WORDS -> WoodDark
+                                                },
                                             )
                                         }
                                     }
@@ -849,15 +913,20 @@ private fun HomeScreen(
                                         items.any { player.starsFor(lang, mission, it, difficulty) >= 3 }
                                     }
                                     Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Text(starsText(filled), fontSize = 16.sp, color = Gold, maxLines = 1)
+                                        StarsRow(filled)
                                         Spacer(Modifier.size(8.dp))
-                                        Text(
-                                            "◆".repeat(diamonds) + "◇".repeat(3 - diamonds),
-                                            fontSize = 13.sp, color = GreenDark, maxLines = 1,
-                                        )
+                                        Row {
+                                            repeat(3) { i ->
+                                                Text(
+                                                    "◆", fontSize = 13.sp, maxLines = 1,
+                                                    color = if (i < diamonds) Green else StarEmpty,
+                                                )
+                                            }
+                                        }
                                     }
                                     Spacer(Modifier.height(6.dp))
                                     Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Text("⭐", fontSize = 12.sp, maxLines = 1)
                                         Box(
                                             Modifier.weight(1f).height(12.dp)
                                                 .clip(RoundedCornerShape(6.dp)).background(Cream)
@@ -869,19 +938,23 @@ private fun HomeScreen(
                                                 ).height(12.dp).background(Green),
                                             )
                                         }
-                                        Spacer(Modifier.size(6.dp))
+                                        Text("🌿", fontSize = 12.sp, maxLines = 1)
+                                        Spacer(Modifier.size(4.dp))
                                         Text(
                                             "$done/${items.size}",
                                             fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1,
                                         )
                                     }
                                 }
+                                LeafCorners()
+                              }
                             }
                             SheetPin(Modifier.align(Alignment.TopCenter).offset(y = (-10).dp))
                         }
                     }
                 }
             }
+        }
         }
         Spacer(Modifier.height(18.dp))
         TextButton(onClick = { confirmReset = true }, modifier = Modifier.fillMaxWidth().height(52.dp)) {
@@ -1015,10 +1088,14 @@ private fun GridItemCard(
                 .clickable { onItem(item) },
             colors = CardDefaults.cardColors(containerColor = ParchmentCard),
             shape = RoundedCornerShape(14.dp),
-            border = BorderStroke(3.dp, WoodDark),
+            border = BorderStroke(4.dp, GoldFrame),
             elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         ) {
-            Box(Modifier.fillMaxSize().padding(horizontal = 6.dp, vertical = 10.dp)) {
+            Box(
+                Modifier.fillMaxSize().padding(4.dp)
+                    .border(2.dp, GoldFrame, RoundedCornerShape(11.dp))
+                    .padding(horizontal = 4.dp, vertical = 8.dp)
+            ) {
                 Column(
                     Modifier.fillMaxSize(),
                     horizontalAlignment = Alignment.CenterHorizontally,
@@ -1035,12 +1112,9 @@ private fun GridItemCard(
                             fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1,
                         )
                     }
-                    Text(
-                        starsText(best),
-                        fontSize = 15.sp, color = Gold, fontWeight = FontWeight.Bold, maxLines = 1,
-                    )
+                    StarsRow(best, fontSize = 15)
                 }
-                if (levelBadge > 1) {
+                if (true) {
                     Column(
                         Modifier.align(Alignment.BottomEnd).clip(RoundedCornerShape(8.dp))
                             .background(Cream).border(2.dp, Wood, RoundedCornerShape(8.dp))
@@ -1051,8 +1125,7 @@ private fun GridItemCard(
                         Text("$levelBadge", fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1)
                     }
                 }
-                Text("🌿", fontSize = 12.sp, modifier = Modifier.align(Alignment.TopStart))
-                Text("🌿", fontSize = 12.sp, modifier = Modifier.align(Alignment.BottomStart))
+                LeafCorners()
             }
         }
         SheetPin(Modifier.align(Alignment.TopCenter).offset(y = (-10).dp).size(16.dp))
@@ -1062,30 +1135,10 @@ private fun GridItemCard(
 @Composable
 private fun WoodBoard(content: @Composable () -> Unit) {
     Box(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Wood)
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))
             .border(4.dp, WoodDark, RoundedCornerShape(20.dp)),
     ) {
-        Canvas(Modifier.fillMaxSize()) {
-            val plank = 92.dp.toPx()
-            var y = plank
-            while (y < size.height) {
-                drawLine(
-                    WoodDark.copy(alpha = 0.30f), Offset(0f, y), Offset(size.width, y),
-                    strokeWidth = 3.dp.toPx(),
-                )
-                y += plank
-            }
-            // simple wood-grain arcs, decorative only
-            for (i in 0..5) {
-                drawArc(
-                    WoodDark.copy(alpha = 0.18f),
-                    startAngle = 0f, sweepAngle = 180f, useCenter = false,
-                    topLeft = Offset(size.width * (0.08f + 0.16f * i), size.height * (0.12f + 0.14f * i)),
-                    size = Size(90.dp.toPx(), 44.dp.toPx()),
-                    style = Stroke(width = 3.dp.toPx()),
-                )
-            }
-        }
+        WoodTexture(Modifier.matchParentSize())
         Column(Modifier.padding(horizontal = 14.dp, vertical = 18.dp)) { content() }
     }
 }
@@ -2279,7 +2332,7 @@ private fun HistoryScreen(lang: Lang, player: Player, onBack: () -> Unit) {
                 Row(
                     Modifier.fillMaxWidth().padding(vertical = 5.dp)
                         .clip(RoundedCornerShape(14.dp)).background(ParchmentCard)
-                        .border(2.dp, Wood, RoundedCornerShape(14.dp)).padding(horizontal = 12.dp, vertical = 8.dp),
+                        .border(3.dp, GoldFrame, RoundedCornerShape(14.dp)).padding(horizontal = 12.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Column(Modifier.weight(1f)) {
@@ -2296,7 +2349,7 @@ private fun HistoryScreen(lang: Lang, player: Player, onBack: () -> Unit) {
                             fontSize = 13.sp, color = WoodDark,
                         )
                     }
-                    Text(starsText(a.stars), fontSize = 16.sp, color = Color(0xFFB26A00))
+                    StarsRow(a.stars)
                     Spacer(Modifier.size(10.dp))
                     Text(date, fontSize = 13.sp, color = Color.Gray)
                 }

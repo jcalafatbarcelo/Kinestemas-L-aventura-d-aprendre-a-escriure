@@ -482,7 +482,7 @@ function gridCard(p, mission, item) {
     ${glyph}
     ${info && mission !== "WORDS" ? `<span class="gesture-sound">${info.emoji} ${esc(info.sound || "—")}</span>` : ""}
     <span class="tile-stars">${"★".repeat(best)}${"☆".repeat(3 - best)}</span>
-    ${badge > 1 ? `<span class="level-badge">🛡️<strong>${badge}</strong></span>` : ""}
+    <span class="level-badge">🛡️<strong>${badge}</strong></span>
   </button>`;
 }
 function drawColouredGlyphs() {

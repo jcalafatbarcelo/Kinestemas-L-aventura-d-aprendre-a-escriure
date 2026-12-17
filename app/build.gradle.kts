@@ -129,6 +129,9 @@ tasks.matching { it.name == "assembleDebug" || it.name == "bundleRelease" }
                 check("assets/art/dragon-celebration.webp" in names) {
                     "dragon artwork missing from APK"
                 }
+                check("assets/art/wood-board.webp" in names) {
+                    "wood board texture missing from APK"
+                }
             }
         }
     }
