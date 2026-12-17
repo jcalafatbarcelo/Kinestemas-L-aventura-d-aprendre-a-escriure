@@ -1,9 +1,10 @@
 # Artwork
 
-Assets en uso en la app nativa y en web/Capacitor (44 archivos `.webp.b64`):
+Assets en uso en la app nativa y en web/Capacitor (47 archivos `.webp.b64`):
 
 - **Escena y logo:** `guild-hero.webp` (portada, dragón y secretaria saludándose, conservada a petición de Jaume), `guild-reception-full.webp` (recepción a pantalla completa) y `logo-lletres-magiques.webp` (logo infantil validado con subtítulo integrado).
-- **Misiones:** `hero-knight/elf/owl/dragon.webp` (copias byte a byte de la app original de Muse, Space `writing-wizard`; `hero-dragon` también en la celebración).
+- **Menú validado:** `menu-bg.webp` (fondo pergamino ornamental), `mission-board.webp` (tablón tallado, recortado a su contenido) y `mission-paper.webp` (papel de misión con chincheta y marco de foto). El tablón y el papel se usan a su proporción propia, sin estirar.
+- **Misiones:** `hero-knight/elf/owl/dragon.webp`, fotos originales 1:1 (560×560) recortadas con `cover` al marco del papel, nunca deformadas; `hero-owl` es la versión limpia sin el trozo del caballero y `hero-dragon` también va en la celebración. Escudos sin completar a alfa 50%.
 - **Texturas:** `wood-board.webp`, `quest-sheet.webp` y `quest-sheet-wide.webp`, con el tratamiento original de `theme.css` (velo pergamino, chincheta de latón, `saturate(.86)`).
 - **Avatares de jugador (23):** `avatar-*.webp`, versiones masculina/femenina donde encaja (incluidos perro/perra, gato malote/gata y águila).
 - **Botones ilustrados (8):** `btn-grimori`, `btn-goma`, `btn-check` (sin texto), `btn-arrow-left/right` (mismo diseño en espejo), `btn-lock`, `btn-repeat` y `btn-next`.

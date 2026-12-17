@@ -138,7 +138,7 @@ tasks.matching { it.name == "assembleDebug" || it.name == "bundleRelease" }
                     check("assets/art/$art.webp" in names) { "original artwork missing from APK: $art" }
                 }
                 check("assets/art/guild-reception-full.webp" in names) { "full-screen reception artwork missing from APK" }
-                listOf("logo-lletres-magiques","btn-grimori","btn-goma","btn-check","btn-arrow-left","btn-arrow-right","btn-lock","btn-repeat","btn-next","shield-easy","shield-medium","shield-hard").forEach { art ->
+                listOf("menu-bg","mission-board","mission-paper","logo-lletres-magiques","btn-grimori","btn-goma","btn-check","btn-arrow-left","btn-arrow-right","btn-lock","btn-repeat","btn-next","shield-easy","shield-medium","shield-hard").forEach { art ->
                     check("assets/art/$art.webp" in names) { "illustrated UI artwork missing from APK: $art" }
                 }
                 check(names.count { it.startsWith("assets/art/avatar-") } >= 23) { "player avatar set missing from APK" }

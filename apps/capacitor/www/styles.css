@@ -440,9 +440,34 @@ canvas#trace{border:5px solid #d9a441;outline:3px solid var(--wood-dark);outline
 .shield-icon{flex:none;vertical-align:middle;object-fit:contain!important}
 .level-inline{display:inline-flex;align-items:center;gap:6px;vertical-align:middle}
 .mission-shields{display:inline-flex;align-items:center;gap:3px}
-.shield-dim{opacity:.28}
+.shield-dim{opacity:.5}
 .about-shields{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .unlock-note{display:flex;align-items:center;justify-content:center;gap:8px}
 #feedback{display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap}
 .level-badge{display:inline-flex;align-items:center;justify-content:center;overflow:visible}
 .lv-top{display:flex;align-items:center;justify-content:center;gap:5px;overflow:visible}
+
+
+/* Validated menu (2026-12-17): ornamental parchment background, carved
+   mission board and mission papers, original 1:1 mission photos
+   cover-cropped into the paper frame (never deformed), official shields
+   at alpha 50% while not completed. Portrait only: the column stays
+   centred at phone width even in a landscape window; the native app
+   locks portrait in the manifest. */
+body{background-color:#f7e8c3;background-image:url("img/menu-bg.webp");background-size:cover;background-position:center top;background-attachment:fixed}
+#app{max-width:560px}
+.board.mission-board{background-color:transparent;background-image:url("img/mission-board.webp");background-size:100% 100%;background-repeat:no-repeat;border:0;border-radius:0;box-shadow:none;aspect-ratio:800/1298;padding:14% 12.5% 10%;display:flex;flex-direction:column}
+.board.mission-board .board-title{margin-bottom:10px;padding:6px 16px;font-size:1.15rem}
+.board.mission-board .board-pin{display:none}
+.board.mission-board .mission-grid{flex:1;grid-template-rows:1fr 1fr;gap:10px;min-height:0}
+.board.mission-board .mission{aspect-ratio:640/1043;align-self:center;width:100%;background-color:transparent;background-image:url("img/mission-paper.webp");background-size:100% 100%;background-repeat:no-repeat;border:0;outline:0;border-radius:0;box-shadow:none;padding:16px 10px 8px;overflow:hidden;justify-content:flex-start}
+.board.mission-board .mission::before{content:none}
+.board.mission-board .mission-art{width:100%}
+.board.mission-board .mission-art img{aspect-ratio:1.15;object-fit:cover;border:0;border-radius:0}
+.board.mission-board .mission-badge{width:42px;height:42px;right:4px;bottom:-12px;font-size:1.45rem}
+.board.mission-board .mission .name{margin-top:14px;font-size:1.12rem}
+.board.mission-board .mission-subtitle{font-size:.82rem}
+.board.mission-board .mission .reward{font-size:.9rem}
+.board.mission-board .progress-row{width:100%;margin-top:auto}
+.board.mission-board .progress-row::before,.board.mission-board .progress-row::after{content:none}
+.shield-dim{opacity:.5}

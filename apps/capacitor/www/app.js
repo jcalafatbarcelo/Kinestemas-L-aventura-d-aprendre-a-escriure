@@ -461,7 +461,7 @@ function renderHome() {
       <div class="guild-greeting"><h1>${t("Hola, aventurer!", "¡Hola, aventurero!")}</h1>
       <p>${t("Tria una missió i traça amb el dit", "Elige una misión y traza con el dedo")}</p></div>
     </section>
-    <section class="board">
+    <section class="board mission-board">
       <div class="board-title"><span class="board-pin"></span>${t("Taulell de missions", "Tablón de misiones")}</div>
       <div class="mission-grid">
       ${missions.map(([m, badge, name]) => {

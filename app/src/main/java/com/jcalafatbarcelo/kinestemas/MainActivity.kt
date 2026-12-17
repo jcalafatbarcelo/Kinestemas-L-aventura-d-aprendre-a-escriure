@@ -385,7 +385,7 @@ private fun LekNotice(lang: Lang, modifier: Modifier = Modifier) {
  * letter audios, so it can be uploaded and reviewed as text.
  */
 @Composable
-private fun ArtImage(asset: String, modifier: Modifier = Modifier) {
+private fun ArtImage(asset: String, modifier: Modifier = Modifier, framed: Boolean = true) {
     val context = LocalContext.current
     val bitmap = remember(asset) {
         runCatching {
@@ -398,8 +398,10 @@ private fun ArtImage(asset: String, modifier: Modifier = Modifier) {
             contentDescription = null,
             contentScale = ContentScale.Crop,
             colorFilter = ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0.86f) }),
-            modifier = modifier.clip(RoundedCornerShape(8.dp))
-                .border(2.dp, WoodDark, RoundedCornerShape(8.dp)),
+            // Mission photos sit in the paper's own straight frame:
+            // no rounded corners or extra border over it.
+            modifier = if (framed) modifier.clip(RoundedCornerShape(8.dp))
+                .border(2.dp, WoodDark, RoundedCornerShape(8.dp)) else modifier,
         )
     } else {
         Box(modifier.clip(RoundedCornerShape(8.dp)).background(Sky)
@@ -760,11 +762,14 @@ private fun HomeScreen(
     onReset: () -> Unit,
 ) {
     var confirmReset by remember { mutableStateOf(false) }
-    // Layout follows the Muse app reference: sky background, language pill +
-    // total stars + bell, "playing now" card beside history, guild illustration
-    // with greeting, then the mission board in two illustrated columns.
+    // Validated menu: ornamental parchment background full screen (no blue
+    // frame), language pill + total stars + bell, "playing now" card beside
+    // history, guild illustration with greeting, then the carved mission
+    // board with the four mission papers in 2x2 inside its inner panel.
+    Box(Modifier.fillMaxSize()) {
+    AssetTexture("art/menu-bg.webp", Modifier.matchParentSize(), ContentScale.Crop)
     Column(
-        Modifier.fillMaxSize().background(SkyPale)
+        Modifier.fillMaxSize()
             .verticalScroll(rememberScrollState()).padding(16.dp)
     ) {
         Row(
@@ -869,49 +874,60 @@ private fun HomeScreen(
             }
         }
         Spacer(Modifier.height(18.dp))
-        Box(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp))
-                .border(2.5.dp, WoodDark, RoundedCornerShape(18.dp))
+        // Validated carved board: keep its own aspect ratio (800x1298) so
+        // it is never stretched; the four mission papers live inside the
+        // inner panel in 2x2 at the scale checked in the montage.
+        BoxWithConstraints(
+            Modifier.fillMaxWidth().aspectRatio(800f / 1298f)
         ) {
-        WoodTexture(Modifier.matchParentSize())
-        Column(
-            Modifier.padding(horizontal = 14.dp, vertical = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                Box(
-                    Modifier.clip(RoundedCornerShape(14.dp)).background(ParchmentCard)
-                        .border(2.dp, WoodDark, RoundedCornerShape(14.dp))
-                        .padding(horizontal = 22.dp, vertical = 10.dp)
-                ) {
-                    Text(
-                        t(lang, "Taulell de missions", "Tablón de misiones"),
-                        fontSize = 22.sp, fontWeight = FontWeight.Bold, maxLines = 1,
-                    )
+            AssetTexture("art/mission-board.webp", Modifier.matchParentSize(), ContentScale.FillBounds)
+            Column(
+                Modifier.fillMaxSize().padding(
+                    start = maxWidth * 0.125f, end = maxWidth * 0.125f,
+                    top = maxWidth * 0.14f, bottom = maxWidth * 0.10f,
+                ),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    Box(
+                        Modifier.clip(RoundedCornerShape(14.dp)).background(ParchmentCard)
+                            .border(2.dp, WoodDark, RoundedCornerShape(14.dp))
+                            .padding(horizontal = 18.dp, vertical = 7.dp)
+                    ) {
+                        Text(
+                            t(lang, "Taulell de missions", "Tablón de misiones"),
+                            fontSize = 19.sp, fontWeight = FontWeight.Bold, maxLines = 1,
+                        )
+                    }
                 }
-                SheetPin(Modifier.align(Alignment.CenterStart))
-            }
-            Mission.entries.chunked(2).forEach { rowMissions ->
-                Row(
-                    Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(14.dp),
-                ) {
-                    rowMissions.forEach { mission ->
-                        Box(Modifier.weight(1f)) {
-                            Card(
-                                modifier = Modifier.fillMaxWidth().clickable { onMission(mission) },
-                                colors = CardDefaults.cardColors(containerColor = ParchmentCard),
-                                shape = RoundedCornerShape(14.dp),
-                                border = BorderStroke(1.5.dp, GoldFrame),
-                                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+                Mission.entries.chunked(2).forEach { rowMissions ->
+                    Row(
+                        Modifier.fillMaxWidth().weight(1f),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        rowMissions.forEach { mission ->
+                            // Validated mission paper (640x1043): its own
+                            // pin and photo frame are in the artwork, so no
+                            // card border, rounded frame or extra pin.
+                            Box(
+                                Modifier.weight(1f).aspectRatio(640f / 1043f)
+                                    .align(Alignment.CenterVertically)
+                                    .clickable { onMission(mission) }
                             ) {
-                              Box {
-                                QuestSheetTexture(Modifier.matchParentSize())
-                                Column(horizontalAlignment=Alignment.CenterHorizontally, modifier=Modifier.padding(5.dp)
-                                        .border(1.dp, GoldFrame.copy(alpha=0.55f), RoundedCornerShape(11.dp))
-                                        .padding(8.dp)
+                                AssetTexture(
+                                    "art/mission-paper.webp",
+                                    Modifier.matchParentSize(), ContentScale.FillBounds,
+                                )
+                                Column(
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    modifier = Modifier.fillMaxSize()
+                                        .padding(horizontal = 10.dp)
+                                        .padding(top = 18.dp, bottom = 8.dp),
                                 ) {
                                     Box {
+                                        // Original mission photo, 1:1 source;
+                                        // cover-cropped into the paper frame,
+                                        // never deformed.
                                         ArtImage(
                                             when (mission) {
                                                 Mission.UPPER -> "art/hero-knight.webp"
@@ -919,21 +935,19 @@ private fun HomeScreen(
                                                 Mission.NUMBERS -> "art/hero-owl.webp"
                                                 Mission.WORDS -> "art/hero-dragon.webp"
                                             },
-                                            Modifier.fillMaxWidth().aspectRatio(1.15f)
-                                                .clip(RoundedCornerShape(10.dp))
-                                                .border(2.dp, Wood, RoundedCornerShape(10.dp)),
+                                            Modifier.fillMaxWidth().aspectRatio(1.15f), framed = false,
                                         )
                                         Box(
                                             Modifier.align(Alignment.BottomEnd)
-                                                .offset(x = (-6).dp, y = 14.dp)
-                                                .size(52.dp).clip(RoundedCornerShape(10.dp))
+                                                .offset(x = (-4).dp, y = 12.dp)
+                                                .size(42.dp).clip(RoundedCornerShape(9.dp))
                                                 .background(ParchmentCard)
                                                 .border(3.dp, when (mission) {
                                                     Mission.UPPER -> Color(0xFFC96A2B)
                                                     Mission.LOWER -> SkyDeep
                                                     Mission.NUMBERS -> Green
                                                     Mission.WORDS -> WoodDark
-                                                }, RoundedCornerShape(10.dp)),
+                                                }, RoundedCornerShape(9.dp)),
                                             contentAlignment = Alignment.Center,
                                         ) {
                                             Text(
@@ -943,7 +957,7 @@ private fun HomeScreen(
                                                     Mission.NUMBERS -> "3"
                                                     Mission.WORDS -> "🐉"
                                                 },
-                                                fontSize = 30.sp,
+                                                fontSize = 24.sp,
                                                 fontWeight = FontWeight.Bold,
                                                 color = when (mission) {
                                                     Mission.UPPER -> Color(0xFFC96A2B)
@@ -954,14 +968,14 @@ private fun HomeScreen(
                                             )
                                         }
                                     }
-                                    Spacer(Modifier.height(20.dp))
+                                    Spacer(Modifier.height(15.dp))
                                     Text(
                                         missionLabel(lang, mission),
-                                        fontSize = 21.sp, fontWeight = FontWeight.Bold, maxLines = 1, textAlign=TextAlign.Center,
+                                        fontSize = 18.sp, fontWeight = FontWeight.Bold, maxLines = 1, textAlign = TextAlign.Center,
                                     )
                                     Text(
                                         missionSubtitle(lang, mission),
-                                        fontSize = 14.sp, color = GreenDark,
+                                        fontSize = 12.sp, color = GreenDark,
                                         fontWeight = FontWeight.Bold, maxLines = 1,
                                     )
                                     val items = missionItems(data, lang, mission)
@@ -973,46 +987,43 @@ private fun HomeScreen(
                                         items.any { player.starsFor(lang, mission, it, difficulty) >= 3 }
                                     }
                                     Row(verticalAlignment = Alignment.CenterVertically) {
-                                        StarsRow(filled)
-                                        Spacer(Modifier.size(8.dp))
-                                        Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+                                        StarsRow(filled, fontSize = 13)
+                                        Spacer(Modifier.size(5.dp))
+                                        Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                                             Difficulty.entries.forEachIndexed { i, level ->
-                                                Box(Modifier.graphicsLayer(alpha = if (i < diamonds) 1f else 0.28f)) {
-                                                    ShieldIcon(level, Modifier.height(22.dp))
+                                                // Official shields; not yet
+                                                // completed at alpha 50%.
+                                                Box(Modifier.graphicsLayer(alpha = if (i < diamonds) 1f else 0.5f)) {
+                                                    ShieldIcon(level, Modifier.height(19.dp))
                                                 }
                                             }
                                         }
                                     }
-                                    Spacer(Modifier.height(6.dp))
+                                    Spacer(Modifier.weight(1f))
                                     Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Text("⭐", fontSize = 12.sp, maxLines = 1)
                                         Box(
-                                            Modifier.weight(1f).height(12.dp)
+                                            Modifier.weight(1f).height(11.dp)
                                                 .clip(RoundedCornerShape(6.dp)).background(Cream)
                                                 .border(1.dp, Wood, RoundedCornerShape(6.dp)),
                                         ) {
                                             Box(
                                                 Modifier.fillMaxWidth(
                                                     if (items.isEmpty()) 0f else done.toFloat() / items.size
-                                                ).height(12.dp).background(Green),
+                                                ).height(11.dp).background(Green),
                                             )
                                         }
-                                        Text("🌿", fontSize = 12.sp, maxLines = 1)
                                         Spacer(Modifier.size(4.dp))
                                         Text(
                                             "$done/${items.size}",
-                                            fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1,
+                                            fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1,
                                         )
                                     }
                                 }
-                              }
                             }
-                            SheetPin(Modifier.align(Alignment.TopCenter).offset(y = (-10).dp))
                         }
                     }
                 }
             }
-        }
         }
         Spacer(Modifier.height(18.dp))
         TextButton(onClick = { confirmReset = true }, modifier = Modifier.fillMaxWidth().height(52.dp)) {
@@ -1025,6 +1036,7 @@ private fun HomeScreen(
             Text(t(lang, "ℹ️ Sobre l'app i llicències", "ℹ️ Sobre la app y licencias"))
         }
         LekNotice(lang)
+    }
     }
     if (confirmReset) {
         AlertDialog(
