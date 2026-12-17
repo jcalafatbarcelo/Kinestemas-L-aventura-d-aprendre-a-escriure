@@ -522,38 +522,6 @@ private fun ShieldIcon(difficulty: Difficulty, modifier: Modifier = Modifier) {
         ContentScale.Fit,
     )
 }
-@Composable
-private fun ShieldIcon(difficulty: Difficulty, modifier: Modifier = Modifier) {
-    AssetTexture(when(difficulty){Difficulty.EASY->"art/shield-easy.webp";Difficulty.MEDIUM->"art/shield-medium.webp";Difficulty.HARD->"art/shield-hard.webp"},modifier,ContentScale.Fit);return
-    Canvas(modifier.size(24.dp)) {
-        val w=size.width; val h=size.height
-        fun shield():Path=Path().apply{
-            moveTo(w*.5f,h*.05f); lineTo(w*.88f,h*.18f); lineTo(w*.88f,h*.52f)
-            quadraticBezierTo(w*.88f,h*.82f,w*.5f,h*.97f)
-            quadraticBezierTo(w*.12f,h*.82f,w*.12f,h*.52f); lineTo(w*.12f,h*.18f); close()
-        }
-        val (fill,edge)=when(difficulty){
-            Difficulty.EASY->Color(0xFFC68A4A) to Color(0xFF7A4E24)
-            Difficulty.MEDIUM->Color(0xFFD9A441) to Color(0xFF8A5A12)
-            Difficulty.HARD->Color(0xFFB8C4CE) to Color(0xFF5E6B76)
-        }
-        drawPath(shield(),Brush.verticalGradient(listOf(fill.copy(alpha=.75f),fill)))
-        drawPath(shield(),edge,style=DrawStroke(width=w*.07f))
-        if(difficulty==Difficulty.EASY){
-            drawLine(edge.copy(alpha=.55f),Offset(w*.36f,h*.16f),Offset(w*.36f,h*.78f),w*.05f)
-            drawLine(edge.copy(alpha=.55f),Offset(w*.64f,h*.16f),Offset(w*.64f,h*.78f),w*.05f)
-        } else {
-            val inner=Path().apply{moveTo(w*.5f,h*.18f);lineTo(w*.76f,h*.28f);lineTo(w*.76f,h*.52f);quadraticBezierTo(w*.76f,h*.74f,w*.5f,h*.86f);quadraticBezierTo(w*.24f,h*.74f,w*.24f,h*.52f);lineTo(w*.24f,h*.28f);close()}
-            drawPath(inner,edge.copy(alpha=.8f),style=DrawStroke(width=w*.05f))
-            if(difficulty==Difficulty.HARD){
-                drawCircle(Color(0xFF3E9BC4),w*.13f,Offset(w*.5f,h*.48f))
-                drawCircle(Color.White.copy(alpha=.8f),w*.045f,Offset(w*.46f,h*.43f))
-                listOf(.2f,.8f).forEach{x->drawCircle(edge,w*.05f,Offset(w*x,h*.24f))}
-            } else drawCircle(edge,w*.09f,Offset(w*.5f,h*.48f))
-        }
-    }
-}
-
 /** Wooden signpost back arrow sprite, big for children. */
 @Composable
 private fun BackArrow(onBack: () -> Unit, modifier: Modifier = Modifier) {
