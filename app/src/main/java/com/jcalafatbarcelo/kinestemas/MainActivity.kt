@@ -514,7 +514,7 @@ private fun handEmoji(letter: String): String = when (letter.uppercase()) {
 /** Three distinct shields, icon only: wood practice, bronze, ornate metal. */
 @Composable
 private fun ShieldIcon(difficulty: Difficulty, modifier: Modifier = Modifier) {
-    if(difficulty!=Difficulty.EASY){AssetTexture(if(difficulty==Difficulty.MEDIUM)"art/shield-medium.webp" else "art/shield-hard.webp",modifier,ContentScale.Fit);return}
+    AssetTexture(when(difficulty){Difficulty.EASY->"art/shield-easy.webp";Difficulty.MEDIUM->"art/shield-medium.webp";Difficulty.HARD->"art/shield-hard.webp"},modifier,ContentScale.Fit);return
     Canvas(modifier.size(24.dp)) {
         val w=size.width; val h=size.height
         fun shield():Path=Path().apply{
