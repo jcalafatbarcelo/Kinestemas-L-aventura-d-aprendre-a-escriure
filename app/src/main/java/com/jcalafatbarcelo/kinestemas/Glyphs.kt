@@ -155,8 +155,8 @@ object Glyphs {
             line(70f to 15f, 70f to 85f),
         ))
         put('e', listOf(join(
-            line(28f to 58f, 72f to 58f),
-            arc(50f, 62f, 23f, 23f, 0f, -330f, 30),
+            line(28f to 58f, 71.67f to 58f),
+            arc(50f, 62f, 22f, 23f, -10f, -330f, 30),
         )))
         put('f', listOf(
             join(arc(56f, 26f, 14f, 12f, -20f, -180f, 16), line(42f to 85f)),
