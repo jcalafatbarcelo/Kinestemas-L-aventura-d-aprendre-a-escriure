@@ -1,4 +1,9 @@
 import java.util.Base64
+import org.gradle.api.DefaultTask
+import org.gradle.api.file.DirectoryProperty
+import org.gradle.api.tasks.InputDirectory
+import org.gradle.api.tasks.OutputDirectory
+import org.gradle.api.tasks.TaskAction
 
 plugins {
     id("com.android.application")
@@ -16,34 +21,26 @@ plugins {
 // directory instead makes Gradle 8 fail the build with "uses this output
 // of task ':app:decodeAudio' without declaring an explicit or implicit
 // dependency".
-val decodeAudio by tasks.registering {
-    val srcDir = layout.projectDirectory.dir("audio-src")
-    val outRoot = layout.projectDirectory.dir("src/main/assets")
-    inputs.dir(srcDir)
-    // Artwork is an input too, otherwise a cached decodeAudio run from
-    // before the artwork existed is restored without assets/art/.
-    inputs.dir(layout.projectDirectory.dir("art-src"))
-    outputs.dir(outRoot)
-    doLast {
-        val out = outRoot.get().asFile.resolve("audio")
-        out.mkdirs()
-        // Canonical location is src/main/assets/audio/*.mp3. A .b64 source is
-        // only decoded when that MP3 is not already bundled there, otherwise
-        // mergeAssets would fail on the duplicate asset.
-        val bundled = layout.projectDirectory.dir("src/main/assets/audio").asFile
-        srcDir.asFile.listFiles { f -> f.name.endsWith(".mp3.b64") }?.forEach { f ->
-            val name = f.name.removeSuffix(".b64")
-            if (!bundled.resolve(name).exists()) {
-                out.resolve(name)
+abstract class DecodeAssets : DefaultTask() {
+    @get:InputDirectory
+    abstract val audioSrc: DirectoryProperty
+    @get:InputDirectory
+    abstract val artSrc: DirectoryProperty
+    @get:OutputDirectory
+    abstract val outputDir: DirectoryProperty
+
+    @TaskAction
+    fun decode() {
+        val root = outputDir.get().asFile
+        val audioOut = root.resolve("audio").apply { mkdirs() }
+        audioSrc.asFile.get().listFiles { f -> f.name.endsWith(".mp3.b64") }
+            ?.forEach { f ->
+                audioOut.resolve(f.name.removeSuffix(".b64"))
                     .writeBytes(Base64.getMimeDecoder().decode(f.readText()))
             }
-        }
-        // Guild artwork (app/art-src/*.webp.b64) decoded alongside audio
-        // into assets/art/*.webp, in this same proven task.
-        val artSrc = layout.projectDirectory.dir("art-src").asFile
-        val artOut = outRoot.get().asFile.resolve("art")
-        artOut.mkdirs()
-        val artFiles = artSrc.listFiles { f -> f.name.endsWith(".webp.b64") }
+        val artOut = root.resolve("art").apply { mkdirs() }
+        val artFiles = artSrc.asFile.get()
+            .listFiles { f -> f.name.endsWith(".webp.b64") }
             ?: error("app/art-src not found: guild artwork would be missing")
         check(artFiles.size >= 2) { "guild artwork missing in app/art-src" }
         artFiles.forEach { f ->
@@ -51,6 +48,12 @@ val decodeAudio by tasks.registering {
                 .writeBytes(Base64.getMimeDecoder().decode(f.readText()))
         }
     }
+}
+
+val decodeAudio by tasks.registering(DecodeAssets::class) {
+    audioSrc.set(layout.projectDirectory.dir("audio-src"))
+    artSrc.set(layout.projectDirectory.dir("art-src"))
+    outputDir.set(layout.buildDirectory.dir("generated/decodedAssets"))
 }
 
 android {
@@ -100,6 +103,14 @@ dependencies {
 }
 
 
+androidComponents {
+    onVariants { variant ->
+        variant.sources.assets?.addGeneratedSourceDirectory(
+            decodeAudio, DecodeAssets::outputDir,
+        )
+    }
+}
+
 // Fail the build if the guild artwork did not make it into the APK, so a
 // cached/generated-assets hiccup cannot silently ship the plain skin.
 tasks.matching { it.name == "assembleDebug" || it.name == "bundleRelease" }
@@ -121,4 +132,3 @@ tasks.matching { it.name == "assembleDebug" || it.name == "bundleRelease" }
         }
     }
 
-tasks.named("preBuild") { dependsOn(decodeAudio) }
