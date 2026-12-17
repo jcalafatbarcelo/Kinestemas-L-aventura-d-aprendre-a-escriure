@@ -6,7 +6,9 @@
 
 const $ = (sel, el = document) => el.querySelector(sel);
 const app = typeof document !== "undefined" ? $("#app") : null;
-const AVATARS = ["🐉", "🦊", "🐱", "🦉", "🐸", "🦄", "🐼", "🚀"];
+const AVATARS = ["dragon-m","dragon-f","fox-m","fox-f","owl","cat-f","catbad-m","cat2-f","dog-m","dog-f","eagle-m","eagle-f","rabbit-f","bear","penguin","unicorn","knight-m","knight-f","wizard-m","wizard-f","elf-m","elf-f","pirate-m","pirate-f"];
+const avatarId=a=>({"🐉":"dragon-m","🦊":"fox-m","🐱":"cat-f","🦉":"owl","🦄":"unicorn"}[a]||(AVATARS.includes(a)?a:"dragon-m"));
+const avatarImg=(a,cls="avatar-img")=>`<img class="${cls}" src="img/avatar-${avatarId(a)}.webp" alt="">`;
 const DIR_COLORS = { down: "#1565c0", right: "#2e9e4f", diagonal: "#8e44ad", curve: "#d32f2f", detail: "#f06292" };
 
 /* Difficulty levels, approved rules:
@@ -53,7 +55,7 @@ let currentId = Number(store.getItem("kinestemas.current") || -1);
 function normalizePlayer(p) {
   if (!p || typeof p !== "object" || p.id == null) return null;
   p.name = String(p.name || "?");
-  p.avatar = AVATARS.includes(p.avatar) ? p.avatar : AVATARS[0];
+  p.avatar = avatarId(p.avatar);
   if (!p.progress || typeof p.progress !== "object") p.progress = {};
   if (!Array.isArray(p.attempts)) p.attempts = [];
   if (!LEVELS.includes(p.level)) p.level = "easy";
@@ -339,47 +341,53 @@ function render() {
 }
 function go(name, extra = {}) { screen = { name, ...extra }; render(); window.scrollTo(0, 0); }
 
+let profileStart=0;
 function renderProfiles() {
   const attempts=p=>(p.attempts||[]).length;
+  const visible=players.length<=2?players:[0,1].map(i=>players[(profileStart+i)%players.length]);
   app.innerHTML = `
-    <div class="home-top"><div class="lang-pill"><button class="${lang==="ca"?"on":""}">Català</button><button class="${lang==="es"?"on":""}">Español</button></div><div class="stars-pill">★ 0</div><button class="bell-btn">🔔</button></div>
-    <section class="guild-card" style="margin-top:14px"><img class="guild-hero" src="img/guild-hero.webp" alt="">
-      <div class="guild-greeting"><h1>Kinestemas</h1><p>${t("L'aventura d'aprendre a escriure", "La aventura de aprender a escribir")}</p></div>
+    <div class="reception-logo"><span>Kine</span><strong>stemas</strong><span class="logo-book">📖</span></div>
+    <section class="reception-scene">
+      <img src="img/guild-reception.webp" alt="">
+      <div class="kali-bubble">${t("Qui juga avui?","¿Quién juega hoy?")}</div>
+      <div class="kali-name">Kali</div>
     </section>
-    <h2 class="qui-juga">${t("Qui juga?", "¿Quién juega?")}</h2>
-    <section class="board players-board">
-    ${players.map(p => `
-      <div class="sheet player-sheet" data-pick="${p.id}" role="button">
-        <span class="player-avatar">${p.avatar}</span>
-        <span class="player-info"><strong>${esc(p.name)}</strong><span>★ ${totalStars(p,"ca")+totalStars(p,"es")} · ${attempts(p)} ${t("reptes fets","retos hechos")}</span></span>
-        <button class="edit-btn" data-edit="${p.id}" aria-label="edit">✏️</button>
-        <button class="del-btn" data-del="${p.id}" aria-label="delete">🗑️</button>
-      </div>`).join("")}
-    </section>
-    <button class="nou-jugador" id="new-player">+ ${t("Nou jugador", "Nuevo jugador")}</button>`;
-  app.querySelectorAll("[data-pick]").forEach(el =>
-    el.addEventListener("click", e => {
-      if (e.target.closest("[data-edit],[data-del]")) return;
-      currentId = Number(el.dataset.pick); persist(); go("home");
-    }));
-  app.querySelectorAll("[data-edit]").forEach(el =>
-    el.addEventListener("click", () => playerDialog(players.find(p => p.id == el.dataset.edit))));
-  app.querySelectorAll("[data-del]").forEach(el =>
-    el.addEventListener("click", () => {
-      const victim = players.find(p => p.id == el.dataset.del);
-      if (victim && !confirm(t(
-        `Segur que vols esborrar ${victim.name} i les seves estrelles?`,
-        `¿Seguro que quieres borrar a ${victim.name} y sus estrellas?`))) return;
-      players = players.filter(p => p.id != el.dataset.del);
-      if (currentId == el.dataset.del) currentId = -1;
-      persist(); render();
-    }));
-  $("#new-player").addEventListener("click", () => playerDialog(null));
-  if (!players.length) playerDialog(null);
+    <section class="reception-counter">
+      ${players.length>2?'<button class="slider-arrow" id="prof-prev" aria-label="previous">‹</button>':''}
+      ${visible.map(p=>`
+      <article class="reception-card" data-pick="${p.id}">
+        ${avatarImg(p.avatar,"reception-avatar")}
+        <strong>${esc(p.name)}</strong>
+        <span class="reception-stars">★ ${totalStars(p,"ca")+totalStars(p,"es")} ${t("estrelles","estrellas")}</span>
+        <small>${attempts(p)} ${t("reptes fets","retos hechos")}</small>
+        <button class="play-btn">${t("Jugar ▶","Jugar ▶")}</button>
+        <span class="reception-actions"><button data-edit="${p.id}" aria-label="edit">✏️</button><button data-del="${p.id}" aria-label="delete">🗑️</button></span>
+      </article>`).join("")}
+      <article class="reception-card new-card" id="new-player">
+        <span class="new-plus">+</span><strong>${t("Nou jugador","Nuevo jugador")}</strong>
+        <small>📜 ${t("Crea el teu heroi","Crea tu héroe")}</small>
+      </article>
+      ${players.length>2?'<button class="slider-arrow" id="prof-next" aria-label="next">›</button>':''}
+    </section>`;
+  const prev=$("#prof-prev"),next=$("#prof-next");
+  if(prev)prev.addEventListener("click",()=>{profileStart=(profileStart-1+players.length)%players.length;render();});
+  if(next)next.addEventListener("click",()=>{profileStart=(profileStart+1)%players.length;render();});
+  app.querySelectorAll("[data-pick]").forEach(el=>el.addEventListener("click",e=>{
+    if(e.target.closest("[data-edit],[data-del]"))return;
+    currentId=Number(el.dataset.pick);persist();go("home");
+  }));
+  app.querySelectorAll("[data-edit]").forEach(el=>el.addEventListener("click",()=>playerDialog(players.find(p=>p.id==el.dataset.edit))));
+  app.querySelectorAll("[data-del]").forEach(el=>el.addEventListener("click",()=>{
+    const victim=players.find(p=>p.id==el.dataset.del);
+    if(victim&&!confirm(t(`Segur que vols esborrar ${victim.name} i les seves estrelles?`,`¿Seguro que quieres borrar a ${victim.name} y sus estrellas?`)))return;
+    players=players.filter(p=>p.id!=el.dataset.del);if(currentId==el.dataset.del)currentId=-1;persist();render();
+  }));
+  $("#new-player").addEventListener("click",()=>playerDialog(null));
+  if(!players.length)playerDialog(null);
 }
 
 function playerDialog(existing) {
-  let avatar = existing ? existing.avatar : AVATARS[0];
+  let avatar = existing ? avatarId(existing.avatar) : AVATARS[0];
   const back = document.createElement("div");
   back.className = "dialog-back";
   back.innerHTML = `
@@ -388,7 +396,7 @@ function playerDialog(existing) {
       <input type="text" id="p-name" placeholder="${t("Nom", "Nombre")}"
              value="${existing ? esc(existing.name) : ""}" maxlength="24">
       <div class="avatar-pick">
-        ${AVATARS.map(a => `<button data-avatar="${a}" class="${a === avatar ? "on" : ""}">${a}</button>`).join("")}
+        ${AVATARS.map(a => `<button data-avatar="${a}" class="${a === avatar ? "on" : ""}">${avatarImg(a)}</button>`).join("")}
       </div>
       <div class="row">
         <button class="btn secondary" id="p-cancel" style="flex:1">${t("Cancel·la", "Cancelar")}</button>
@@ -436,7 +444,7 @@ function renderHome() {
     </div>
     <div class="playing-row">
       <button class="playing-card" id="profiles">
-        <span class="playing-avatar">${p.avatar}</span>
+        <span class="playing-avatar">${avatarImg(p.avatar)}</span>
         <span class="playing-text"><small>${t("JUGANT ARA", "JUGANDO AHORA")}</small><strong>${esc(p.name)}</strong></span>
         <span class="swap">⇄</span>
       </button>
@@ -910,7 +918,7 @@ function renderHistory() {
       <h2 style="margin:0">📜 ${t("La meva història", "Mi historia")}</h2>
     </div>
     <div class="sheet">
-      <strong style="font-size:1.5rem">${p.avatar} ${esc(p.name)}</strong>
+      <strong style="font-size:1.5rem">${avatarImg(p.avatar,"history-avatar")} ${esc(p.name)}</strong>
       <p>Català: ⭐ ${totalStars(p, "ca")} · Español: ⭐ ${totalStars(p, "es")}</p>
       <p>${LEVELS.map(lv =>
         `${LEVEL_ICONS[lv]} ${levelName(lv)}: ⭐ ${totalStars(p, lang, lv)}`).join(" · ")}</p>

@@ -587,113 +587,70 @@ private fun SheetIllustration(modifier: Modifier = Modifier) {
     }
 }
 
-private val AVATARS = listOf("🐉", "🦊", "🐱", "🦉", "🐸", "🦄", "🐼", "🚀")
+private val AVATARS = listOf("dragon-m","dragon-f","fox-m","fox-f","owl","cat-f","catbad-m","cat2-f","dog-m","dog-f","eagle-m","eagle-f","rabbit-f","bear","penguin","unicorn","knight-m","knight-f","wizard-m","wizard-f","elf-m","elf-f","pirate-m","pirate-f")
+private fun avatarId(a:String)=when(a){"🐉"->"dragon-m";"🦊"->"fox-m";"🐱"->"cat-f";"🦉"->"owl";"🦄"->"unicorn";else->if(a in AVATARS)a else "dragon-m"}
+@Composable private fun AvatarImage(avatar:String,modifier:Modifier=Modifier){AssetTexture("art/avatar-${avatarId(avatar)}.webp",modifier.clip(CircleShape).border(2.dp,GoldFrame,CircleShape),ContentScale.Crop)}
 
 @Composable
 private fun ProfilesScreen(
-    lang: Lang,
-    players: List<Player>,
-    onPick: (Player) -> Unit,
-    onCreate: (String, String) -> Unit,
-    onEdit: (Player, String, String) -> Unit,
+    lang: Lang, players: List<Player>, onPick: (Player) -> Unit,
+    onCreate: (String, String) -> Unit, onEdit: (Player, String, String) -> Unit,
     onDelete: (Player) -> Unit,
 ) {
     var showCreate by remember { mutableStateOf(players.isEmpty()) }
     var editing by remember { mutableStateOf<Player?>(null) }
     var deleting by remember { mutableStateOf<Player?>(null) }
-    Column(Modifier.fillMaxSize().background(SkyPale).verticalScroll(rememberScrollState()).padding(16.dp)) {
-        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(10.dp),verticalAlignment=Alignment.CenterVertically){
-            Row(Modifier.weight(1.25f).clip(RoundedCornerShape(14.dp)).background(ParchmentCard).border(2.dp,WoodDark,RoundedCornerShape(14.dp)).padding(5.dp),horizontalArrangement=Arrangement.spacedBy(5.dp)){
-                listOf(Lang.CA to "Català",Lang.ES to "Español").forEach{(v,label)->
-                    Box(Modifier.weight(1f).height(52.dp).clip(RoundedCornerShape(10.dp)).background(if(lang==v)Gold else Color.Transparent),contentAlignment=Alignment.Center){Text(label,fontSize=17.sp,fontWeight=FontWeight.Bold,maxLines=1)}
-                }
-            }
-            Box(Modifier.weight(.75f).height(62.dp).clip(RoundedCornerShape(14.dp)).background(ParchmentCard).border(2.dp,WoodDark,RoundedCornerShape(14.dp)),contentAlignment=Alignment.Center){Text("★ 0",fontSize=22.sp,fontWeight=FontWeight.Bold,color=WoodDark)}
-            Box(Modifier.size(62.dp).clip(RoundedCornerShape(14.dp)).background(ParchmentCard).border(2.dp,WoodDark,RoundedCornerShape(14.dp)),contentAlignment=Alignment.Center){Text("🔔",fontSize=28.sp)}
+    var start by remember { mutableIntStateOf(0) }
+    val visible = if (players.size<=2) players else List(2){players[(start+it)%players.size]}
+    Column(Modifier.fillMaxSize().background(SkyPale).verticalScroll(rememberScrollState()).padding(14.dp)) {
+        Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){
+            Text("Kine",fontSize=30.sp,fontWeight=FontWeight.Bold,color=GreenDark)
+            Text("stemas",fontSize=30.sp,fontWeight=FontWeight.Bold,color=Wood)
+            Spacer(Modifier.weight(1f)); Text("📖",fontSize=26.sp)
         }
-        Spacer(Modifier.height(14.dp))
-        GuildScene(Modifier.fillMaxWidth().height(190.dp))
-        Spacer(Modifier.height(10.dp))
-        Text("Kinestemas",fontSize=32.sp,fontWeight=FontWeight.Bold,color=GreenDark)
-        Text(t(lang,"L'aventura d'aprendre a escriure","La aventura de aprender a escribir"),fontSize=17.sp,color=Ink)
-        Spacer(Modifier.height(18.dp))
-        Text(t(lang,"Qui juga?","¿Quién juega?"),fontSize=34.sp,fontWeight=FontWeight.Bold,color=Ink)
-        Spacer(Modifier.height(14.dp))
-        WoodBoard {
-            players.forEach { p ->
-                Box(Modifier.fillMaxWidth().padding(vertical=8.dp)){
-                    Card(modifier=Modifier.fillMaxWidth().clickable{onPick(p)},colors=CardDefaults.cardColors(containerColor=ParchmentCard),shape=RoundedCornerShape(14.dp),border=BorderStroke(1.5.dp,GoldFrame),elevation=CardDefaults.cardElevation(defaultElevation=0.dp)){
-                        Box{
-                            QuestSheetTexture(Modifier.matchParentSize(),wide=true)
-                            Row(Modifier.padding(horizontal=16.dp,vertical=14.dp),verticalAlignment=Alignment.CenterVertically){
-                                Box(Modifier.size(72.dp).clip(RoundedCornerShape(12.dp)).background(Cream).border(1.5.dp,GoldFrame,RoundedCornerShape(12.dp)),contentAlignment=Alignment.Center){Text(p.avatar,fontSize=44.sp)}
-                                Spacer(Modifier.size(16.dp))
-                                Column(Modifier.weight(1f)){
-                                    Text(p.name,fontSize=28.sp,fontWeight=FontWeight.Bold,maxLines=1)
-                                    Text("★ ${p.totalStars(Lang.CA)+p.totalStars(Lang.ES)} · ${p.attempts.size} "+t(lang,"reptes fets","retos hechos"),fontSize=16.sp,color=WoodDark,fontWeight=FontWeight.Bold)
-                                }
-                                Box(Modifier.size(56.dp).clip(RoundedCornerShape(12.dp)).background(Cream).border(1.5.dp,GoldFrame,RoundedCornerShape(12.dp)).clickable{editing=p},contentAlignment=Alignment.Center){Text("✏️",fontSize=26.sp)}
-                                Spacer(Modifier.size(8.dp))
-                                Text("🗑️",fontSize=22.sp,modifier=Modifier.clip(CircleShape).clickable{deleting=p}.padding(6.dp))
-                            }
+        Spacer(Modifier.height(8.dp))
+        Box(Modifier.fillMaxWidth().height(390.dp).clip(RoundedCornerShape(18.dp)).border(2.dp,WoodDark,RoundedCornerShape(18.dp))){
+            AssetTexture("art/guild-reception.webp",Modifier.matchParentSize(),ContentScale.Crop)
+            Box(Modifier.align(Alignment.TopCenter).padding(top=18.dp).clip(RoundedCornerShape(28.dp)).background(ParchmentCard).border(2.dp,GoldFrame,RoundedCornerShape(28.dp)).padding(horizontal=22.dp,vertical=10.dp)){
+                Text(t(lang,"Qui juga avui?","¿Quién juega hoy?"),fontSize=27.sp,fontWeight=FontWeight.Bold,color=GreenDark)
+            }
+            Box(Modifier.align(Alignment.CenterStart).offset(x=118.dp,y=72.dp).clip(RoundedCornerShape(8.dp)).background(Cream).border(1.5.dp,GoldFrame,RoundedCornerShape(8.dp)).padding(horizontal=10.dp,vertical=3.dp)){
+                Text("Kali",fontSize=15.sp,fontWeight=FontWeight.Bold,color=WoodDark)
+            }
+        }
+        Spacer(Modifier.height(12.dp))
+        // Counter with player cards; arrows page the slider when >2 players.
+        Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Wood).border(2.dp,WoodDark,RoundedCornerShape(18.dp)).padding(horizontal=8.dp,vertical=14.dp)){
+            WoodTexture(Modifier.matchParentSize())
+            Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp),verticalAlignment=Alignment.CenterVertically){
+                if(players.size>2) Text("‹",fontSize=42.sp,fontWeight=FontWeight.Bold,color=ParchmentCard,modifier=Modifier.clip(CircleShape).background(GreenDark).clickable{start=(start-1+players.size)%players.size}.padding(horizontal=10.dp))
+                visible.forEach{p->
+                    Card(Modifier.weight(1f).clickable{onPick(p)},colors=CardDefaults.cardColors(containerColor=ParchmentCard),shape=RoundedCornerShape(16.dp),border=BorderStroke(1.5.dp,GoldFrame),elevation=CardDefaults.cardElevation(0.dp)){
+                        Column(Modifier.padding(10.dp),horizontalAlignment=Alignment.CenterHorizontally){
+                            AvatarImage(p.avatar,Modifier.size(92.dp))
+                            Text(p.name,fontSize=22.sp,fontWeight=FontWeight.Bold,maxLines=1)
+                            Text("★ ${p.totalStars(Lang.CA)+p.totalStars(Lang.ES)} "+t(lang,"estrelles","estrellas"),fontSize=14.sp,color=WoodDark,fontWeight=FontWeight.Bold)
+                            Text("${p.attempts.size} "+t(lang,"reptes fets","retos hechos"),fontSize=12.sp,color=WoodDark)
+                            Button(onClick={onPick(p)},colors=ButtonDefaults.buttonColors(containerColor=Green),shape=RoundedCornerShape(12.dp)){Text(t(lang,"Jugar ▶","Jugar ▶"),fontWeight=FontWeight.Bold)}
+                            Row{Text("✏️",fontSize=20.sp,modifier=Modifier.clickable{editing=p}.padding(6.dp));Text("🗑️",fontSize=20.sp,modifier=Modifier.clickable{deleting=p}.padding(6.dp))}
                         }
                     }
-                    SheetPin(Modifier.align(Alignment.TopCenter).offset(y=(-8).dp))
-                    Text("🌿",fontSize=16.sp,modifier=Modifier.align(Alignment.TopStart).offset(x=6.dp,y=4.dp))
-                    Text("🌿",fontSize=16.sp,modifier=Modifier.align(Alignment.BottomEnd).offset(x=(-6).dp,y=(-4).dp))
                 }
+                Card(Modifier.weight(.82f).clickable{showCreate=true},colors=CardDefaults.cardColors(containerColor=Color(0xFFEAF7EE)),shape=RoundedCornerShape(16.dp),border=BorderStroke(1.5.dp,Green),elevation=CardDefaults.cardElevation(0.dp)){
+                    Column(Modifier.padding(10.dp),horizontalAlignment=Alignment.CenterHorizontally){
+                        Box(Modifier.size(72.dp).clip(CircleShape).background(Gold),contentAlignment=Alignment.Center){Text("+",fontSize=44.sp,fontWeight=FontWeight.Bold,color=ParchmentCard)}
+                        Text(t(lang,"Nou jugador","Nuevo jugador"),fontSize=19.sp,fontWeight=FontWeight.Bold,color=GreenDark,textAlign=TextAlign.Center)
+                        Text("📜 "+t(lang,"Crea el teu heroi","Crea tu héroe"),fontSize=12.sp,color=WoodDark,textAlign=TextAlign.Center)
+                    }
+                }
+                if(players.size>2) Text("›",fontSize=42.sp,fontWeight=FontWeight.Bold,color=ParchmentCard,modifier=Modifier.clip(CircleShape).background(GreenDark).clickable{start=(start+1)%players.size}.padding(horizontal=10.dp))
             }
-            if(players.isEmpty()) Text(t(lang,"Crea el primer jugador!","¡Crea el primer jugador!"),fontSize=18.sp,fontWeight=FontWeight.Bold,color=ParchmentCard)
         }
-        Spacer(Modifier.height(18.dp))
-        Button(onClick={showCreate=true},modifier=Modifier.fillMaxWidth().height(68.dp),shape=RoundedCornerShape(14.dp),colors=ButtonDefaults.buttonColors(containerColor=Color(0xFFF3DCA8),contentColor=Ink),border=BorderStroke(2.dp,WoodDark),elevation=ButtonDefaults.buttonElevation(defaultElevation=0.dp)){
-            Text(t(lang,"+ Nou jugador","+ Nuevo jugador"),fontSize=22.sp,fontWeight=FontWeight.Bold)
-        }
+        if(players.isEmpty()) Text(t(lang,"Crea el primer jugador!","¡Crea el primer jugador!"),fontSize=18.sp,fontWeight=FontWeight.Bold,color=GreenDark,modifier=Modifier.padding(top=10.dp))
     }
-    if (showCreate) {
-        PlayerDialog(
-            lang = lang,
-            title = t(lang, "Nou jugador", "Nuevo jugador"),
-            initialName = "", initialAvatar = AVATARS.first(),
-            onDismiss = { showCreate = false },
-            onConfirm = { name, avatar -> showCreate = false; onCreate(name, avatar) },
-        )
-    }
-    editing?.let { p ->
-        PlayerDialog(
-            lang = lang,
-            title = t(lang, "Editar jugador", "Editar jugador"),
-            initialName = p.name, initialAvatar = p.avatar,
-            onDismiss = { editing = null },
-            onConfirm = { name, avatar -> editing = null; onEdit(p, name, avatar) },
-        )
-    }
-    // Deleting a profile wipes its stars, so it always asks first.
-    deleting?.let { p ->
-        AlertDialog(
-            onDismissRequest = { deleting = null },
-            title = { Text(t(lang, "Esborrar jugador?", "¿Borrar jugador?")) },
-            text = {
-                Text(
-                    t(
-                        lang,
-                        "S'esborraran ${p.avatar} ${p.name} i totes les seves estrelles. No es pot desfer.",
-                        "Se borrarán ${p.avatar} ${p.name} y todas sus estrellas. No se puede deshacer.",
-                    )
-                )
-            },
-            confirmButton = {
-                Button(onClick = { deleting = null; onDelete(p) }) {
-                    Text(t(lang, "Sí, esborra", "Sí, borrar"))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { deleting = null }) {
-                    Text(t(lang, "Cancel·la", "Cancelar"))
-                }
-            },
-        )
-    }
+    if(showCreate) PlayerDialog(lang,t(lang,"Nou jugador","Nuevo jugador"),"",AVATARS.first(),{showCreate=false},{n,a->showCreate=false;onCreate(n,a)})
+    editing?.let{p->PlayerDialog(lang,t(lang,"Editar jugador","Editar jugador"),p.name,avatarId(p.avatar),{editing=null},{n,a->editing=null;onEdit(p,n,a)})}
+    deleting?.let{p->AlertDialog(onDismissRequest={deleting=null},title={Text(t(lang,"Esborrar jugador?","¿Borrar jugador?"))},text={Text(t(lang,"S'esborraran ${p.name} i totes les seves estrelles. No es pot desfer.","Se borrarán ${p.name} y todas sus estrellas. No se puede deshacer."))},confirmButton={Button(onClick={deleting=null;onDelete(p)}){Text(t(lang,"Sí, esborra","Sí, borrar"))}},dismissButton={TextButton(onClick={deleting=null}){Text(t(lang,"Cancel·la","Cancelar"))}})}
 }
 
 @Composable
@@ -706,12 +663,12 @@ private fun PlayerDialog(
     onConfirm: (String, String) -> Unit,
 ) {
     var name by remember { mutableStateOf(initialName) }
-    var avatar by remember { mutableStateOf(initialAvatar) }
+    var avatar by remember { mutableStateOf(avatarId(initialAvatar)) }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = {
-            Column {
+            Column(Modifier.heightIn(max=520.dp).verticalScroll(rememberScrollState())) {
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
@@ -723,7 +680,7 @@ private fun PlayerDialog(
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     rowAvatars.forEach { a ->
                         Box(
-                            modifier = Modifier.size(44.dp).clip(CircleShape)
+                            modifier = Modifier.size(56.dp).clip(CircleShape)
                                 .background(if (a == avatar) Green.copy(alpha = 0.25f) else Color.Transparent)
                                 .border(
                                     2.dp,
@@ -732,7 +689,7 @@ private fun PlayerDialog(
                                 )
                                 .clickable { avatar = a },
                             contentAlignment = Alignment.Center,
-                        ) { Text(a, fontSize = 26.sp) }
+                        ) { AvatarImage(a,Modifier.size(52.dp)) }
                     }
                 }
                 }
@@ -826,7 +783,7 @@ private fun HomeScreen(
                     Modifier.size(64.dp).clip(RoundedCornerShape(10.dp))
                         .background(Cream).border(2.dp, Wood, RoundedCornerShape(10.dp)),
                     contentAlignment = Alignment.Center,
-                ) { Text(player.avatar, fontSize = 40.sp) }
+                ) { AvatarImage(player.avatar,Modifier.size(60.dp)) }
                 Spacer(Modifier.size(12.dp))
                 Column(Modifier.weight(1f)) {
                     Text(
@@ -2330,7 +2287,7 @@ private fun HistoryScreen(lang: Lang, player: Player, onBack: () -> Unit) {
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            Text("${player.avatar} ${player.name}", fontSize = 24.sp, fontWeight = FontWeight.Bold)
+            Row(verticalAlignment=Alignment.CenterVertically){AvatarImage(player.avatar,Modifier.size(52.dp));Spacer(Modifier.size(10.dp));Text(player.name, fontSize = 24.sp, fontWeight = FontWeight.Bold)}
             Text(
                 "Català: ⭐ ${player.totalStars(Lang.CA)} · Español: ⭐ ${player.totalStars(Lang.ES)}",
                 fontSize = 17.sp,

@@ -129,6 +129,8 @@ tasks.matching { it.name == "assembleDebug" || it.name == "bundleRelease" }
                 listOf("hero-knight", "hero-elf", "hero-owl", "hero-dragon", "quest-sheet", "quest-sheet-wide", "icon").forEach { art ->
                     check("assets/art/$art.webp" in names) { "original artwork missing from APK: $art" }
                 }
+                check("assets/art/guild-reception.webp" in names) { "reception artwork missing from APK" }
+                check(names.count { it.startsWith("assets/art/avatar-") } >= 24) { "player avatar set missing from APK" }
                 check("assets/art/wood-board.webp" in names) {
                     "wood board texture missing from APK"
                 }
