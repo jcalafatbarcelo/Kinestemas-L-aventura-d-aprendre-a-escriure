@@ -210,6 +210,7 @@ private fun App(data: LetterData, store: Store) {
             LaunchedEffect(Unit) { screen = Screen.Profiles }
         } else {
             HomeScreen(
+                data = data,
                 lang = lang,
                 player = player,
                 onLang = { lang = it; store.lang = it },
@@ -217,6 +218,13 @@ private fun App(data: LetterData, store: Store) {
                 onProfiles = { screen = Screen.Profiles },
                 onHistory = { screen = Screen.History },
                 onAbout = { screen = Screen.About },
+                onReset = {
+                    // "Tornar a començar" clears this language's progress
+                    // and attempts for the current player only.
+                    player.progress.keys.removeAll { it.startsWith(lang.code + ":") }
+                    player.attempts.removeAll { it.lang == lang.code }
+                    persist()
+                },
             )
         }
 
@@ -225,6 +233,8 @@ private fun App(data: LetterData, store: Store) {
         } else {
             GridScreen(
                 data = data, lang = lang, player = player, mission = s.mission,
+                onLang = { lang = it; store.lang = it },
+                onAbout = { screen = Screen.About },
                 onBack = { screen = Screen.Home },
                 // Start at the hardest shield already unlocked for this
                 // challenge; the selector on the trace screen can lower it.
@@ -247,6 +257,12 @@ private fun App(data: LetterData, store: Store) {
                 onBack = { screen = Screen.Grid(s.mission) },
                 onNext = { next, difficulty ->
                     screen = Screen.Trace(s.mission, next, difficulty)
+                },
+                onNavigate = { target ->
+                    screen = Screen.Trace(
+                        s.mission, target,
+                        player.highestUnlocked(lang, s.mission, target),
+                    )
                 },
                 onSave = { stars, difficulty ->
                     // Stars are kept per shield level: beating MEDIUM never
@@ -301,6 +317,35 @@ private fun missionEmoji(mission: Mission): String = when (mission) {
 }
 
 private fun starsText(stars: Int): String = "★".repeat(stars) + "☆".repeat(3 - stars)
+
+private fun missionSubtitle(lang: Lang, mission: Mission): String = when (mission) {
+    Mission.UPPER -> "O I A U E..."
+    Mission.LOWER -> "o i a u e..."
+    Mission.NUMBERS -> "0 1 2 3..."
+    Mission.WORDS -> t(lang, "gat, drac, lluna...", "gato, dragón, luna...")
+}
+
+private fun missionDone(player: Player, lang: Lang, mission: Mission, items: List<String>): Int =
+    items.count { item -> Difficulty.entries.any { player.starsFor(lang, mission, item, it) > 0 } }
+
+private fun missionBestStars(player: Player, lang: Lang, mission: Mission, items: List<String>): Int =
+    items.sumOf { item -> Difficulty.entries.maxOf { player.starsFor(lang, mission, item, it) } }
+
+private fun groupSubtitle(lang: Lang, group: String): String = when (group) {
+    "vocales" -> t(lang, "sons llargs", "sonidos largos")
+    "continuos" -> t(lang, "es poden allargar", "se pueden alargar")
+    "forzados" -> t(lang, "surten amb força", "salen con fuerza")
+    "breves" -> t(lang, "surten de cop", "salen de golpe")
+    else -> t(lang, "sense so propi", "sin sonido propio")
+}
+
+private fun groupTitle(lang: Lang, group: String): String = when (group) {
+    "vocales" -> t(lang, "Vocals", "Vocales")
+    "continuos" -> "Continuus".takeIf { lang == Lang.CA } ?: "Continuos"
+    "forzados" -> t(lang, "Forçats", "Forzados")
+    "breves" -> t(lang, "Breus", "Breves")
+    else -> t(lang, "Especials", "Especiales")
+}
 
 /**
  * Short LEK notice, visible in the app (home footer + kinesteme panel), not
@@ -603,6 +648,7 @@ private fun PlayerDialog(
 
 @Composable
 private fun HomeScreen(
+    data: LetterData,
     lang: Lang,
     player: Player,
     onLang: (Lang) -> Unit,
@@ -610,7 +656,9 @@ private fun HomeScreen(
     onProfiles: () -> Unit,
     onHistory: () -> Unit,
     onAbout: () -> Unit,
+    onReset: () -> Unit,
 ) {
+    var confirmReset by remember { mutableStateOf(false) }
     // Layout follows the Muse app reference: sky background, language pill +
     // total stars + bell, "playing now" card beside history, guild illustration
     // with greeting, then the mission board in two illustrated columns.
@@ -787,12 +835,45 @@ private fun HomeScreen(
                                         missionLabel(lang, mission),
                                         fontSize = 21.sp, fontWeight = FontWeight.Bold, maxLines = 1,
                                     )
+                                    Text(
+                                        missionSubtitle(lang, mission),
+                                        fontSize = 14.sp, color = GreenDark,
+                                        fontWeight = FontWeight.Bold, maxLines = 1,
+                                    )
+                                    val items = missionItems(data, lang, mission)
+                                    val done = missionDone(player, lang, mission, items)
+                                    val best = missionBestStars(player, lang, mission, items)
+                                    val filled = if (items.isEmpty()) 0 else
+                                        (best.toFloat() / items.size).roundToInt().coerceIn(0, 3)
+                                    val diamonds = Difficulty.entries.count { difficulty ->
+                                        items.any { player.starsFor(lang, mission, it, difficulty) >= 3 }
+                                    }
                                     Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Text("★★★", fontSize = 15.sp, color = Gold, maxLines = 1)
-                                        Spacer(Modifier.size(6.dp))
-                                        Difficulty.entries.forEach { difficulty ->
-                                            Text(shieldIcons(difficulty), fontSize = 11.sp, maxLines = 1)
+                                        Text(starsText(filled), fontSize = 16.sp, color = Gold, maxLines = 1)
+                                        Spacer(Modifier.size(8.dp))
+                                        Text(
+                                            "◆".repeat(diamonds) + "◇".repeat(3 - diamonds),
+                                            fontSize = 13.sp, color = GreenDark, maxLines = 1,
+                                        )
+                                    }
+                                    Spacer(Modifier.height(6.dp))
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Box(
+                                            Modifier.weight(1f).height(12.dp)
+                                                .clip(RoundedCornerShape(6.dp)).background(Cream)
+                                                .border(1.dp, Wood, RoundedCornerShape(6.dp)),
+                                        ) {
+                                            Box(
+                                                Modifier.fillMaxWidth(
+                                                    if (items.isEmpty()) 0f else done.toFloat() / items.size
+                                                ).height(12.dp).background(Green),
+                                            )
                                         }
+                                        Spacer(Modifier.size(6.dp))
+                                        Text(
+                                            "$done/${items.size}",
+                                            fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1,
+                                        )
                                     }
                                 }
                             }
@@ -802,11 +883,40 @@ private fun HomeScreen(
                 }
             }
         }
-        Spacer(Modifier.height(14.dp))
-        TextButton(onClick = onAbout, modifier = Modifier.fillMaxWidth().height(56.dp)) {
+        Spacer(Modifier.height(18.dp))
+        TextButton(onClick = { confirmReset = true }, modifier = Modifier.fillMaxWidth().height(52.dp)) {
+            Text(
+                t(lang, "Tornar a començar", "Volver a empezar"),
+                fontSize = 17.sp, color = GreenDark, fontWeight = FontWeight.Bold,
+            )
+        }
+        TextButton(onClick = onAbout, modifier = Modifier.fillMaxWidth().height(52.dp)) {
             Text(t(lang, "ℹ️ Sobre l'app i llicències", "ℹ️ Sobre la app y licencias"))
         }
         LekNotice(lang)
+    }
+    if (confirmReset) {
+        AlertDialog(
+            onDismissRequest = { confirmReset = false },
+            title = { Text(t(lang, "Tornar a començar?", "¿Volver a empezar?")) },
+            text = {
+                Text(t(
+                    lang,
+                    "S'esborraran les estrelles i l'historial d'aquest idioma per a ${player.name}.",
+                    "Se borrarán las estrellas y el historial de este idioma para ${player.name}.",
+                ))
+            },
+            confirmButton = {
+                TextButton(onClick = { confirmReset = false; onReset() }) {
+                    Text(t(lang, "Sí, torna a començar", "Sí, volver a empezar"))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmReset = false }) {
+                    Text(t(lang, "Cancel·la", "Cancelar"))
+                }
+            },
+        )
     }
 }
 
@@ -827,118 +937,299 @@ private fun groupLabel(lang: Lang, group: String): String = when (group) {
 }
 
 @Composable
+private fun LangStarsBell(lang: Lang, player: Player, onLang: (Lang) -> Unit, onAbout: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Row(
+            Modifier.weight(1.25f).clip(RoundedCornerShape(14.dp)).background(ParchmentCard)
+                .border(3.dp, WoodDark, RoundedCornerShape(14.dp)).padding(5.dp),
+            horizontalArrangement = Arrangement.spacedBy(5.dp),
+        ) {
+            listOf(Lang.CA to "Català", Lang.ES to "Español").forEach { (value, label) ->
+                Box(
+                    Modifier.weight(1f).height(52.dp).clip(RoundedCornerShape(10.dp))
+                        .background(if (lang == value) Gold else Color.Transparent)
+                        .clickable { onLang(value) },
+                    contentAlignment = Alignment.Center,
+                ) { Text(label, fontSize = 17.sp, fontWeight = FontWeight.Bold, maxLines = 1) }
+            }
+        }
+        Box(
+            Modifier.weight(0.75f).height(62.dp).clip(RoundedCornerShape(14.dp))
+                .background(ParchmentCard).border(3.dp, WoodDark, RoundedCornerShape(14.dp)),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text("★ ${player.totalStars(lang)}", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = WoodDark)
+        }
+        Box(
+            Modifier.size(62.dp).clip(RoundedCornerShape(14.dp)).background(ParchmentCard)
+                .border(3.dp, WoodDark, RoundedCornerShape(14.dp)).clickable { onAbout() },
+            contentAlignment = Alignment.Center,
+        ) { Text("🔔", fontSize = 28.sp) }
+    }
+}
+
+/** Letter drawn with its stroke-direction colours, like the Muse cards. */
+@Composable
+private fun ColouredGlyph(item: String, modifier: Modifier = Modifier) {
+    val strokes = remember(item) { item.flatMap { Glyphs.forChar(it) } }
+    Canvas(modifier) {
+        val scale = min(size.width, size.height) / 100f
+        val ox = (size.width - 100f * scale) / 2f
+        val oy = (size.height - 100f * scale) / 2f
+        strokes.forEachIndexed { i, stroke ->
+            val path = Path()
+            stroke.forEachIndexed { j, pt ->
+                val x = ox + pt.x * scale
+                val y = oy + pt.y * scale
+                if (j == 0) path.moveTo(x, y) else path.lineTo(x, y)
+            }
+            drawPath(
+                path,
+                dirColor(Glyphs.direction(stroke, i, strokes.size)),
+                style = Stroke(width = 7f * scale, cap = StrokeCap.Round, join = StrokeJoin.Round),
+            )
+        }
+    }
+}
+
+@Composable
+private fun GridItemCard(
+    data: LetterData,
+    lang: Lang,
+    player: Player,
+    mission: Mission,
+    item: String,
+    onItem: (String) -> Unit,
+) {
+    val info = data.letters[item.uppercase()]
+    val best = Difficulty.entries.maxOf { player.starsFor(lang, mission, item, it) }
+    val levelBadge = player.highestUnlocked(lang, mission, item).ordinal + 1
+    Box {
+        Card(
+            modifier = Modifier.fillMaxWidth()
+                .aspectRatio(if (mission == Mission.WORDS) 1.25f else 0.78f)
+                .clickable { onItem(item) },
+            colors = CardDefaults.cardColors(containerColor = ParchmentCard),
+            shape = RoundedCornerShape(14.dp),
+            border = BorderStroke(3.dp, WoodDark),
+            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+        ) {
+            Box(Modifier.fillMaxSize().padding(horizontal = 6.dp, vertical = 10.dp)) {
+                Column(
+                    Modifier.fillMaxSize(),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center,
+                ) {
+                    if (mission == Mission.WORDS) {
+                        Text(item, fontSize = 28.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                    } else {
+                        ColouredGlyph(item, Modifier.size(58.dp))
+                    }
+                    if (info != null && mission != Mission.WORDS) {
+                        Text(
+                            "${info.emoji} ${info.sound.ifEmpty { "—" }}",
+                            fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1,
+                        )
+                    }
+                    Text(
+                        starsText(best),
+                        fontSize = 15.sp, color = Gold, fontWeight = FontWeight.Bold, maxLines = 1,
+                    )
+                }
+                if (levelBadge > 1) {
+                    Column(
+                        Modifier.align(Alignment.BottomEnd).clip(RoundedCornerShape(8.dp))
+                            .background(Cream).border(2.dp, Wood, RoundedCornerShape(8.dp))
+                            .padding(horizontal = 6.dp, vertical = 2.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        Text("🛡️", fontSize = 12.sp, maxLines = 1)
+                        Text("$levelBadge", fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                    }
+                }
+                Text("🌿", fontSize = 12.sp, modifier = Modifier.align(Alignment.TopStart))
+                Text("🌿", fontSize = 12.sp, modifier = Modifier.align(Alignment.BottomStart))
+            }
+        }
+        SheetPin(Modifier.align(Alignment.TopCenter).offset(y = (-10).dp).size(16.dp))
+    }
+}
+
+@Composable
+private fun WoodBoard(content: @Composable () -> Unit) {
+    Box(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Wood)
+            .border(4.dp, WoodDark, RoundedCornerShape(20.dp)),
+    ) {
+        Canvas(Modifier.fillMaxSize()) {
+            val plank = 92.dp.toPx()
+            var y = plank
+            while (y < size.height) {
+                drawLine(
+                    WoodDark.copy(alpha = 0.30f), Offset(0f, y), Offset(size.width, y),
+                    strokeWidth = 3.dp.toPx(),
+                )
+                y += plank
+            }
+            // simple wood-grain arcs, decorative only
+            for (i in 0..5) {
+                drawArc(
+                    WoodDark.copy(alpha = 0.18f),
+                    startAngle = 0f, sweepAngle = 180f, useCenter = false,
+                    topLeft = Offset(size.width * (0.08f + 0.16f * i), size.height * (0.12f + 0.14f * i)),
+                    size = Size(90.dp.toPx(), 44.dp.toPx()),
+                    style = Stroke(width = 3.dp.toPx()),
+                )
+            }
+        }
+        Column(Modifier.padding(horizontal = 14.dp, vertical = 18.dp)) { content() }
+    }
+}
+
+@Composable
 private fun GridScreen(
     data: LetterData,
     lang: Lang,
     player: Player,
     mission: Mission,
+    onLang: (Lang) -> Unit,
+    onAbout: () -> Unit,
     onBack: () -> Unit,
     onItem: (String) -> Unit,
 ) {
     val items = missionItems(data, lang, mission)
+    val done = missionDone(player, lang, mission, items)
+    val isLetters = mission == Mission.UPPER || mission == Mission.LOWER
+    val groups = listOf("vocales", "continuos", "forzados", "breves", "especiales")
     Column(Modifier.fillMaxSize().background(SkyPale)) {
-        TopBar(missionLabel(lang, mission), onBack)
-        // Wooden guild board, like the Muse app: mission sheets pinned on
-        // honey wood over a sky background, never a flat beige page.
-        Box(
-            Modifier.weight(1f).fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp)
-                .clip(RoundedCornerShape(20.dp)).background(Wood)
-                .border(4.dp, WoodDark, RoundedCornerShape(20.dp))
+        LangStarsBell(lang, player, onLang, onAbout)
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Canvas(Modifier.fillMaxSize()) {
-                val plank = 92.dp.toPx()
-                var y = plank
-                while (y < size.height) {
-                    drawLine(WoodDark.copy(alpha = 0.35f), Offset(0f, y), Offset(size.width, y), strokeWidth = 3.dp.toPx())
-                    y += plank
-                }
+            Box(
+                Modifier.size(64.dp).clip(RoundedCornerShape(14.dp)).background(ParchmentCard)
+                    .border(3.dp, WoodDark, RoundedCornerShape(14.dp)).clickable { onBack() },
+                contentAlignment = Alignment.Center,
+            ) { Text("🏰", fontSize = 32.sp) }
+            Text(
+                missionLabel(lang, mission),
+                fontSize = 30.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f),
+                maxLines = 1,
+            )
+            Box(
+                Modifier.clip(RoundedCornerShape(14.dp)).background(ParchmentCard)
+                    .border(3.dp, WoodDark, RoundedCornerShape(14.dp))
+                    .padding(horizontal = 14.dp, vertical = 10.dp),
+            ) {
+                Text(
+                    "$done/${items.size} " + t(lang, "fetes", "hechas"),
+                    fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1,
+                )
             }
-            Column(Modifier.fillMaxSize().padding(horizontal = 14.dp, vertical = 16.dp)) {
-                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                    Box(
-                        Modifier.clip(RoundedCornerShape(16.dp)).background(ParchmentCard)
-                            .border(3.dp, WoodDark, RoundedCornerShape(16.dp))
-                            .padding(horizontal = 20.dp, vertical = 9.dp)
-                    ) {
-                        Text(
-                            t(lang, "Taulell de missions", "Tablón de misiones") +
-                                " · " + missionLabel(lang, mission),
-                            fontSize = 19.sp, fontWeight = FontWeight.Bold, maxLines = 1,
-                        )
+        }
+        if (isLetters) {
+            Text(
+                t(
+                    lang,
+                    "✋ Adaptació inspirada en els kinestemes, no els gestos oficials: primer els sons llargs.",
+                    "✋ Adaptación inspirada en los kinestemas, no los gestos oficiales: primero los sonidos largos.",
+                ),
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                fontSize = 15.sp, color = GreenDark, fontWeight = FontWeight.Bold,
+            )
+        }
+        LazyColumn(
+            Modifier.weight(1f).fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(18.dp),
+        ) {
+            if (isLetters) {
+                groups.forEachIndexed { index, group ->
+                    val groupItems = items.filter {
+                        data.letters[it.uppercase()]?.group == group
                     }
-                    SheetPin(Modifier.align(Alignment.CenterStart))
-                }
-                if (mission == Mission.UPPER || mission == Mission.LOWER) {
-                    Text(
-                        t(
-                            lang,
-                            "Ordre dels kinestemes: vocals, continus, forçats, breus i especials.",
-                            "Orden de los kinestemas: vocales, continuos, forzados, breves y especiales.",
-                        ),
-                        modifier = Modifier.padding(top = 10.dp),
-                        fontSize = 14.sp, color = ParchmentCard, fontWeight = FontWeight.Bold,
-                    )
-                }
-                Spacer(Modifier.height(16.dp))
-                LazyVerticalGrid(
-                    columns = GridCells.Fixed(if (mission == Mission.WORDS) 2 else 4),
-                    modifier = Modifier.weight(1f).fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    verticalArrangement = Arrangement.spacedBy(16.dp),
-                ) {
-                    items(items) { item ->
-                        val info = data.letters[item.uppercase()]
-                        Box {
-                            Card(
-                                modifier = Modifier.fillMaxWidth()
-                                    .aspectRatio(if (mission == Mission.WORDS) 1.15f else 0.72f)
-                                    .clickable { onItem(item) },
-                                colors = CardDefaults.cardColors(containerColor = ParchmentCard),
-                                shape = RoundedCornerShape(14.dp),
-                                border = BorderStroke(3.dp, WoodDark),
-                                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+                    if (groupItems.isEmpty()) return@forEachIndexed
+                    item {
+                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
                             ) {
-                                Column(Modifier.fillMaxSize()) {
-                                    Box {
-                                        SheetIllustration(Modifier.fillMaxWidth().height(34.dp))
-                                        if (info != null && mission != Mission.WORDS) {
-                                            Box(
-                                                Modifier.align(Alignment.BottomCenter)
-                                                    .offset(y = 13.dp).size(34.dp)
-                                                    .clip(CircleShape).background(ParchmentCard)
-                                                    .border(2.dp, WoodDark, CircleShape),
-                                                contentAlignment = Alignment.Center,
-                                            ) { Text(info.emoji, fontSize = 19.sp) }
-                                        }
-                                    }
-                                    Column(
-                                        Modifier.fillMaxSize().padding(top = 14.dp, start = 4.dp, end = 4.dp, bottom = 6.dp),
-                                        horizontalAlignment = Alignment.CenterHorizontally,
-                                        verticalArrangement = Arrangement.Center,
+                                Box(
+                                    Modifier.size(44.dp).clip(RoundedCornerShape(10.dp))
+                                        .background(Gold)
+                                        .border(3.dp, WoodDark, RoundedCornerShape(10.dp)),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Text(
+                                        "${index + 1}",
+                                        fontSize = 20.sp, fontWeight = FontWeight.Bold,
+                                    )
+                                }
+                                Text(
+                                    groupTitle(lang, group),
+                                    fontSize = 24.sp, fontWeight = FontWeight.Bold,
+                                )
+                                Text(
+                                    groupSubtitle(lang, group),
+                                    fontSize = 15.sp, color = GreenDark,
+                                    fontWeight = FontWeight.Bold,
+                                )
+                            }
+                            WoodBoard {
+                                groupItems.chunked(4).forEach { rowItems ->
+                                    Row(
+                                        Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                                        horizontalArrangement = Arrangement.spacedBy(10.dp),
                                     ) {
-                                        Text(
-                                            item,
-                                            fontSize = if (mission == Mission.WORDS) 27.sp else 34.sp,
-                                            fontWeight = FontWeight.Bold, maxLines = 1,
-                                        )
-                                        if (mission == Mission.NUMBERS) {
-                                            Text("★".repeat(item.toInt().coerceAtMost(5)), fontSize = 11.sp, color = Gold, maxLines = 1)
+                                        rowItems.forEach { item ->
+                                            Box(Modifier.weight(1f)) {
+                                                GridItemCard(data, lang, player, mission, item, onItem)
+                                            }
                                         }
-                                        Difficulty.entries.forEach { difficulty ->
-                                            val unlocked = player.isUnlocked(lang, mission, item, difficulty)
-                                            val stars = player.starsFor(lang, mission, item, difficulty)
-                                            Text(
-                                                shieldIcons(difficulty) + " " +
-                                                    if (unlocked) starsText(stars) else "🔒",
-                                                fontSize = 11.sp,
-                                                color = if (unlocked) Color(0xFFB26A00) else Color.Gray,
-                                                maxLines = 1,
-                                            )
-                                        }
+                                        repeat(4 - rowItems.size) { Spacer(Modifier.weight(1f)) }
                                     }
                                 }
                             }
-                            SheetPin(Modifier.align(Alignment.TopCenter).offset(y = (-10).dp).size(16.dp))
+                        }
+                    }
+                }
+            } else {
+                item {
+                    WoodBoard {
+                        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                            Box(
+                                Modifier.clip(RoundedCornerShape(16.dp)).background(ParchmentCard)
+                                    .border(3.dp, WoodDark, RoundedCornerShape(16.dp))
+                                    .padding(horizontal = 20.dp, vertical = 9.dp),
+                            ) {
+                                Text(
+                                    t(lang, "Taulell de missions", "Tablón de misiones") +
+                                        " · " + missionLabel(lang, mission),
+                                    fontSize = 19.sp, fontWeight = FontWeight.Bold, maxLines = 1,
+                                )
+                            }
+                            SheetPin(Modifier.align(Alignment.CenterStart))
+                        }
+                        Spacer(Modifier.height(18.dp))
+                        val columns = if (mission == Mission.WORDS) 2 else 4
+                        items.chunked(columns).forEach { rowItems ->
+                            Row(
+                                Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            ) {
+                                rowItems.forEach { item ->
+                                    Box(Modifier.weight(1f)) {
+                                        GridItemCard(data, lang, player, mission, item, onItem)
+                                    }
+                                }
+                                repeat(columns - rowItems.size) { Spacer(Modifier.weight(1f)) }
+                            }
                         }
                     }
                 }
@@ -991,7 +1282,7 @@ private fun SpeakerButton(lang: Lang, assetName: String) {
             }
         },
         enabled = available,
-        modifier = Modifier.size(84.dp),
+        modifier = Modifier.width(92.dp).height(88.dp),
         shape = RoundedCornerShape(14.dp),
         colors = ButtonDefaults.buttonColors(
             containerColor = Gold, contentColor = Ink,
@@ -1002,7 +1293,7 @@ private fun SpeakerButton(lang: Lang, assetName: String) {
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(if (playing) "⏹️" else "🔊", fontSize = 32.sp)
-            Text(t(lang, "Escolta", "Escucha"), fontSize = 13.sp, fontWeight = FontWeight.Bold)
+            Text(t(lang, "Escolta", "Escucha"), fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1)
         }
     }
 }
@@ -1194,21 +1485,16 @@ private fun DifficultySelector(
     onLocked: (Difficulty) -> Unit,
 ) {
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
-        Text(
-            t(lang, "🛡️ Tria el teu escut:", "🛡️ Elige tu escudo:"),
-            fontSize = 18.sp, fontWeight = FontWeight.Bold,
-        )
-        Spacer(Modifier.height(8.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Difficulty.entries.forEach { difficulty ->
                 val unlocked = player.isUnlocked(lang, mission, item, difficulty)
                 val isSelected = difficulty == selected
                 Box(
-                    modifier = Modifier.weight(1f).height(88.dp)
+                    modifier = Modifier.weight(1f).height(76.dp)
                         .clip(RoundedCornerShape(14.dp))
                         .background(
                             when {
-                                isSelected -> Gold.copy(alpha = 0.40f)
+                                isSelected -> Gold
                                 unlocked -> ParchmentCard
                                 else -> Cream
                             }
@@ -1223,10 +1509,9 @@ private fun DifficultySelector(
                     contentAlignment = Alignment.Center,
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(shieldIcons(difficulty), fontSize = 20.sp)
                         Text(
-                            difficultyLabel(lang, difficulty),
-                            fontSize = 16.sp, fontWeight = FontWeight.Bold,
+                            "🛡️ ${difficulty.ordinal + 1} ${difficultyLabel(lang, difficulty)}",
+                            fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1,
                             color = if (unlocked) Ink else Color.Gray,
                         )
                         Text(
@@ -1242,27 +1527,6 @@ private fun DifficultySelector(
                 }
             }
         }
-        Spacer(Modifier.height(6.dp))
-        Text(
-            when (selected) {
-                Difficulty.EASY -> t(
-                    lang,
-                    "🛡️ Amb números i fletxes. Traçat lliure!",
-                    "🛡️ Con números y flechas. ¡Trazado libre!",
-                )
-                Difficulty.MEDIUM -> t(
-                    lang,
-                    "🛡️🛡️ Amb números, sense fletxes. Traçat lliure!",
-                    "🛡️🛡️ Con números, sin flechas. ¡Trazado libre!",
-                )
-                Difficulty.HARD -> t(
-                    lang,
-                    "🛡️🛡️🛡️ Sense números ni fletxes. Tu pots! 💪",
-                    "🛡️🛡️🛡️ Sin números ni flechas. ¡Tú puedes! 💪",
-                )
-            },
-            fontSize = 15.sp, color = WoodDark,
-        )
     }
 }
 
@@ -1286,6 +1550,7 @@ private fun TraceScreen(
     initialDifficulty: Difficulty,
     onBack: () -> Unit,
     onNext: (String, Difficulty) -> Unit,
+    onNavigate: (String) -> Unit,
     onSave: (Int, Difficulty) -> Unit,
 ) {
     var difficulty by remember(item, initialDifficulty) { mutableStateOf(initialDifficulty) }
@@ -1336,14 +1601,79 @@ private fun TraceScreen(
     Column(
         Modifier.fillMaxSize().background(SkyPale).verticalScroll(rememberScrollState()).padding(bottom = 24.dp),
     ) {
-        TopBar(
-            when (mission) {
-                Mission.NUMBERS -> "🔢 $item · ${data.digitNames.getValue(lang)[item.toInt()]}"
-                Mission.WORDS -> "📚 $item"
-                else -> "${info?.emoji ?: ""} $item · ${info?.name(lang) ?: ""}"
-            },
-            onBack,
-        )
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Box(
+                Modifier.size(64.dp).clip(RoundedCornerShape(14.dp)).background(SkyDeep)
+                    .border(3.dp, WoodDark, RoundedCornerShape(14.dp)).clickable { onBack() },
+                contentAlignment = Alignment.Center,
+            ) { Text("◀", fontSize = 30.sp, fontWeight = FontWeight.Bold, color = Color.White) }
+            Text(
+                when (mission) {
+                    Mission.NUMBERS -> "🔢 $item · ${data.digitNames.getValue(lang)[item.toInt()]}"
+                    Mission.WORDS -> "📚 $item"
+                    else -> "${info?.emoji ?: ""} $item · ${info?.example(lang) ?: ""}"
+                },
+                fontSize = 28.sp, fontWeight = FontWeight.Bold,
+                modifier = Modifier.weight(1f), maxLines = 1,
+            )
+            Box(
+                Modifier.clip(RoundedCornerShape(14.dp)).background(ParchmentCard)
+                    .border(3.dp, WoodDark, RoundedCornerShape(14.dp))
+                    .padding(horizontal = 14.dp, vertical = 10.dp),
+            ) {
+                Text(
+                    "${items.indexOf(item) + 1}/${items.size}",
+                    fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1,
+                )
+            }
+        }
+        if (info != null && mission != Mission.NUMBERS) {
+            Card(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
+                colors = CardDefaults.cardColors(containerColor = ParchmentCard),
+                shape = RoundedCornerShape(14.dp),
+                border = BorderStroke(3.dp, WoodDark),
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+            ) {
+                Row(
+                    Modifier.padding(16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            t(lang, "Gest", "Gesto") + " {${baseLetter(glyph).lowercase()}} " +
+                                info.sound,
+                            fontSize = 22.sp, fontWeight = FontWeight.Bold,
+                        )
+                        Box(
+                            Modifier.padding(vertical = 6.dp).clip(RoundedCornerShape(10.dp))
+                                .background(Cream).border(2.dp, Wood, RoundedCornerShape(10.dp))
+                                .padding(horizontal = 10.dp, vertical = 4.dp),
+                        ) {
+                            Text(
+                                groupTitle(lang, info.group) + " · " +
+                                    t(lang, "mà esquerra", "mano izquierda"),
+                                fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1,
+                            )
+                        }
+                        Text(
+                            info.gesture(lang).replaceFirstChar { it.uppercase() } + ".",
+                            fontSize = 17.sp,
+                        )
+                        Text(
+                            t(lang, "Exemple: ", "Ejemplo: ") + info.example(lang),
+                            fontSize = 15.sp, color = GreenDark, fontWeight = FontWeight.Bold,
+                        )
+                    }
+                    Spacer(Modifier.width(12.dp))
+                    SpeakerButton(lang, info.audioAsset(lang))
+                }
+            }
+        }
         if (glyphs.size > 1) {
             Row(
                 Modifier.fillMaxWidth().padding(horizontal = 16.dp),
@@ -1576,11 +1906,11 @@ private fun TraceScreen(
             ) {
                 Text(
                     if (demoPlaying) {
-                        t(lang, "⏹️ Para la varita", "⏹️ Para la varita")
+                        t(lang, "⏹️ Para", "⏹️ Para")
                     } else {
-                        t(lang, "🪄 Mira com es fa", "🪄 Mira cómo se hace")
+                        t(lang, "🪄 Mira-ho", "🪄 Míralo")
                     },
-                    fontSize = 17.sp,
+                    fontSize = 18.sp, fontWeight = FontWeight.Bold, maxLines = 1,
                 )
             }
             OutlinedButton(
@@ -1588,7 +1918,12 @@ private fun TraceScreen(
                 modifier = Modifier.weight(1f).height(56.dp),
                 shape = RoundedCornerShape(14.dp),
                 border = BorderStroke(2.dp, WoodDark),
-            ) { Text(t(lang, "🧽 Esborra", "🧽 Borrar"), fontSize = 17.sp) }
+            ) {
+                Text(
+                    t(lang, "🧽 Esborra", "🧽 Borrar"),
+                    fontSize = 18.sp, fontWeight = FontWeight.Bold, maxLines = 1,
+                )
+            }
         }
         Spacer(Modifier.height(10.dp))
         Button(
@@ -1655,46 +1990,62 @@ private fun TraceScreen(
                 modifier = Modifier.padding(16.dp), textAlign = TextAlign.Center,
             )
         }
-
-        // ---- Kinesteme info panel ----
-        if (info != null && mission != Mission.NUMBERS) {
-            Card(
-                modifier = Modifier.fillMaxWidth().padding(16.dp),
-                colors = CardDefaults.cardColors(containerColor = ParchmentCard),
-                shape = RoundedCornerShape(14.dp),
-                border = BorderStroke(3.dp, WoodDark),
-                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+        // Bottom navigation like the Muse app: previous, demo, reset, next.
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            val prevItem = items.getOrNull(items.indexOf(item) - 1)
+            Box(
+                Modifier.size(64.dp).clip(RoundedCornerShape(14.dp))
+                    .background(if (prevItem != null) SkyDeep else Cream)
+                    .border(3.dp, WoodDark, RoundedCornerShape(14.dp))
+                    .clickable(enabled = prevItem != null) { prevItem?.let(onNavigate) },
+                contentAlignment = Alignment.Center,
             ) {
-                Column(Modifier.padding(16.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) {
-                            Text(
-                                "${info.emoji} ${baseLetter(glyph)} · ${info.name(lang)}" +
-                                    if (info.sound.isNotEmpty()) " · «${info.sound}»" else "",
-                                fontSize = 22.sp, fontWeight = FontWeight.Bold,
-                            )
-                            Text(
-                                "✋ " + info.gesture(lang).replaceFirstChar { it.uppercase() } + ".",
-                                fontSize = 17.sp,
-                            )
-                            Text(
-                                t(lang, "Exemple: ", "Ejemplo: ") + info.example(lang),
-                                fontSize = 17.sp, color = GreenDark, fontWeight = FontWeight.Bold,
-                            )
-                            Text(
-                                t(lang, "Grup: ", "Grupo: ") + groupLabel(lang, info.group),
-                                fontSize = 14.sp, color = Color.Gray,
-                            )
-                        }
-                        Spacer(Modifier.width(12.dp))
-                        // Maps every letter incl. Ç (ca_cedilla) and Ñ (es_enye);
-                        // the button disables itself if the MP3 is not bundled yet.
-                        SpeakerButton(lang, info.audioAsset(lang))
-                    }
-                    Spacer(Modifier.height(10.dp))
-                    LekNotice(lang)
-                }
+                Text(
+                    "◀", fontSize = 28.sp, fontWeight = FontWeight.Bold,
+                    color = if (prevItem != null) Color.White else Color.Gray,
+                )
             }
+            Button(
+                onClick = {
+                    if (demoPlaying) { demoPlaying = false; demoProgress = 0f }
+                    else demoPlaying = true
+                },
+                modifier = Modifier.weight(1f).height(64.dp),
+                shape = RoundedCornerShape(14.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = SkyDeep, contentColor = Color.White),
+                border = BorderStroke(3.dp, WoodDark),
+                elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp),
+            ) {
+                Text(
+                    t(lang, "🪄 Mira-ho", "🪄 Míralo"),
+                    fontSize = 19.sp, fontWeight = FontWeight.Bold, maxLines = 1,
+                )
+            }
+            Box(
+                Modifier.size(64.dp).clip(RoundedCornerShape(14.dp)).background(ParchmentCard)
+                    .border(3.dp, WoodDark, RoundedCornerShape(14.dp))
+                    .clickable { userStrokes.clear(); currentStroke.clear(); feedback = null },
+                contentAlignment = Alignment.Center,
+            ) { Text("↻", fontSize = 30.sp, fontWeight = FontWeight.Bold) }
+            Box(
+                Modifier.size(64.dp).clip(RoundedCornerShape(14.dp))
+                    .background(if (nextItem != null) Color(0xFFF07818) else Cream)
+                    .border(3.dp, WoodDark, RoundedCornerShape(14.dp))
+                    .clickable(enabled = nextItem != null) { nextItem?.let(onNavigate) },
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    "▶", fontSize = 28.sp, fontWeight = FontWeight.Bold,
+                    color = if (nextItem != null) Color.White else Color.Gray,
+                )
+            }
+        }
+
+        if (info != null && mission != Mission.NUMBERS) {
             // stroke colour legend (two rows, so it never clips on narrow phones)
             val legend = listOf(
                 Glyphs.Dir.DOWN to t(lang, "baixa", "baja"),
@@ -1719,6 +2070,7 @@ private fun TraceScreen(
                     }
                 }
             }
+            LekNotice(lang, Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
         }
         if (mission == Mission.NUMBERS) {
             val n = item.toInt()

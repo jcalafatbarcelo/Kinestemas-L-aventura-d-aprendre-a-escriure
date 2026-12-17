@@ -118,6 +118,38 @@ function missionItems(mission) {
   if (mission === "NUMBERS") return "0123456789".split("");
   return DATA.words[lang];
 }
+function missionSubtitle(mission) {
+  return {
+    UPPER: "O I A U E...", LOWER: "o i a u e...", NUMBERS: "0 1 2 3...",
+    WORDS: t("gat, drac, lluna...", "gato, dragón, luna..."),
+  }[mission];
+}
+function groupSubtitle(g) {
+  return {
+    vocales: t("sons llargs", "sonidos largos"),
+    continuos: t("es poden allargar", "se pueden alargar"),
+    forzados: t("surten amb força", "salen con fuerza"),
+    breves: t("surten de cop", "salen de golpe"),
+    especiales: t("sense so propi", "sin sonido propio"),
+  }[g] || "";
+}
+function groupTitle(g) {
+  return {
+    vocales: t("Vocals", "Vocales"), continuos: t("Continuus", "Continuos"),
+    forzados: t("Forçats", "Forzados"), breves: t("Breus", "Breves"),
+    especiales: t("Especials", "Especiales"),
+  }[g] || g;
+}
+function missionStats(p, mission) {
+  const items = missionItems(mission);
+  const done = items.filter(it => LEVELS.some(lv => starsFor(p, mission, it, lv) > 0)).length;
+  const best = items.reduce((a, it) =>
+    a + Math.max(...LEVELS.map(lv => starsFor(p, mission, it, lv))), 0);
+  const filled = items.length ? Math.min(3, Math.round(best / items.length)) : 0;
+  const diamonds = LEVELS.filter(lv =>
+    items.some(it => starsFor(p, mission, it, lv) >= 3)).length;
+  return { items, done, filled, diamonds };
+}
 function groupLabel(g) {
   return {
     vocales: t("Vocals", "Vocales"),
@@ -405,17 +437,20 @@ function renderHome() {
       <div class="board-title"><span class="board-pin"></span>${t("Taulell de missions", "Tablón de misiones")}</div>
       <div class="mission-grid">
       ${missions.map(([m, badge, name]) => {
-        const items = missionItems(m);
-        const done = items.filter(it => LEVELS.some(lv => starsFor(p, m, it, lv) > 0)).length;
+        const { items, done, filled, diamonds } = missionStats(p, m);
         return `<button class="sheet mission mission-${m.toLowerCase()}" data-mission="${m}">
           <span class="mission-art"><img src="img/mission-${m.toLowerCase()}.webp" alt=""><span class="mission-badge">${badge}</span></span>
           <span class="name">${name}</span>
-          <span class="reward">★★★ <span class="shields">🛡️🛡️🛡️🛡️🛡️🛡️</span></span>
-          <span class="mission-progress">${done}/${items.length}</span>
+          <span class="mission-subtitle">${missionSubtitle(m)}</span>
+          <span class="reward">${"★".repeat(filled)}${"☆".repeat(3 - filled)}
+            <span class="diamonds">${"◆".repeat(diamonds)}${"◇".repeat(3 - diamonds)}</span></span>
+          <span class="progress-row"><span class="progress-bar"><span style="width:${items.length ? Math.round(done / items.length * 100) : 0}%"></span></span>
+          <span class="mission-progress">${done}/${items.length}</span></span>
         </button>`;
       }).join("")}
       </div>
     </section>
+    <p style="text-align:center"><button class="reset-link" id="reset">${t("Tornar a començar", "Volver a empezar")}</button></p>
     <p style="text-align:center"><button class="chip" id="about2">ℹ️ ${t("Sobre l'app i llicències", "Sobre la app y licencias")}</button></p>`;
   app.querySelectorAll("[data-lang]").forEach(b =>
     b.addEventListener("click", () => { lang = b.dataset.lang; persist(); render(); }));
@@ -425,48 +460,91 @@ function renderHome() {
   $("#history").addEventListener("click", () => go("history"));
   $("#about").addEventListener("click", () => go("about"));
   $("#about2").addEventListener("click", () => go("about"));
+  $("#reset").addEventListener("click", () => {
+    if (!confirm(t(
+      `Tornar a començar? S'esborraran les estrelles i l'historial d'aquest idioma per a ${p.name}.`,
+      `¿Volver a empezar? Se borrarán las estrellas y el historial de este idioma para ${p.name}.`))) return;
+    Object.keys(p.progress).forEach(k => { if (k.startsWith(lang + ":")) delete p.progress[k]; });
+    p.attempts = p.attempts.filter(a => a.lang !== lang);
+    persist(); render();
+  });
 }
 
+function gridCard(p, mission, item) {
+  const info = letterInfo(item);
+  const best = Math.max(...LEVELS.map(lv => starsFor(p, mission, item, lv)));
+  const badge = LEVELS.indexOf(highestUnlocked(p, lang, mission, item)) + 1;
+  const glyph = mission === "WORDS"
+    ? `<span class="glyph word-glyph">${esc(item)}</span>`
+    : `<canvas class="coloured-glyph" data-glyph="${esc(item)}" width="140" height="140" aria-label="${esc(item)}"></canvas>`;
+  return `<button class="slot tile" data-item="${esc(item)}">
+    <span class="leaf leaf-tl">🌿</span><span class="leaf leaf-bl">🌿</span>
+    ${glyph}
+    ${info && mission !== "WORDS" ? `<span class="gesture-sound">${info.emoji} ${esc(info.sound || "—")}</span>` : ""}
+    <span class="tile-stars">${"★".repeat(best)}${"☆".repeat(3 - best)}</span>
+    ${badge > 1 ? `<span class="level-badge">🛡️<strong>${badge}</strong></span>` : ""}
+  </button>`;
+}
+function drawColouredGlyphs() {
+  app.querySelectorAll("canvas.coloured-glyph").forEach(canvas => {
+    const ctx = canvas.getContext("2d");
+    const scale = canvas.width / 100;
+    const strokes = [...canvas.dataset.glyph].flatMap(ch => glyphStrokes(ch));
+    strokes.forEach(stroke => {
+      ctx.strokeStyle = DIR_COLORS[direction(stroke)];
+      ctx.lineWidth = 7 * scale; ctx.lineCap = "round"; ctx.lineJoin = "round";
+      ctx.beginPath();
+      stroke.forEach((pt, i) => i ? ctx.lineTo(pt[0] * scale, pt[1] * scale)
+        : ctx.moveTo(pt[0] * scale, pt[1] * scale));
+      ctx.stroke();
+    });
+  });
+}
 function renderGrid() {
   const p = player();
+  if (!p) return go("profiles");
   const mission = screen.mission;
   const titles = {
-    UPPER: t("🔠 Majúscules", "🔠 Mayúsculas"),
-    LOWER: t("🔡 Minúscules", "🔡 Minúsculas"),
-    NUMBERS: t("🔢 Números", "🔢 Números"),
-    WORDS: t("📚 Paraules", "📚 Palabras"),
+    UPPER: t("Majúscules", "Mayúsculas"), LOWER: t("Minúscules", "Minúsculas"),
+    NUMBERS: t("Números", "Números"), WORDS: t("Paraules", "Palabras"),
   };
   const items = missionItems(mission);
+  const { done } = missionStats(p, mission);
+  const isLetters = mission === "UPPER" || mission === "LOWER";
+  const groups = ["vocales", "continuos", "forzados", "breves", "especiales"];
+  const board = inner => `<section class="board grid-board">${inner}</section>`;
+  const gridOf = list => `<div class="grid ${mission === "WORDS" ? "words" : ""}">
+    ${list.map(item => gridCard(p, mission, item)).join("")}</div>`;
   app.innerHTML = `
-    <div class="topbar">
-      <button class="btn secondary back" id="back" aria-label="back">◀</button>
-      <h2 style="margin:0">${titles[mission]}</h2>
+    <div class="home-top">
+      <div class="lang-pill" role="group">
+        <button class="${lang === "ca" ? "on" : ""}" data-lang="ca">Català</button>
+        <button class="${lang === "es" ? "on" : ""}" data-lang="es">Español</button>
+      </div>
+      <div class="stars-pill">★ ${totalStars(p, lang)}</div>
+      <button class="bell-btn" id="about" aria-label="about">🔔</button>
     </div>
-    ${mission === "UPPER" || mission === "LOWER"
-      ? `<p class="muted">${t(
-          "Ordre dels kinestemes ➤ vocals, continus, forçats, breus i especials.",
-          "Orden de los kinestemas ➤ vocales, continuos, forzados, breves y especiales.")}</p>`
-      : ""}
-    <section class="board grid-board">
-    <div class="board-title"><span class="board-pin"></span>${t("Taulell de missions", "Tablón de misiones")} · ${titles[mission].replace(/^\S+ /, "")}</div>
-    <p class="level-legend">${LEVELS.map(lv => `${LEVEL_ICONS[lv]} ${levelName(lv)}`).join(" · ")}
-      · 🔒 ${t("3 ★ per desbloquejar", "3 ★ para desbloquear")}</p>
-    <div class="grid ${mission === "WORDS" ? "words" : ""}">
-      ${items.map(item => {
-        const info = letterInfo(item);
-        const perLevel = LEVELS.map(lv => {
-          if (!isUnlocked(p, lang, mission, item, lv))
-            return `<span class="lv locked" title="${levelName(lv)}">🔒</span>`;
-          const s = starsFor(p, mission, item, lv);
-          return `<span class="lv" title="${levelName(lv)}">${LEVEL_ICONS[lv]}${s ? "⭐".repeat(s) : "☆"}</span>`;
-        }).join("");
-        return `<button class="slot tile" data-item="${esc(item)}">
-          <span class="tile-art">${info && mission !== "WORDS" ? `<span class="emoji">${info.emoji}</span>` : ""}</span>
-          <span class="glyph">${esc(item)}</span>
-          <span class="level-stars">${perLevel}</span>
-        </button>`;
-      }).join("")}
-    </div></section>`;
+    <div class="grid-head">
+      <button class="castle-btn" id="back" aria-label="back">🏰</button>
+      <h2>${titles[mission]}</h2>
+      <span class="done-pill">${done}/${items.length} ${t("fetes", "hechas")}</span>
+    </div>
+    ${isLetters ? `<p class="kinesteme-note">✋ ${t(
+      "Adaptació inspirada en els kinestemes, no els gestos oficials: primer els sons llargs.",
+      "Adaptación inspirada en los kinestemas, no los gestos oficiales: primero los sonidos largos.")}</p>` : ""}
+    ${isLetters ? groups.map((group, index) => {
+      const list = items.filter(it => letterInfo(it)?.group === group);
+      if (!list.length) return "";
+      return `<div class="group-head"><span class="group-num">${index + 1}</span>
+        <h3>${groupTitle(group)}</h3><span>${groupSubtitle(group)}</span></div>
+        ${board(gridOf(list))}`;
+    }).join("") : board(`
+      <div class="board-title"><span class="board-pin"></span>${t("Taulell de missions", "Tablón de misiones")} · ${titles[mission]}</div>
+      ${gridOf(items)}`)}`;
+  drawColouredGlyphs();
+  app.querySelectorAll("[data-lang]").forEach(b =>
+    b.addEventListener("click", () => { lang = b.dataset.lang; persist(); render(); }));
+  $("#about").addEventListener("click", () => go("about"));
   $("#back").addEventListener("click", () => go("home"));
   app.querySelectorAll("[data-item]").forEach(b =>
     b.addEventListener("click", () => go("trace", { mission, item: b.dataset.item })));
@@ -489,27 +567,33 @@ function renderTrace() {
   let demoStart = null;
   let audio = null;
 
+  const itemsAll = missionItems(mission);
+  const itemIndex = itemsAll.indexOf(item);
   const title = mission === "NUMBERS"
     ? `🔢 ${item} · ${DATA.digits[lang][Number(item)]}`
     : mission === "WORDS" ? `📚 ${esc(item)}`
-    : `${letterInfo(item)?.emoji || ""} ${esc(item)} · ${letterInfo(item)?.["name_" + lang] || ""}`;
+    : `${letterInfo(item)?.emoji || ""} ${esc(item)} · ${esc(letterInfo(item)?.["example_" + lang] || "")}`;
 
   app.innerHTML = `
-    <div class="topbar">
+    <div class="trace-head">
       <button class="btn secondary back" id="back" aria-label="back">◀</button>
-      <h2 style="margin:0">${title}</h2>
+      <h2>${title}</h2>
+      <span class="done-pill">${itemIndex + 1}/${itemsAll.length}</span>
     </div>
+    <div id="panel"></div>
     <div class="level-picker" id="level-picker" role="group"
          aria-label="${t("Nivell de dificultat", "Nivel de dificultad")}"></div>
     <div class="word-progress" id="word-progress"></div>
     <canvas id="trace" width="700" height="700"></canvas>
-    <div class="row" style="margin-top:12px">
-      <button class="btn secondary" id="demo" style="flex:1">🪄 ${t("Mira com es fa", "Mira cómo se hace")}</button>
-      <button class="btn secondary" id="clear" style="flex:1">🧽 ${t("Esborra", "Borrar")}</button>
-    </div>
-    <button class="btn wide" id="done" style="margin-top:10px" disabled></button>
+    <button class="btn wide" id="done" style="margin-top:12px" disabled></button>
     <p class="feedback" id="feedback"></p>
-    <div id="panel"></div>`;
+    <div class="trace-nav">
+      <button class="nav-arrow" id="prev" ${itemIndex <= 0 ? "disabled" : ""} aria-label="previous">◀</button>
+      <button class="btn demo-btn" id="demo">🪄 ${t("Mira-ho", "Míralo")}</button>
+      <button class="nav-reset" id="clear" aria-label="${t("Esborra", "Borrar")}">↻</button>
+      <button class="nav-arrow next" id="next" ${itemIndex >= itemsAll.length - 1 ? "disabled" : ""} aria-label="next">▶</button>
+    </div>
+    <div id="legend"></div>`;
 
   const canvas = $("#trace");
   const ctx = canvas.getContext("2d");
@@ -522,9 +606,8 @@ function renderTrace() {
       const s = starsFor(p, mission, item, lv);
       return `<button class="level-btn ${lv === level ? "on" : ""} ${unlocked ? "" : "locked"}"
         data-level="${lv}" aria-pressed="${lv === level}">
-        <span class="lv-icon">${unlocked ? LEVEL_ICONS[lv] : "🔒"}</span>
-        <span class="lv-name">${levelName(lv)}</span>
-        <span class="lv-stars">${unlocked ? "⭐".repeat(s) + "☆".repeat(3 - s) : "🔒"}</span>
+        <span class="lv-name">🛡️ ${LEVELS.indexOf(lv) + 1} ${levelName(lv)}</span>
+        <span class="lv-stars">${unlocked ? "★".repeat(s) + "☆".repeat(3 - s) : "🔒"}</span>
       </button>`;
     }).join("");
     app.querySelectorAll("[data-level]").forEach(b =>
@@ -568,30 +651,35 @@ function renderTrace() {
     if (!info) { panel.innerHTML = ""; return; }
     const gesture = info["gesture_" + lang];
     panel.innerHTML = `
-      <div class="sheet row">
+      <div class="sheet gest-panel">
         <div style="flex:1">
-          <strong style="font-size:1.4rem">${info.emoji} ${esc(glyphs[glyphIndex].toUpperCase())} · ${esc(info["name_" + lang])}${info.sound ? ` · «${esc(info.sound)}»` : ""}</strong>
-          <p>✋ ${esc(gesture[0].toUpperCase() + gesture.slice(1))}.</p>
+          <strong class="gest-title">${t("Gest", "Gesto")} {${esc(glyphs[glyphIndex].toLowerCase())}}
+            <span>${esc(info.sound)}</span></strong>
+          <p><span class="gest-chip">${groupTitle(info.group)} · ${t("mà esquerra", "mano izquierda")}</span></p>
+          <p>${esc(gesture[0].toUpperCase() + gesture.slice(1))}.</p>
           <p><strong style="color:var(--leaf-dark)">${t("Exemple", "Ejemplo")}: ${esc(info["example_" + lang])}</strong></p>
-          <p class="muted">${t("Grup", "Grupo")}: ${groupLabel(info.group)}</p>
         </div>
-        <button class="btn gold speaker" id="speaker" aria-label="audio">🔊</button>
-      </div>
+        <button class="btn gold speaker" id="speaker" aria-label="audio">🔊<small>${t("Escolta", "Escucha")}</small></button>
+      </div>`;
+    $("#legend").innerHTML = `
       <div class="legend">
         ${Object.entries(DIR_COLORS).map(([dir, color]) =>
           `<span><i style="background:${color}"></i>${{
             down: t("baixa", "baja"), right: t("dreta", "derecha"),
             diagonal: "diagonal", curve: t("corba", "curva"), detail: t("detall", "detalle"),
           }[dir]}</span>`).join("")}
-      </div>`;
+      </div>
+      <p class="muted">✋ ${t(
+        "Gestos adaptats, inspirats en els principis públics del mètode LEK; no són els oficials de la seva guia impresa.",
+        "Gestos adaptados, inspirados en los principios públicos del método LEK; no son los oficiales de su guía impresa.")}</p>`;
     $("#speaker").addEventListener("click", () => {
       /* Ç only has a Catalan audio and Ñ only a Spanish one: fall back to
          the other language so the speaker works for every letter. */
       const name = info["audio_" + lang] || info.audio_ca || info.audio_es;
       if (!name) return;
-      if (audio && !audio.paused) { audio.pause(); $("#speaker").textContent = "🔊"; return; }
+      if (audio && !audio.paused) { audio.pause(); $("#speaker").innerHTML = "🔊<small>" + t("Escolta", "Escucha") + "</small>"; return; }
       audio = new Audio(`audio/${name}.mp3`);
-      const reset = () => { const b = $("#speaker"); if (b) b.textContent = "🔊"; };
+      const reset = () => { const b = $("#speaker"); if (b) b.innerHTML = "🔊<small>" + t("Escolta", "Escucha") + "</small>"; };
       audio.addEventListener("ended", reset);
       audio.addEventListener("error", () => {
         reset();
@@ -599,7 +687,7 @@ function renderTrace() {
           "🔇 Encara no hi ha àudio per a aquesta lletra.",
           "🔇 Todavía no hay audio para esta letra.");
       });
-      audio.play().then(() => { $("#speaker").textContent = "⏹️"; }).catch(() => {
+      audio.play().then(() => { $("#speaker").innerHTML = "⏹️<small>" + t("Para", "Para") + "</small>"; }).catch(() => {
         reset();
         $("#feedback").textContent = t(
           "🔇 Encara no hi ha àudio per a aquesta lletra.",
@@ -711,6 +799,12 @@ function renderTrace() {
   canvas.addEventListener("pointercancel", endStroke);
 
   $("#back").addEventListener("click", () => go("grid", { mission }));
+  $("#prev").addEventListener("click", () => {
+    if (itemIndex > 0) go("trace", { mission, item: itemsAll[itemIndex - 1] });
+  });
+  $("#next").addEventListener("click", () => {
+    if (itemIndex < itemsAll.length - 1) go("trace", { mission, item: itemsAll[itemIndex + 1] });
+  });
   $("#clear").addEventListener("click", () => {
     userStrokes = []; current = null; $("#feedback").textContent = "";
     updateChrome(); draw();

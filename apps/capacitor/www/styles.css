@@ -221,3 +221,43 @@ canvas#trace{border:5px solid var(--wood-dark);border-radius:16px;box-shadow:0 5
 .history-row{background:var(--parchment2);border:2px solid var(--honey);border-radius:14px;padding:10px 12px;margin:8px 0}
 .dialog{border-radius:18px}
 @media (max-width:420px){.grid{grid-template-columns:repeat(4,1fr)}.tile{min-height:126px}.tile .glyph{font-size:1.9rem}}
+
+/* Muse parity: mission progress, grouped kinesteme boards, Gest panel. */
+.mission-subtitle{color:var(--leaf-dark);font-weight:800;white-space:nowrap}
+.mission .diamonds{color:var(--leaf-dark);font-size:.85rem;letter-spacing:.15em}
+.progress-row{display:flex;align-items:center;gap:8px}
+.progress-bar{flex:1;height:12px;background:var(--parchment);border:1px solid var(--honey);border-radius:6px;overflow:hidden}
+.progress-bar span{display:block;height:100%;background:var(--leaf)}
+.reset-link{font:inherit;font-weight:800;color:var(--leaf-dark);background:none;border:0;border-bottom:2px dotted var(--leaf-dark);padding:10px;cursor:pointer}
+.grid-head,.trace-head{display:flex;align-items:center;gap:12px;margin:10px 0 6px}
+.grid-head h2,.trace-head h2{flex:1;margin:0;font-size:1.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.castle-btn{width:64px;height:64px;flex:none;background:var(--parchment2);border:3px solid var(--wood-dark);border-radius:14px;font-size:2rem;cursor:pointer;box-shadow:0 4px 0 var(--wood-dark)}
+.done-pill{background:var(--parchment2);border:3px solid var(--wood-dark);border-radius:14px;padding:10px 14px;font-weight:900;white-space:nowrap}
+.kinesteme-note{color:var(--leaf-dark);font-weight:800;margin:6px 2px 14px}
+.group-head{display:flex;align-items:center;gap:10px;margin:20px 0 10px}
+.group-head h3{margin:0;font-size:1.55rem}
+.group-head span:last-child{color:var(--leaf-dark);font-weight:800}
+.group-num{width:44px;height:44px;display:flex;align-items:center;justify-content:center;background:var(--amber);border:3px solid var(--wood-dark);border-radius:11px;font-size:1.25rem;font-weight:900}
+.tile{min-height:128px;justify-content:center;gap:2px;padding:12px 4px 8px}
+.tile .leaf{position:absolute;font-size:.75rem}
+.leaf-tl{top:4px;left:5px}.leaf-bl{bottom:4px;left:5px}
+.coloured-glyph{width:58px;height:58px}
+.word-glyph{font-size:1.75rem}
+.gesture-sound{font-weight:900;white-space:nowrap}
+.tile-stars{color:var(--amber);font-weight:900;letter-spacing:.08em}
+.level-badge{position:absolute;right:5px;bottom:5px;display:flex;flex-direction:column;align-items:center;background:var(--parchment);border:2px solid var(--honey);border-radius:8px;padding:1px 6px;font-size:.72rem;line-height:1.05}
+.gest-panel{display:flex;gap:12px;align-items:center;margin:8px 0}
+.gest-panel::before{display:none}
+.gest-title{font-size:1.45rem}.gest-title span{color:#b97a00}
+.gest-chip{display:inline-block;background:var(--parchment);border:2px solid var(--honey);border-radius:10px;padding:4px 10px;font-weight:800;white-space:nowrap}
+.speaker{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;width:92px;height:88px;font-size:2rem}
+.speaker small{font-size:.82rem;font-weight:900;white-space:nowrap}
+.level-btn{min-height:64px}
+.level-btn.on{background:var(--amber);border-color:var(--wood-dark)}
+.trace-nav{display:flex;gap:10px;align-items:stretch;margin:8px 0}
+.nav-arrow,.nav-reset{width:64px;min-height:64px;flex:none;border:3px solid var(--wood-dark);border-radius:14px;font-size:1.7rem;font-weight:900;cursor:pointer;box-shadow:0 4px 0 var(--wood-dark)}
+.nav-arrow{background:var(--sky-dark);color:#fff}
+.nav-arrow.next{background:#f07818}
+.nav-arrow:disabled{background:var(--parchment);color:#999;cursor:default}
+.nav-reset{background:var(--parchment2);color:var(--ink)}
+.demo-btn{flex:1;background:var(--sky-dark);white-space:nowrap}
