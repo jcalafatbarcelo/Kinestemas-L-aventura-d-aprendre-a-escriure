@@ -1,4 +1,5 @@
 import java.util.Base64
+import java.util.zip.ZipFile
 import org.gradle.api.DefaultTask
 import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.tasks.InputDirectory
@@ -119,7 +120,7 @@ tasks.matching { it.name == "assembleDebug" || it.name == "bundleRelease" }
             val apk = layout.buildDirectory
                 .file("outputs/apk/debug/app-debug.apk").get().asFile
             if (apk.exists()) {
-                val names = java.util.zip.ZipFile(apk).use { zip ->
+                val names = ZipFile(apk).use { zip ->
                     zip.entries().toList().map { it.name }
                 }
                 check("assets/art/guild-hero.webp" in names) {
