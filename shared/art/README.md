@@ -1,11 +1,11 @@
 # Artwork
 
-Assets en uso en la app nativa y en web/Capacitor (45 archivos `.webp.b64`):
+Assets en uso en la app nativa y en web/Capacitor (44 archivos `.webp.b64`):
 
 - **Escena y logo:** `guild-hero.webp` (portada, dragón y secretaria saludándose, conservada a petición de Jaume), `guild-reception-full.webp` (recepción a pantalla completa) y `logo-lletres-magiques.webp` (logo infantil validado con subtítulo integrado).
 - **Misiones:** `hero-knight/elf/owl/dragon.webp` (copias byte a byte de la app original de Muse, Space `writing-wizard`; `hero-dragon` también en la celebración).
 - **Texturas:** `wood-board.webp`, `quest-sheet.webp` y `quest-sheet-wide.webp`, con el tratamiento original de `theme.css` (velo pergamino, chincheta de latón, `saturate(.86)`).
-- **Avatares de jugador (24):** `avatar-*.webp`, versiones masculina/femenina donde encaja (incluidos perro/perra, gato malote/gata y águila).
+- **Avatares de jugador (23):** `avatar-*.webp`, versiones masculina/femenina donde encaja (incluidos perro/perra, gato malote/gata y águila).
 - **Botones ilustrados (8):** `btn-grimori`, `btn-goma`, `btn-check` (sin texto), `btn-arrow-left/right` (mismo diseño en espejo), `btn-lock`, `btn-repeat` y `btn-next`.
 - **Escudos de nivel (3):** `shield-easy` (madera con marco de metal negro), `shield-medium` (hierro con dos estrellas) y `shield-hard` (oro con tres rubíes estrella). Siempre que se menciona un nivel se usa su escudo.
 

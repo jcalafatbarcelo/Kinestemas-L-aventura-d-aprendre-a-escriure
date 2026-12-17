@@ -61,7 +61,7 @@ for (const f of readdirSync(join(www, "img")))
   if (f.endsWith(".webp") || f.endsWith(".svg")) rmSync(join(www, "img", f));
 const retiredArt = new Set([
   "guild-reception", "dragon-celebration", "mission-upper", "mission-lower",
-  "mission-numbers", "mission-words", "icon", "logo-kinestemas",
+  "mission-numbers", "mission-words", "icon", "logo-kinestemas", "avatar-cat-f",
 ]);
 const artDir = join(shared, "art");
 let artCount = 0;

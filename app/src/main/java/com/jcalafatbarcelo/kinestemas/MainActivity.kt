@@ -577,8 +577,8 @@ private fun SheetIllustration(modifier: Modifier = Modifier) {
     }
 }
 
-private val AVATARS = listOf("dragon-m","dragon-f","fox-m","fox-f","owl","cat-f","catbad-m","cat2-f","dog-m","dog-f","eagle-m","eagle-f","rabbit-f","bear","penguin","unicorn","knight-m","knight-f","wizard-m","wizard-f","elf-m","elf-f","pirate-m","pirate-f")
-private fun avatarId(a:String)=when(a){"🐉"->"dragon-m";"🦊"->"fox-m";"🐱"->"cat-f";"🦉"->"owl";"🦄"->"unicorn";else->if(a in AVATARS)a else "dragon-m"}
+private val AVATARS = listOf("dragon-m","dragon-f","fox-m","fox-f","owl","catbad-m","cat2-f","dog-m","dog-f","eagle-m","eagle-f","rabbit-f","bear","penguin","unicorn","knight-m","knight-f","wizard-m","wizard-f","elf-m","elf-f","pirate-m","pirate-f")
+private fun avatarId(a:String)=when(a){"🐉"->"dragon-m";"🦊"->"fox-m";"🐱"->"cat2-f";"🦉"->"owl";"🦄"->"unicorn";else->if(a in AVATARS)a else "dragon-m"}
 @Composable private fun AvatarImage(avatar:String,modifier:Modifier=Modifier){AssetTexture("art/avatar-${avatarId(avatar)}.webp",modifier.clip(CircleShape).border(2.dp,GoldFrame,CircleShape),ContentScale.Crop)}
 /** Card accent follows the avatar: fox amber, dragon teal, cat plum… */
 private data class AvatarPalette(val accent:Color,val soft:Color,val deep:Color)

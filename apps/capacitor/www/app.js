@@ -6,8 +6,8 @@
 
 const $ = (sel, el = document) => el.querySelector(sel);
 const app = typeof document !== "undefined" ? $("#app") : null;
-const AVATARS = ["dragon-m","dragon-f","fox-m","fox-f","owl","cat-f","catbad-m","cat2-f","dog-m","dog-f","eagle-m","eagle-f","rabbit-f","bear","penguin","unicorn","knight-m","knight-f","wizard-m","wizard-f","elf-m","elf-f","pirate-m","pirate-f"];
-const avatarId=a=>({"🐉":"dragon-m","🦊":"fox-m","🐱":"cat-f","🦉":"owl","🦄":"unicorn"}[a]||(AVATARS.includes(a)?a:"dragon-m"));
+const AVATARS = ["dragon-m","dragon-f","fox-m","fox-f","owl","catbad-m","cat2-f","dog-m","dog-f","eagle-m","eagle-f","rabbit-f","bear","penguin","unicorn","knight-m","knight-f","wizard-m","wizard-f","elf-m","elf-f","pirate-m","pirate-f"];
+const avatarId=a=>({"🐉":"dragon-m","🦊":"fox-m","🐱":"cat2-f","🦉":"owl","🦄":"unicorn"}[a]||(AVATARS.includes(a)?a:"dragon-m"));
 const avatarImg=(a,cls="avatar-img")=>`<img class="${cls}" src="img/avatar-${avatarId(a)}.webp" alt="">`;
 const AVATAR_PALETTES={fox:["#e07b2a","#fbe3c8","#9a4e12"],dragon:["#1f9e8e","#d3f0e8","#14665c"],cat:["#8e5aa8","#ebdff5","#5e3a73"],catbad:["#8e5aa8","#ebdff5","#5e3a73"],cat2:["#8e5aa8","#ebdff5","#5e3a73"],dog:["#b07a3f","#f3e2c8","#75501f"],owl:["#7a6aa8","#e4def5","#4e4370"],eagle:["#7a6aa8","#e4def5","#4e4370"],rabbit:["#d96c9e","#fbe0ec","#96456b"],unicorn:["#d96c9e","#fbe0ec","#96456b"],bear:["#9a6a42","#f0dfc9","#66452a"],penguin:["#3e7fa8","#d8ebf5","#28536e"],knight:["#c24e3a","#f9dcd4","#82301f"],wizard:["#3e8e4f","#ddf0df","#2e6b3a"],elf:["#3e8e4f","#ddf0df","#2e6b3a"],pirate:["#b03a48","#f7d9dc","#75262f"]};
 const avatarStyle=a=>{const c=AVATAR_PALETTES[avatarId(a).split("-")[0]]||["#d9a441","#fff3d6","#7a4e24"];return `--acc:${c[0]};--soft:${c[1]};--deep:${c[2]}`};

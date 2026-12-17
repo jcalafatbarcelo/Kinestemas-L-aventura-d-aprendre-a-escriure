@@ -37,7 +37,7 @@ abstract class DecodeAssets : DefaultTask() {
         val retiredArt = setOf(
             "guild-reception", "dragon-celebration", "mission-upper",
             "mission-lower", "mission-numbers", "mission-words", "icon",
-            "logo-kinestemas",
+            "logo-kinestemas", "avatar-cat-f",
         )
         val root = outputDir.get().asFile
         val audioOut = root.resolve("audio").apply { mkdirs() }
@@ -141,7 +141,7 @@ tasks.matching { it.name == "assembleDebug" || it.name == "bundleRelease" }
                 listOf("logo-lletres-magiques","btn-grimori","btn-goma","btn-check","btn-arrow-left","btn-arrow-right","btn-lock","btn-repeat","btn-next","shield-easy","shield-medium","shield-hard").forEach { art ->
                     check("assets/art/$art.webp" in names) { "illustrated UI artwork missing from APK: $art" }
                 }
-                check(names.count { it.startsWith("assets/art/avatar-") } >= 24) { "player avatar set missing from APK" }
+                check(names.count { it.startsWith("assets/art/avatar-") } >= 23) { "player avatar set missing from APK" }
                 check("assets/art/wood-board.webp" in names) {
                     "wood board texture missing from APK"
                 }
