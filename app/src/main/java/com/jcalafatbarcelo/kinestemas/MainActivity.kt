@@ -611,9 +611,6 @@ private fun ProfilesScreen(
         Spacer(Modifier.height(8.dp))
         Box(Modifier.fillMaxWidth().height(390.dp).clip(RoundedCornerShape(18.dp)).border(2.dp,WoodDark,RoundedCornerShape(18.dp))){
             AssetTexture("art/guild-reception.webp",Modifier.matchParentSize(),ContentScale.Crop)
-            Box(Modifier.align(Alignment.CenterStart).offset(x=118.dp,y=72.dp).clip(RoundedCornerShape(8.dp)).background(Cream).border(1.5.dp,GoldFrame,RoundedCornerShape(8.dp)).padding(horizontal=10.dp,vertical=3.dp)){
-                Text("Kali",fontSize=15.sp,fontWeight=FontWeight.Bold,color=WoodDark)
-            }
         }
         Spacer(Modifier.height(12.dp))
         // Counter with player cards; arrows page the slider when >2 players.

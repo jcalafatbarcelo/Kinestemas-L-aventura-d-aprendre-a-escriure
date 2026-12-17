@@ -349,7 +349,6 @@ function renderProfiles() {
     <div class="reception-logo"><span>Kine</span><strong>stemas</strong><span class="logo-book">📖</span></div>
     <section class="reception-scene">
       <img src="img/guild-reception.webp" alt="">
-      <div class="kali-name">Kali</div>
     </section>
     <section class="reception-counter">
       ${players.length>2?'<button class="slider-arrow" id="prof-prev" aria-label="previous">‹</button>':''}
