@@ -611,9 +611,6 @@ private fun ProfilesScreen(
         Spacer(Modifier.height(8.dp))
         Box(Modifier.fillMaxWidth().height(390.dp).clip(RoundedCornerShape(18.dp)).border(2.dp,WoodDark,RoundedCornerShape(18.dp))){
             AssetTexture("art/guild-reception.webp",Modifier.matchParentSize(),ContentScale.Crop)
-            Box(Modifier.align(Alignment.TopCenter).padding(top=18.dp).clip(RoundedCornerShape(28.dp)).background(ParchmentCard).border(2.dp,GoldFrame,RoundedCornerShape(28.dp)).padding(horizontal=22.dp,vertical=10.dp)){
-                Text(t(lang,"Qui juga avui?","¿Quién juega hoy?"),fontSize=27.sp,fontWeight=FontWeight.Bold,color=GreenDark)
-            }
             Box(Modifier.align(Alignment.CenterStart).offset(x=118.dp,y=72.dp).clip(RoundedCornerShape(8.dp)).background(Cream).border(1.5.dp,GoldFrame,RoundedCornerShape(8.dp)).padding(horizontal=10.dp,vertical=3.dp)){
                 Text("Kali",fontSize=15.sp,fontWeight=FontWeight.Bold,color=WoodDark)
             }
@@ -622,28 +619,32 @@ private fun ProfilesScreen(
         // Counter with player cards; arrows page the slider when >2 players.
         Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Wood).border(2.dp,WoodDark,RoundedCornerShape(18.dp)).padding(horizontal=8.dp,vertical=14.dp)){
             WoodTexture(Modifier.matchParentSize())
-            Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp),verticalAlignment=Alignment.CenterVertically){
-                if(players.size>2) Text("‹",fontSize=42.sp,fontWeight=FontWeight.Bold,color=ParchmentCard,modifier=Modifier.clip(CircleShape).background(GreenDark).clickable{start=(start-1+players.size)%players.size}.padding(horizontal=10.dp))
+            Column(Modifier.fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(10.dp)){
+              if(players.size>2) Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically){
+                Text("‹",fontSize=34.sp,fontWeight=FontWeight.Bold,color=ParchmentCard,modifier=Modifier.clip(CircleShape).background(GreenDark).clickable{start=(start-1+players.size)%players.size}.padding(horizontal=14.dp,vertical=2.dp))
+                Text(t(lang,"Més jugadors","Más jugadores"),fontSize=14.sp,fontWeight=FontWeight.Bold,color=ParchmentCard)
+                Text("›",fontSize=34.sp,fontWeight=FontWeight.Bold,color=ParchmentCard,modifier=Modifier.clip(CircleShape).background(GreenDark).clickable{start=(start+1)%players.size}.padding(horizontal=14.dp,vertical=2.dp))
+              }
+              Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(10.dp),verticalAlignment=Alignment.CenterVertically){
                 visible.forEach{p->
                     Card(Modifier.weight(1f).clickable{onPick(p)},colors=CardDefaults.cardColors(containerColor=ParchmentCard),shape=RoundedCornerShape(16.dp),border=BorderStroke(1.5.dp,GoldFrame),elevation=CardDefaults.cardElevation(0.dp)){
                         Column(Modifier.padding(10.dp),horizontalAlignment=Alignment.CenterHorizontally){
                             AvatarImage(p.avatar,Modifier.size(92.dp))
                             Text(p.name,fontSize=22.sp,fontWeight=FontWeight.Bold,maxLines=1)
-                            Text("★ ${p.totalStars(Lang.CA)+p.totalStars(Lang.ES)} "+t(lang,"estrelles","estrellas"),fontSize=14.sp,color=WoodDark,fontWeight=FontWeight.Bold)
+                            Text("★ ${p.totalStars(Lang.CA)+p.totalStars(Lang.ES)} "+t(lang,"estrelles","estrellas"),maxLines=1,fontSize=14.sp,color=WoodDark,fontWeight=FontWeight.Bold)
                             Text("${p.attempts.size} "+t(lang,"reptes fets","retos hechos"),fontSize=12.sp,color=WoodDark)
-                            Button(onClick={onPick(p)},colors=ButtonDefaults.buttonColors(containerColor=Green),shape=RoundedCornerShape(12.dp)){Text(t(lang,"Jugar ▶","Jugar ▶"),fontWeight=FontWeight.Bold)}
+                            Button(onClick={onPick(p)},colors=ButtonDefaults.buttonColors(containerColor=Green),shape=RoundedCornerShape(12.dp)){Text(t(lang,"Jugar ▶","Jugar ▶"),fontWeight=FontWeight.Bold,maxLines=1)}
                             Row{Text("✏️",fontSize=20.sp,modifier=Modifier.clickable{editing=p}.padding(6.dp));Text("🗑️",fontSize=20.sp,modifier=Modifier.clickable{deleting=p}.padding(6.dp))}
                         }
                     }
                 }
-                Card(Modifier.weight(.82f).clickable{showCreate=true},colors=CardDefaults.cardColors(containerColor=Color(0xFFEAF7EE)),shape=RoundedCornerShape(16.dp),border=BorderStroke(1.5.dp,Green),elevation=CardDefaults.cardElevation(0.dp)){
-                    Column(Modifier.padding(10.dp),horizontalAlignment=Alignment.CenterHorizontally){
-                        Box(Modifier.size(72.dp).clip(CircleShape).background(Gold),contentAlignment=Alignment.Center){Text("+",fontSize=44.sp,fontWeight=FontWeight.Bold,color=ParchmentCard)}
-                        Text(t(lang,"Nou jugador","Nuevo jugador"),fontSize=19.sp,fontWeight=FontWeight.Bold,color=GreenDark,textAlign=TextAlign.Center)
-                        Text("📜 "+t(lang,"Crea el teu heroi","Crea tu héroe"),fontSize=12.sp,color=WoodDark,textAlign=TextAlign.Center)
-                    }
+              }
+              Card(Modifier.fillMaxWidth().clickable{showCreate=true},colors=CardDefaults.cardColors(containerColor=Color(0xFFFFF3D6)),shape=RoundedCornerShape(16.dp),border=BorderStroke(1.5.dp,GoldFrame),elevation=CardDefaults.cardElevation(0.dp)){
+                Row(Modifier.padding(horizontal=16.dp,vertical=12.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(14.dp)){
+                    Box(Modifier.size(56.dp).clip(CircleShape).background(Gold),contentAlignment=Alignment.Center){Text("+",fontSize=36.sp,fontWeight=FontWeight.Bold,color=ParchmentCard)}
+                    Column{Text(t(lang,"Nou jugador","Nuevo jugador"),fontSize=21.sp,fontWeight=FontWeight.Bold,color=GreenDark,maxLines=1);Text("📜 "+t(lang,"Crea el teu heroi","Crea tu héroe"),fontSize=13.sp,color=WoodDark,maxLines=1)}
                 }
-                if(players.size>2) Text("›",fontSize=42.sp,fontWeight=FontWeight.Bold,color=ParchmentCard,modifier=Modifier.clip(CircleShape).background(GreenDark).clickable{start=(start+1)%players.size}.padding(horizontal=10.dp))
+              }
             }
         }
         if(players.isEmpty()) Text(t(lang,"Crea el primer jugador!","¡Crea el primer jugador!"),fontSize=18.sp,fontWeight=FontWeight.Bold,color=GreenDark,modifier=Modifier.padding(top=10.dp))

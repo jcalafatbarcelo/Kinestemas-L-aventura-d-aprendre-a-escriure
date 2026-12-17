@@ -349,7 +349,6 @@ function renderProfiles() {
     <div class="reception-logo"><span>Kine</span><strong>stemas</strong><span class="logo-book">📖</span></div>
     <section class="reception-scene">
       <img src="img/guild-reception.webp" alt="">
-      <div class="kali-bubble">${t("Qui juga avui?","¿Quién juega hoy?")}</div>
       <div class="kali-name">Kali</div>
     </section>
     <section class="reception-counter">
