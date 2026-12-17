@@ -349,18 +349,7 @@ function renderProfiles() {
   const attempts=p=>(p.attempts||[]).length;
   const maxStart=Math.max(0,players.length-2);
   profileStart=Math.min(Math.max(0,profileStart),maxStart); // no loop
-  const visible=players.slice(profileStart,profileStart+2);
-  const prevPeek=profileStart>0?players[profileStart-1]:null;
-  const nextPeek=players[profileStart+2]||null;
-  const peek=p=>p?`<article class="reception-peek" style="${avatarStyle(p.avatar)}" aria-hidden="true">${avatarImg(p.avatar,"reception-avatar")}</article>`:"";
-  app.innerHTML = `
-  <section class="reception-full">
-    <div class="reception-logo"><span class="logo-plaque"><span class="logo-kine">Kine</span><span class="logo-stemas">stemas</span><span class="logo-book">📖</span></span></div>
-    <div class="reception-bottom">
-    <section class="reception-counter">
-      ${players.length>2?`<button class="slider-arrow" id="prof-prev" aria-label="previous" ${profileStart===0?"disabled":""}>${sliderArrowSvg(true)}</button>`:""}
-      ${peek(prevPeek)}
-      ${visible.map(p=>`
+  const card=p=>`
       <article class="reception-card" data-pick="${p.id}" style="${avatarStyle(p.avatar)}">
         <span class="reception-avatar-wrap">${avatarImg(p.avatar,"reception-avatar")}</span>
         <strong>${esc(p.name)}</strong>
@@ -368,14 +357,23 @@ function renderProfiles() {
         <small>${attempts(p)} ${t("reptes fets","retos hechos")}</small>
         <button class="play-btn">${t("Jugar ▶","Jugar ▶")}</button>
         <span class="reception-actions"><button data-edit="${p.id}" aria-label="edit">✏️</button><button data-del="${p.id}" aria-label="delete">🗑️</button></span>
-      </article>`).join("")}
-      ${peek(nextPeek)}
-      ${players.length>2?`<button class="slider-arrow" id="prof-next" aria-label="next" ${profileStart>=maxStart?"disabled":""}>${sliderArrowSvg(false)}</button>`:""}
-      <article class="reception-card new-card" id="new-player">
+      </article>`;
+  app.innerHTML = `
+  <section class="reception-full">
+    <div class="reception-logo"><img class="logo-img" src="img/logo-kinestemas.webp" alt="Kinestemas">
+      <span class="logo-subtitle">L'aventura d'aprendre a escriure</span></div>
+    <div class="reception-bottom">
+    <section class="reception-slider">
+      <div class="reception-track ${players.length<=2?"few":""}" style="--start:${profileStart}">
+      ${players.map(card).join("")}
+      </div>
+      ${players.length>2?`<button class="slider-arrow prev" id="prof-prev" aria-label="previous" ${profileStart===0?"disabled":""}><img src="img/btn-arrow-left.webp" alt=""></button>
+      <button class="slider-arrow next" id="prof-next" aria-label="next" ${profileStart>=maxStart?"disabled":""}><img src="img/btn-arrow-right.webp" alt=""></button>`:""}
+    </section>
+    <article class="reception-card new-card" id="new-player">
         <span class="new-plus">+</span><span class="new-text"><strong>${t("Nou jugador","Nuevo jugador")}</strong>
         <small>📜 ${t("Crea el teu heroi","Crea tu héroe")}</small></span>
-      </article>
-    </section>
+    </article>
     </div>
   </section>`;
   const prev=$("#prof-prev"),next=$("#prof-next");
@@ -619,9 +617,9 @@ function renderTrace() {
     <canvas id="trace" width="700" height="700"></canvas>
     <p class="feedback" id="feedback"></p>
     <div class="trace-actions">
-      <button class="btn demo-btn" id="demo">📖 ? ${t("Mira-ho", "Míralo")}</button>
-      <button class="btn secondary" id="clear">🧽 ${t("Esborra", "Borra")}</button>
-      <button class="btn done-btn" id="done" disabled></button>
+      <button class="img-btn" id="demo" aria-label="${t("Mira-ho", "Míralo")}"><img src="img/btn-grimori.webp" alt=""></button>
+      <button class="img-btn" id="clear" aria-label="${t("Esborra", "Borra")}"><img src="img/btn-goma.webp" alt=""></button>
+      <button class="img-btn done-btn" id="done" aria-label="${t("Llest", "Listo")}" disabled><img src="img/btn-check.webp" alt=""></button>
     </div>
     <div id="legend"></div>`;
 
@@ -636,8 +634,9 @@ function renderTrace() {
       const s = starsFor(p, mission, item, lv);
       return `<button class="level-btn ${lv === level ? "on" : ""} ${unlocked ? "" : "locked"}"
         data-level="${lv}" aria-pressed="${lv === level}">
-        <span class="lv-name">${shieldSvg(lv,28)} ${levelName(lv)}</span>
-        <span class="lv-stars">${unlocked ? starsSvg(s,16) : "🔒"}</span>
+        <span class="lv-top">${shieldSvg(lv,30)}<span class="lv-stars">${starsSvg(unlocked?s:0,16)}</span></span>
+        <span class="lv-name">${levelName(lv)}</span>
+        ${unlocked?"":'<img class="lv-lock" src="img/btn-lock.webp" alt="">'}
       </button>`;
     }).join("");
     app.querySelectorAll("[data-level]").forEach(b =>
@@ -664,9 +663,7 @@ function renderTrace() {
       ? glyphs.map((c, i) =>
           `<span class="${i < glyphIndex ? "done" : i === glyphIndex ? "now" : "todo"}">${esc(c)}</span>`).join("")
       : "";
-    doneBtn.textContent = glyphIndex < glyphs.length - 1
-      ? `✅ ${t("Llest!", "¡Ja està!")}`
-      : `✅ ${t("Llest!", "¡Ja està!")}`;
+    // check button is image-only, nothing to translate
     doneBtn.disabled = finished || userStrokes.length === 0;
     renderPanel();
   }
@@ -749,8 +746,12 @@ function renderTrace() {
       drawStroke(stroke, color, 2.2, 0.65);
       if (level !== "easy") return; // medium/hard: no direction arrows
       // direction arrow
-      const samples = sample(stroke, 40);
-      const idx = clamp(Math.round(samples.length * 0.38), 1, samples.length - 2);
+      const samples = sample(stroke, 80);
+      let idx = 1, travelled = 0;
+      while (idx < samples.length - 2 && travelled < 15) {
+        travelled += Math.hypot(samples[idx][0]-samples[idx-1][0], samples[idx][1]-samples[idx-1][1]);
+        idx++;
+      }
       const at = samples[idx], ahead = samples[idx + 1];
       const ang = Math.atan2(ahead[1] - at[1], ahead[0] - at[0]);
       const [tx, ty] = X(at);

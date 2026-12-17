@@ -15,6 +15,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -611,33 +613,19 @@ private fun avatarPalette(avatar:String):AvatarPalette=when(avatarId(avatar).sub
  "pirate"->AvatarPalette(Color(0xFFB03A48),Color(0xFFF7D9DC),Color(0xFF75262F))
  else->AvatarPalette(GoldFrame,Color(0xFFFFF3D6),WoodDark)
 }
-/** Wooden sign arrow for the player slider, in the guild design. */
+/** Illustrated wooden arrow button for the player slider. */
 @Composable private fun SliderArrow(left:Boolean,enabled:Boolean,onClick:()->Unit){
- Box(Modifier.size(44.dp).clip(RoundedCornerShape(12.dp))
-   .background(Brush.verticalGradient(listOf(Wood,WoodDark)))
-   .border(2.dp,Color(0xFF5E3A17),RoundedCornerShape(12.dp))
-   .clickable(enabled=enabled){onClick()},
-   contentAlignment=Alignment.Center){
-  Canvas(Modifier.size(26.dp)){
-   val a=if(enabled)1f else .35f
-   val path=Path().apply{
-    if(left){moveTo(size.width*.78f,size.height*.12f);lineTo(size.width*.22f,size.height*.5f);lineTo(size.width*.78f,size.height*.88f)}
-    else{moveTo(size.width*.22f,size.height*.12f);lineTo(size.width*.78f,size.height*.5f);lineTo(size.width*.22f,size.height*.88f)}
-    close()}
-   drawPath(path,Color(0xFFFFF3D6).copy(alpha=a))
-   drawPath(path,Color(0xFF5E3A17).copy(alpha=a),style=DrawStroke(width=2f))
-  }
+ Box(Modifier.size(52.dp).graphicsLayer(alpha=if(enabled)1f else .35f)
+   .clickable(enabled=enabled){onClick()}){
+  AssetTexture(if(left)"art/btn-arrow-left.webp" else "art/btn-arrow-right.webp",Modifier.fillMaxSize(),ContentScale.Crop)
  }
 }
-/** Kinestemas logo as a carved wooden guild plaque, not outlined text. */
+/** Kinestemas logo artwork with its subtitle, not text plus a book icon. */
 @Composable private fun KinestemasLogo(){
- Row(Modifier.clip(RoundedCornerShape(14.dp))
-   .background(Brush.verticalGradient(listOf(Color(0xFFD9A45E),Wood)))
-   .border(2.dp,WoodDark,RoundedCornerShape(14.dp))
-   .padding(horizontal=14.dp,vertical=5.dp),verticalAlignment=Alignment.CenterVertically){
-  Text("Kine",fontSize=26.sp,fontWeight=FontWeight.Bold,color=GreenDark)
-  Text("stemas",fontSize=26.sp,fontWeight=FontWeight.Bold,color=Color(0xFFFFF3D6))
-  Spacer(Modifier.width(8.dp));Text("📖",fontSize=20.sp)
+ Column(horizontalAlignment=Alignment.CenterHorizontally){
+  AssetTexture("art/logo-kinestemas.webp",Modifier.width(252.dp).height(87.dp),ContentScale.Crop)
+  Text("L'aventura d'aprendre a escriure",fontSize=15.sp,fontWeight=FontWeight.Bold,color=WoodDark,maxLines=1,
+    modifier=Modifier.clip(RoundedCornerShape(50)).background(Color(0xE6FFF3D6)).border(1.5.dp,GoldFrame,RoundedCornerShape(50)).padding(horizontal=12.dp,vertical=3.dp))
  }
 }
 
@@ -651,7 +639,7 @@ private fun ProfilesScreen(
     var editing by remember { mutableStateOf<Player?>(null) }
     var deleting by remember { mutableStateOf<Player?>(null) }
     var start by remember { mutableIntStateOf(0) }
-    val maxStart=max(0,players.size-2); val clampedStart=start.coerceIn(0,maxStart); val visible=players.drop(clampedStart).take(2); val prevPeek=if(clampedStart>0)players[clampedStart-1] else null; val nextPeek=players.getOrNull(clampedStart+2)
+    val maxStart=max(0,players.size-2); val clampedStart=start.coerceIn(0,maxStart)
     // Full-screen reception scene: the illustration reaches every edge,
     // player cards sit on the counter at the bottom and "Nou jugador"
     // stays apart below them, as in the approved mockup.
@@ -667,34 +655,42 @@ private fun ProfilesScreen(
         Column(
             Modifier.align(Alignment.BottomCenter).fillMaxWidth()
                 .windowInsetsPadding(WindowInsets.navigationBars)
-                .padding(horizontal=14.dp,vertical=12.dp),
+                .padding(vertical=12.dp),
             verticalArrangement=Arrangement.spacedBy(10.dp),
         ){
-            Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp),verticalAlignment=Alignment.CenterVertically){
-              if(players.size>2) SliderArrow(true,clampedStart>0){start=clampedStart-1}
-              // Peek of previous card: signals there is one to the left.
-              prevPeek?.let{p->val pal=avatarPalette(p.avatar);Card(Modifier.width(30.dp).height(210.dp),colors=CardDefaults.cardColors(containerColor=pal.soft),shape=RoundedCornerShape(16.dp),border=BorderStroke(2.dp,pal.accent)){Column(Modifier.fillMaxSize(),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center){AvatarImage(p.avatar,Modifier.size(44.dp))}}}
-              visible.forEach{p->
+            // Slider without loop: neighbouring cards are normal cards
+            // running under the arrows and clipped by the screen edge,
+            // so what fits is shown and the rest is hidden.
+            BoxWithConstraints(Modifier.fillMaxWidth().height(240.dp).clip(RoundedCornerShape(0.dp))){
+              val cardW=158.dp; val gap=10.dp; val step=cardW+gap
+              val rowOffset=if(players.size<=2){
+                (maxWidth-(cardW*players.size+gap*max(0,players.size-1)))/2
+              } else {
+                (maxWidth-(cardW*2+gap))/2-step*clampedStart
+              }
+              Row(Modifier.offset(x=rowOffset).height(240.dp),horizontalArrangement=Arrangement.spacedBy(gap),verticalAlignment=Alignment.CenterVertically){
+              players.forEach{p->
                 val pal=avatarPalette(p.avatar)
-                Card(Modifier.weight(1f).height(230.dp).clickable{onPick(p)},colors=CardDefaults.cardColors(containerColor=ParchmentCard),shape=RoundedCornerShape(16.dp),border=BorderStroke(2.dp,pal.accent),elevation=CardDefaults.cardElevation(4.dp)){
-                  Column(Modifier.fillMaxSize().padding(horizontal=10.dp,vertical=12.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center){
-                    Box(Modifier.clip(CircleShape).background(pal.soft).padding(4.dp)){AvatarImage(p.avatar,Modifier.size(84.dp))}
-                    Spacer(Modifier.height(6.dp))
+                Card(Modifier.width(cardW).height(232.dp).clickable{onPick(p)},colors=CardDefaults.cardColors(containerColor=ParchmentCard),shape=RoundedCornerShape(16.dp),border=BorderStroke(2.dp,pal.accent),elevation=CardDefaults.cardElevation(4.dp)){
+                  Column(Modifier.fillMaxSize().padding(horizontal=10.dp,vertical=10.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center){
+                    Box(Modifier.clip(CircleShape).background(pal.soft).padding(4.dp)){AvatarImage(p.avatar,Modifier.size(72.dp))}
+                    Spacer(Modifier.height(5.dp))
                     Text(p.name,fontSize=22.sp,fontWeight=FontWeight.Bold,maxLines=1,textAlign=TextAlign.Center,color=pal.deep)
                     Text("★ ${p.totalStars(Lang.CA)+p.totalStars(Lang.ES)} "+t(lang,"estrelles","estrellas"),maxLines=1,fontSize=14.sp,color=pal.deep,fontWeight=FontWeight.Bold,textAlign=TextAlign.Center,modifier=Modifier.clip(RoundedCornerShape(50)).background(pal.soft).padding(horizontal=10.dp,vertical=2.dp))
                     Text("${p.attempts.size} "+t(lang,"reptes fets","retos hechos"),fontSize=12.sp,color=WoodDark,textAlign=TextAlign.Center)
-                    Spacer(Modifier.height(6.dp))
-                    Button(onClick={onPick(p)},colors=ButtonDefaults.buttonColors(containerColor=pal.accent),shape=RoundedCornerShape(12.dp)){Text(t(lang,"Jugar ▶","Jugar ▶"),fontWeight=FontWeight.Bold,maxLines=1)}
-                    Row(horizontalArrangement=Arrangement.Center){Text("✏️",fontSize=18.sp,modifier=Modifier.clickable{editing=p}.padding(4.dp));Text("🗑️",fontSize=18.sp,modifier=Modifier.clickable{deleting=p}.padding(4.dp))}
+                    Spacer(Modifier.height(5.dp))
+                    Button(onClick={onPick(p)},colors=ButtonDefaults.buttonColors(containerColor=pal.accent),shape=RoundedCornerShape(12.dp),contentPadding=PaddingValues(horizontal=18.dp,vertical=6.dp)){Text(t(lang,"Jugar ▶","Jugar ▶"),fontWeight=FontWeight.Bold,maxLines=1)}
+                    Row(horizontalArrangement=Arrangement.Center){Text("✏️",fontSize=17.sp,modifier=Modifier.clickable{editing=p}.padding(3.dp));Text("🗑️",fontSize=17.sp,modifier=Modifier.clickable{deleting=p}.padding(3.dp))}
                   }
                 }
               }
-              if(visible.size==1) Spacer(Modifier.weight(1f))
-              // Peek of next card: signals there is another player.
-              nextPeek?.let{p->val pal=avatarPalette(p.avatar);Card(Modifier.width(30.dp).height(210.dp),colors=CardDefaults.cardColors(containerColor=pal.soft),shape=RoundedCornerShape(16.dp),border=BorderStroke(2.dp,pal.accent)){Column(Modifier.fillMaxSize(),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center){AvatarImage(p.avatar,Modifier.size(44.dp))}}}
-              if(players.size>2) SliderArrow(false,clampedStart<maxStart){start=clampedStart+1}
+              }
+              if(players.size>2){
+                Box(Modifier.align(Alignment.CenterStart).padding(start=4.dp)){SliderArrow(true,clampedStart>0){start=clampedStart-1}}
+                Box(Modifier.align(Alignment.CenterEnd).padding(end=4.dp)){SliderArrow(false,clampedStart<maxStart){start=clampedStart+1}}
+              }
             }
-            Card(Modifier.fillMaxWidth().clickable{showCreate=true},colors=CardDefaults.cardColors(containerColor=Color(0xFFFFF3D6)),shape=RoundedCornerShape(16.dp),border=BorderStroke(1.5.dp,GoldFrame),elevation=CardDefaults.cardElevation(4.dp)){
+            Card(Modifier.fillMaxWidth().padding(horizontal=14.dp).clickable{showCreate=true},colors=CardDefaults.cardColors(containerColor=Color(0xFFFFF3D6)),shape=RoundedCornerShape(16.dp),border=BorderStroke(1.5.dp,GoldFrame),elevation=CardDefaults.cardElevation(4.dp)){
                 Row(Modifier.padding(horizontal=16.dp,vertical=10.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(14.dp)){
                     Box(Modifier.size(52.dp).clip(CircleShape).background(Gold),contentAlignment=Alignment.Center){Text("+",fontSize=34.sp,fontWeight=FontWeight.Bold,color=ParchmentCard)}
                     Column{Text(t(lang,"Nou jugador","Nuevo jugador"),fontSize=21.sp,fontWeight=FontWeight.Bold,color=GreenDark,maxLines=1);Text("📜 "+t(lang,"Crea el teu heroi","Crea tu heroi"),fontSize=13.sp,color=WoodDark,maxLines=1)}
@@ -1606,36 +1602,34 @@ private fun DifficultySelector(
     onSelect: (Difficulty) -> Unit,
     onLocked: (Difficulty) -> Unit,
 ) {
-    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Difficulty.entries.forEach { difficulty ->
-                val unlocked = player.isUnlocked(lang, mission, item, difficulty)
-                val isSelected = difficulty == selected
+    // Shield + stars first, level name small underneath; the lock badge
+    // overlaps the right edge by about 10% with a soft shadow.
+    Row(Modifier.fillMaxWidth().padding(horizontal=16.dp),horizontalArrangement=Arrangement.spacedBy(10.dp)) {
+        Difficulty.entries.forEach { difficulty ->
+            val unlocked = player.isUnlocked(lang, mission, item, difficulty)
+            val isSelected = difficulty == selected
+            Box(Modifier.weight(1f).height(70.dp)) {
                 Box(
-                    modifier = Modifier.weight(1f).height(56.dp)
+                    modifier = Modifier.fillMaxSize()
                         .clip(RoundedCornerShape(14.dp))
-                        .background(
-                            when {
-                                isSelected -> Gold
-                                unlocked -> ParchmentCard
-                                else -> Cream
-                            }
-                        )
-                        .border(
-                            if (isSelected) 3.dp else 2.dp,
-                            if (isSelected) WoodDark else Wood,
-                            RoundedCornerShape(14.dp),
-                        )
+                        .background(when { isSelected -> Gold; unlocked -> ParchmentCard; else -> Cream })
+                        .border(if (isSelected) 3.dp else 2.dp, if (isSelected) WoodDark else Wood, RoundedCornerShape(14.dp))
                         .clickable { if (unlocked) onSelect(difficulty) else onLocked(difficulty) }
-                        .padding(6.dp),
+                        .padding(horizontal=6.dp,vertical=5.dp),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(6.dp)){
-                            ShieldIcon(difficulty,Modifier.size(28.dp))
-                            Text(difficultyLabel(lang,difficulty),fontSize=16.sp,fontWeight=FontWeight.Bold,maxLines=1,color=if(unlocked)Ink else Color.Gray)
+                    Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center) {
+                        Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(5.dp)){
+                            ShieldIcon(difficulty,Modifier.size(30.dp))
+                            StarsRow(if(unlocked)player.starsFor(lang,mission,item,difficulty) else 0,fontSize=15)
                         }
-                        if(unlocked) StarsRow(player.starsFor(lang,mission,item,difficulty),fontSize=14) else Text("🔒",fontSize=14.sp)
+                        Text(difficultyLabel(lang,difficulty),fontSize=13.sp,fontWeight=FontWeight.Bold,maxLines=1,textAlign=TextAlign.Center,color=if(unlocked)Ink else Color.Gray)
+                    }
+                }
+                if(!unlocked){
+                    Box(Modifier.align(Alignment.TopEnd).offset(x=7.dp,y=(-6).dp).size(30.dp)
+                        .graphicsLayer(shadowElevation=6f,shape=CircleShape,clip=false)){
+                        AssetTexture("art/btn-lock.webp",Modifier.fillMaxSize(),ContentScale.Crop)
                     }
                 }
             }
@@ -1919,9 +1913,14 @@ BackArrow(onBack)
                     )
                     if (showArrows) {
                         // direction arrow part-way along the stroke (EASY only)
-                        val samples = Glyphs.sample(stroke, 40)
-                        val atIdx = (samples.size * 0.38f).roundToInt()
-                            .coerceIn(1, samples.size - 2)
+                        val samples = Glyphs.sample(stroke, 80)
+                        // Arrowhead just past the numbered start badge,
+                        // so direction reads as coming out of the number.
+                        var travelled = 0f; var atIdx = 1
+                        while (atIdx < samples.size - 2 && travelled < 15f) {
+                            travelled += hypot(samples[atIdx].x-samples[atIdx-1].x, samples[atIdx].y-samples[atIdx-1].y)
+                            atIdx++
+                        }
                         val at = samples[atIdx]
                         val ahead = samples[atIdx + 1]
                         val ang = kotlin.math.atan2(ahead.y - at.y, ahead.x - at.x)
@@ -1995,101 +1994,49 @@ BackArrow(onBack)
             }
         }
 
-        // ---- Controls ----
+        // ---- Controls: illustrated buttons, check with no text ----
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 16.dp),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            OutlinedButton(
-                onClick = {
-                    if (demoPlaying) {
-                        demoPlaying = false
-                        demoProgress = 0f
-                    } else {
-                        demoPlaying = true
-                    }
-                },
-                modifier = Modifier.weight(1f).height(56.dp),
-                shape = RoundedCornerShape(14.dp),
-                border = BorderStroke(2.dp, WoodDark),
-            ) {
-                Text(
-                    if (demoPlaying) {
-                        t(lang, "⏹️ Para", "⏹️ Para")
-                    } else {
-                        t(lang, "📖 ? Mira-ho", "📖 ? Míralo")
-                    },
-                    fontSize = 18.sp, fontWeight = FontWeight.Bold, maxLines = 1,
-                )
+            Box(Modifier.weight(1f).height(64.dp).clickable{
+                if (demoPlaying) { demoPlaying=false; demoProgress=0f } else demoPlaying=true
+            }){
+                AssetTexture("art/btn-grimori.webp",Modifier.fillMaxSize(),ContentScale.Crop)
+                if(demoPlaying) Text("⏹",fontSize=24.sp,color=WoodDark,modifier=Modifier.align(Alignment.Center)
+                    .clip(CircleShape).background(Color(0xCCFFF3D6)).padding(horizontal=8.dp,vertical=2.dp))
             }
-            OutlinedButton(
-                onClick = { userStrokes.clear(); currentStroke.clear(); feedback = null },
-                modifier = Modifier.weight(1f).height(56.dp),
-                shape = RoundedCornerShape(14.dp),
-                border = BorderStroke(2.dp, WoodDark),
-            ) {
-                Text(
-                    t(lang, "🧽 Esborra", "🧽 Borra"),
-                    fontSize = 18.sp, fontWeight = FontWeight.Bold, maxLines = 1,
-                )
+            Box(Modifier.weight(1f).height(64.dp).clickable{
+                userStrokes.clear(); currentStroke.clear(); feedback=null
+            }){
+                AssetTexture("art/btn-goma.webp",Modifier.fillMaxSize(),ContentScale.Crop)
             }
-            Button(
-                onClick = {
-                    if (finishedStars != null) return@Button // never save twice
+            val doneEnabled=finishedStars==null && userStrokes.isNotEmpty()
+            Box(Modifier.weight(1.15f).height(64.dp)
+                .graphicsLayer(alpha=if(doneEnabled)1f else .45f)
+                .clickable(enabled=doneEnabled){
+                    if (finishedStars != null) return@clickable
                     val score = scoreGlyph(strokes, userStrokes)
                     val stars = starsForScore(score)
                     if (stars == 0) {
                         feedback = when (difficulty) {
-                            Difficulty.EASY -> t(
-                                lang,
-                                "Gairebé! Segueix els números i les fletxes ➤ i torna-ho a provar 💪",
-                                "¡Casi! Sigue los números y las flechas ➤ e inténtalo otra vez 💪",
-                            )
-                            Difficulty.MEDIUM -> t(
-                                lang,
-                                "Gairebé! Segueix els números en ordre i torna-ho a provar 💪",
-                                "¡Casi! Sigue los números en orden e inténtalo otra vez 💪",
-                            )
-                            Difficulty.HARD -> t(
-                                lang,
-                                "Gairebé! Recorda l'ordre dels traços i torna-ho a provar 💪",
-                                "¡Casi! Recuerda el orden de los trazos e inténtalo otra vez 💪",
-                            )
+                            Difficulty.EASY -> t(lang,"Gairebé! Segueix els números i les fletxes ➤ i torna-ho a provar 💪","¡Casi! Sigue los números y las flechas ➤ e inténtalo otra vez 💪")
+                            Difficulty.MEDIUM -> t(lang,"Gairebé! Segueix els números en ordre i torna-ho a provar 💪","¡Casi! Sigue los números en orden e inténtalo otra vez 💪")
+                            Difficulty.HARD -> t(lang,"Gairebé! Recorda l'ordre dels traços i torna-ho a provar 💪","¡Casi! Recuerda el orden de los trazos e inténtalo otra vez 💪")
                         }
                     } else if (glyphIndex < glyphs.size - 1) {
-                        glyphScores += score
-                        feedback = null
-                        glyphIndex++
+                        glyphScores += score; feedback=null; glyphIndex++
                     } else {
                         glyphScores += score
-                        // Celebration judges this attempt; the stored best is
-                        // captured first and never goes down on a weaker repeat.
                         var overall = starsForScore(glyphScores.average().toFloat()).coerceAtLeast(1)
                         if (overall == 3 && glyphScores.any { it < 0.80f }) overall = 2
                         finishedBestBefore = player.starsFor(lang, mission, item, difficulty)
-                        finishedNextWasLocked = difficulty.next()?.let {
-                            !player.isUnlocked(lang, mission, item, it)
-                        } ?: false
+                        finishedNextWasLocked = difficulty.next()?.let { !player.isUnlocked(lang, mission, item, it) } ?: false
                         finishedStars = overall
                         onSave(overall, difficulty)
                     }
-                },
-                enabled = finishedStars == null && userStrokes.isNotEmpty(),
-                modifier = Modifier.weight(1.15f).height(56.dp),
-                shape = RoundedCornerShape(14.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = Green, contentColor = Color.White,
-                ),
-                elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp),
-            ) {
-                Text(
-                    if (glyphIndex < glyphs.size - 1) {
-                        t(lang, "Llest! ✅", "¡Ja està! ✅")
-                    } else {
-                        t(lang, "Llest! ✅", "¡Ja està! ✅")
-                    },
-                    fontSize = 22.sp,
-                )
+                }){
+                AssetTexture("art/btn-check.webp",Modifier.fillMaxSize(),ContentScale.Crop)
             }
         }
         feedback?.let {
