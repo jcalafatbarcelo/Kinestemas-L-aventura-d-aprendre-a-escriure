@@ -126,8 +126,8 @@ tasks.matching { it.name == "assembleDebug" || it.name == "bundleRelease" }
                 check("assets/art/guild-hero.webp" in names) {
                     "guild artwork missing from APK: $names"
                 }
-                check("assets/art/dragon-celebration.webp" in names) {
-                    "dragon artwork missing from APK"
+                listOf("hero-knight", "hero-elf", "hero-owl", "hero-dragon", "quest-sheet", "quest-sheet-wide", "icon").forEach { art ->
+                    check("assets/art/$art.webp" in names) { "original artwork missing from APK: $art" }
                 }
                 check("assets/art/wood-board.webp" in names) {
                     "wood board texture missing from APK"

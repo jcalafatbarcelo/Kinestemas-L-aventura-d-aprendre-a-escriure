@@ -73,6 +73,8 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -384,6 +386,7 @@ private fun ArtImage(asset: String, modifier: Modifier = Modifier) {
             bitmap = bitmap.asImageBitmap(),
             contentDescription = null,
             contentScale = ContentScale.Crop,
+            colorFilter = ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0.86f) }),
             modifier = modifier.clip(RoundedCornerShape(8.dp))
                 .border(3.dp, WoodDark, RoundedCornerShape(8.dp)),
         )
@@ -401,7 +404,7 @@ private fun GuildScene(modifier: Modifier = Modifier) {
 /** Dragon wizard celebration artwork, square and uncropped. */
 @Composable
 private fun DragonBadge(modifier: Modifier = Modifier) {
-    ArtImage("art/dragon-celebration.webp", modifier.aspectRatio(1f))
+    ArtImage("art/hero-dragon.webp", modifier.aspectRatio(1f))
 }
 
 /** Big square wooden mission tile with the target drawing as text. */
@@ -457,19 +460,34 @@ private fun SheetPin(modifier: Modifier = Modifier) {
     )
 }
 
-/** Wood-grain board texture (planks, grain, knots), like the Muse app. */
+/** Original Muse board texture with its parchment wash (theme.css .wood-board). */
 @Composable
 private fun WoodTexture(modifier: Modifier = Modifier) {
+    AssetTexture("art/wood-board.webp", modifier, ContentScale.Crop)
+    Box(modifier.background(Color(0x33FDF3DC))) // rgba(253,243,220,.20) veil
+}
+
+/** Original illustrated quest sheet stretched 100%x100% (theme.css .quest-sheet). */
+@Composable
+private fun QuestSheetTexture(modifier: Modifier = Modifier, wide: Boolean = false) {
+    AssetTexture(
+        if (wide) "art/quest-sheet-wide.webp" else "art/quest-sheet.webp",
+        modifier, ContentScale.FillBounds,
+    )
+}
+
+@Composable
+private fun AssetTexture(asset: String, modifier: Modifier, scale: ContentScale) {
     val context = LocalContext.current
-    val bitmap = remember {
+    val bitmap = remember(asset) {
         runCatching {
-            context.assets.open("art/wood-board.webp").use { BitmapFactory.decodeStream(it) }
+            context.assets.open(asset).use { BitmapFactory.decodeStream(it) }
         }.getOrNull()
     }
     if (bitmap != null) {
         Image(
             bitmap = bitmap.asImageBitmap(), contentDescription = null,
-            contentScale = ContentScale.Crop, modifier = modifier,
+            contentScale = scale, modifier = modifier,
         )
     } else {
         Box(modifier.background(Wood))
@@ -851,6 +869,7 @@ private fun HomeScreen(
                                 elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
                             ) {
                               Box {
+                                QuestSheetTexture(Modifier.matchParentSize())
                                 Column(
                                     Modifier.padding(5.dp)
                                         .border(2.dp, GoldFrame, RoundedCornerShape(11.dp))
@@ -858,7 +877,12 @@ private fun HomeScreen(
                                 ) {
                                     Box {
                                         ArtImage(
-                                            "art/mission-${mission.name.lowercase()}.webp",
+                                            when (mission) {
+                                                Mission.UPPER -> "art/hero-knight.webp"
+                                                Mission.LOWER -> "art/hero-elf.webp"
+                                                Mission.NUMBERS -> "art/hero-owl.webp"
+                                                Mission.WORDS -> "art/hero-dragon.webp"
+                                            },
                                             Modifier.fillMaxWidth().aspectRatio(1.15f)
                                                 .clip(RoundedCornerShape(10.dp))
                                                 .border(2.dp, Wood, RoundedCornerShape(10.dp)),
@@ -1091,7 +1115,9 @@ private fun GridItemCard(
             border = BorderStroke(4.dp, GoldFrame),
             elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
         ) {
-            Box(
+            Box(Modifier.fillMaxSize()) {
+              QuestSheetTexture(Modifier.matchParentSize(), wide = mission == Mission.WORDS)
+              Box(
                 Modifier.fillMaxSize().padding(4.dp)
                     .border(2.dp, GoldFrame, RoundedCornerShape(11.dp))
                     .padding(horizontal = 4.dp, vertical = 8.dp)
@@ -1126,6 +1152,7 @@ private fun GridItemCard(
                     }
                 }
                 LeafCorners()
+              }
             }
         }
         SheetPin(Modifier.align(Alignment.TopCenter).offset(y = (-10).dp).size(16.dp))

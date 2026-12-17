@@ -439,7 +439,7 @@ function renderHome() {
       ${missions.map(([m, badge, name]) => {
         const { items, done, filled, diamonds } = missionStats(p, m);
         return `<button class="sheet mission mission-${m.toLowerCase()}" data-mission="${m}">
-          <span class="mission-art"><img src="img/mission-${m.toLowerCase()}.webp" alt=""><span class="mission-badge">${badge}</span></span>
+          <span class="mission-art"><img src="img/${{UPPER:"hero-knight",LOWER:"hero-elf",NUMBERS:"hero-owl",WORDS:"hero-dragon"}[m]}.webp" alt=""><span class="mission-badge">${badge}</span></span>
           <span class="name">${name}</span>
           <span class="mission-subtitle">${missionSubtitle(m)}</span>
           <span class="reward">${"★".repeat(filled)}${"☆".repeat(3 - filled)}
@@ -855,7 +855,7 @@ function renderTrace() {
       <div class="sheet dialog celebration">
         <h2>🎉 ${t(`Molt bé, ${esc(p.name)}!`, `¡Muy bien, ${esc(p.name)}!`)}</h2>
         <p class="celebration-level">${LEVEL_ICONS[level]} ${levelName(level)}</p>
-        <img class="hero-dragon" src="img/dragon-celebration.webp" alt="">
+        <img class="hero-dragon" src="img/hero-dragon.webp" alt="">
         <div class="bigstars">${"⭐".repeat(overall)}${"☆".repeat(3 - overall)}</div>
         ${bestBefore > overall ? `<p class="best-mark">${t("La teva millor marca", "Tu mejor marca")}: ${"⭐".repeat(bestBefore)}${"☆".repeat(3 - bestBefore)}</p>` : ""}
         <p style="font-size:1.6rem;margin:.2em 0">🎊 ✨ 🐉 ✨ 🎊</p>
