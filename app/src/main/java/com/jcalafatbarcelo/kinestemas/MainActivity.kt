@@ -126,13 +126,13 @@ class MainActivity : ComponentActivity() {
             MaterialTheme(
                 colorScheme = lightColorScheme(
                     primary = Green,
-                    background = Cream,
+                    background = SkyPale,
                     surface = Color.White,
                     onBackground = Ink,
                     onSurface = Ink,
                 )
             ) {
-                Surface(modifier = Modifier.fillMaxSize(), color = Cream) {
+                Surface(modifier = Modifier.fillMaxSize(), color = SkyPale) {
                     // Android 15/targetSdk 35 draws edge-to-edge: keep every
                     // screen (and especially back arrows) below the status
                     // bar and above the navigation bar, with a little air.
@@ -300,7 +300,7 @@ private fun missionEmoji(mission: Mission): String = when (mission) {
     Mission.WORDS -> "📚"
 }
 
-private fun starsText(stars: Int): String = "⭐".repeat(stars) + "☆".repeat(3 - stars)
+private fun starsText(stars: Int): String = "★".repeat(stars) + "☆".repeat(3 - stars)
 
 /**
  * Short LEK notice, visible in the app (home footer + kinesteme panel), not
@@ -441,7 +441,7 @@ private fun ProfilesScreen(
     var showCreate by remember { mutableStateOf(players.isEmpty()) }
     var editing by remember { mutableStateOf<Player?>(null) }
     var deleting by remember { mutableStateOf<Player?>(null) }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
+    Column(Modifier.fillMaxSize().background(SkyPale).verticalScroll(rememberScrollState()).padding(16.dp)) {
         GuildScene(Modifier.fillMaxWidth().height(190.dp))
         Spacer(Modifier.height(12.dp))
         Text("Kinestemas", fontSize = 34.sp, fontWeight = FontWeight.Bold, color = GreenDark)
@@ -460,8 +460,8 @@ private fun ProfilesScreen(
                 modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp)
                     .clickable { onPick(p) },
                 colors = CardDefaults.cardColors(containerColor = ParchmentCard),
-                shape = RoundedCornerShape(6.dp),
-                border = BorderStroke(2.dp, Wood),
+                shape = RoundedCornerShape(14.dp),
+                border = BorderStroke(3.dp, WoodDark),
                 elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
             ) {
                 Row(
@@ -494,7 +494,7 @@ private fun ProfilesScreen(
         Button(
             onClick = { showCreate = true },
             modifier = Modifier.fillMaxWidth().height(60.dp),
-            shape = RoundedCornerShape(6.dp),
+            shape = RoundedCornerShape(14.dp),
             colors = ButtonDefaults.buttonColors(containerColor = Green, contentColor = Color.White),
             elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp),
         ) {
@@ -836,56 +836,109 @@ private fun GridScreen(
     onItem: (String) -> Unit,
 ) {
     val items = missionItems(data, lang, mission)
-    Column(Modifier.fillMaxSize()) {
-        TopBar("${missionEmoji(mission)} ${missionLabel(lang, mission)}", onBack)
-        if (mission == Mission.UPPER || mission == Mission.LOWER) {
-            Text(
-                t(
-                    lang,
-                    "Ordre dels kinestemes: vocals, continus, forçats, breus i especials.",
-                    "Orden de los kinestemas: vocales, continuos, forzados, breves y especiales.",
-                ),
-                modifier = Modifier.padding(horizontal = 16.dp),
-                fontSize = 14.sp,
-            )
-        }
-        LazyVerticalGrid(
-            columns = GridCells.Fixed(if (mission == Mission.WORDS) 2 else 4),
-            modifier = Modifier.fillMaxSize().padding(12.dp),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+    Column(Modifier.fillMaxSize().background(SkyPale)) {
+        TopBar(missionLabel(lang, mission), onBack)
+        // Wooden guild board, like the Muse app: mission sheets pinned on
+        // honey wood over a sky background, never a flat beige page.
+        Box(
+            Modifier.weight(1f).fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp)
+                .clip(RoundedCornerShape(20.dp)).background(Wood)
+                .border(4.dp, WoodDark, RoundedCornerShape(20.dp))
         ) {
-            items(items) { item ->
-                val info = data.letters[item.uppercase()]
-                Card(
-                    modifier = Modifier.aspectRatio(if (mission == Mission.WORDS) 1.3f else 0.75f)
-                        .clickable { onItem(item) },
-                    colors = CardDefaults.cardColors(containerColor = ParchmentCard),
-                    shape = RoundedCornerShape(6.dp),
-                    border = BorderStroke(2.dp, Wood),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-                ) {
-                    Column(
-                        Modifier.fillMaxSize().padding(6.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center,
+            Canvas(Modifier.fillMaxSize()) {
+                val plank = 92.dp.toPx()
+                var y = plank
+                while (y < size.height) {
+                    drawLine(WoodDark.copy(alpha = 0.35f), Offset(0f, y), Offset(size.width, y), strokeWidth = 3.dp.toPx())
+                    y += plank
+                }
+            }
+            Column(Modifier.fillMaxSize().padding(horizontal = 14.dp, vertical = 16.dp)) {
+                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    Box(
+                        Modifier.clip(RoundedCornerShape(16.dp)).background(ParchmentCard)
+                            .border(3.dp, WoodDark, RoundedCornerShape(16.dp))
+                            .padding(horizontal = 20.dp, vertical = 9.dp)
                     ) {
-                        if (info != null && mission != Mission.WORDS) {
-                            Text(info.emoji, fontSize = 20.sp)
-                        }
-                        Text(item, fontSize = if (mission == Mission.WORDS) 26.sp else 34.sp,
-                            fontWeight = FontWeight.Bold)
-                        // Own stars per shield level; 🔒 while a level is locked.
-                        Difficulty.entries.forEach { difficulty ->
-                            val unlocked = player.isUnlocked(lang, mission, item, difficulty)
-                            val stars = player.starsFor(lang, mission, item, difficulty)
-                            Text(
-                                shieldIcons(difficulty) + " " +
-                                    if (unlocked) starsText(stars) else "🔒",
-                                fontSize = 11.sp,
-                                color = if (unlocked) Color(0xFFB26A00) else Color.Gray,
-                                maxLines = 1,
-                            )
+                        Text(
+                            t(lang, "Taulell de missions", "Tablón de misiones") +
+                                " · " + missionLabel(lang, mission),
+                            fontSize = 19.sp, fontWeight = FontWeight.Bold, maxLines = 1,
+                        )
+                    }
+                    SheetPin(Modifier.align(Alignment.CenterStart))
+                }
+                if (mission == Mission.UPPER || mission == Mission.LOWER) {
+                    Text(
+                        t(
+                            lang,
+                            "Ordre dels kinestemes: vocals, continus, forçats, breus i especials.",
+                            "Orden de los kinestemas: vocales, continuos, forzados, breves y especiales.",
+                        ),
+                        modifier = Modifier.padding(top = 10.dp),
+                        fontSize = 14.sp, color = ParchmentCard, fontWeight = FontWeight.Bold,
+                    )
+                }
+                Spacer(Modifier.height(16.dp))
+                LazyVerticalGrid(
+                    columns = GridCells.Fixed(if (mission == Mission.WORDS) 2 else 4),
+                    modifier = Modifier.weight(1f).fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                ) {
+                    items(items) { item ->
+                        val info = data.letters[item.uppercase()]
+                        Box {
+                            Card(
+                                modifier = Modifier.fillMaxWidth()
+                                    .aspectRatio(if (mission == Mission.WORDS) 1.15f else 0.72f)
+                                    .clickable { onItem(item) },
+                                colors = CardDefaults.cardColors(containerColor = ParchmentCard),
+                                shape = RoundedCornerShape(14.dp),
+                                border = BorderStroke(3.dp, WoodDark),
+                                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+                            ) {
+                                Column(Modifier.fillMaxSize()) {
+                                    Box {
+                                        SheetIllustration(Modifier.fillMaxWidth().height(34.dp))
+                                        if (info != null && mission != Mission.WORDS) {
+                                            Box(
+                                                Modifier.align(Alignment.BottomCenter)
+                                                    .offset(y = 13.dp).size(34.dp)
+                                                    .clip(CircleShape).background(ParchmentCard)
+                                                    .border(2.dp, WoodDark, CircleShape),
+                                                contentAlignment = Alignment.Center,
+                                            ) { Text(info.emoji, fontSize = 19.sp) }
+                                        }
+                                    }
+                                    Column(
+                                        Modifier.fillMaxSize().padding(top = 14.dp, start = 4.dp, end = 4.dp, bottom = 6.dp),
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        verticalArrangement = Arrangement.Center,
+                                    ) {
+                                        Text(
+                                            item,
+                                            fontSize = if (mission == Mission.WORDS) 27.sp else 34.sp,
+                                            fontWeight = FontWeight.Bold, maxLines = 1,
+                                        )
+                                        if (mission == Mission.NUMBERS) {
+                                            Text("★".repeat(item.toInt().coerceAtMost(5)), fontSize = 11.sp, color = Gold, maxLines = 1)
+                                        }
+                                        Difficulty.entries.forEach { difficulty ->
+                                            val unlocked = player.isUnlocked(lang, mission, item, difficulty)
+                                            val stars = player.starsFor(lang, mission, item, difficulty)
+                                            Text(
+                                                shieldIcons(difficulty) + " " +
+                                                    if (unlocked) starsText(stars) else "🔒",
+                                                fontSize = 11.sp,
+                                                color = if (unlocked) Color(0xFFB26A00) else Color.Gray,
+                                                maxLines = 1,
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                            SheetPin(Modifier.align(Alignment.TopCenter).offset(y = (-10).dp).size(16.dp))
                         }
                     }
                 }
@@ -939,7 +992,7 @@ private fun SpeakerButton(lang: Lang, assetName: String) {
         },
         enabled = available,
         modifier = Modifier.size(84.dp),
-        shape = RoundedCornerShape(6.dp),
+        shape = RoundedCornerShape(14.dp),
         colors = ButtonDefaults.buttonColors(
             containerColor = Gold, contentColor = Ink,
             disabledContainerColor = Cream, disabledContentColor = Color.Gray,
@@ -1152,7 +1205,7 @@ private fun DifficultySelector(
                 val isSelected = difficulty == selected
                 Box(
                     modifier = Modifier.weight(1f).height(88.dp)
-                        .clip(RoundedCornerShape(6.dp))
+                        .clip(RoundedCornerShape(14.dp))
                         .background(
                             when {
                                 isSelected -> Gold.copy(alpha = 0.40f)
@@ -1163,7 +1216,7 @@ private fun DifficultySelector(
                         .border(
                             if (isSelected) 3.dp else 2.dp,
                             if (isSelected) WoodDark else Wood,
-                            RoundedCornerShape(6.dp),
+                            RoundedCornerShape(14.dp),
                         )
                         .clickable { if (unlocked) onSelect(difficulty) else onLocked(difficulty) }
                         .padding(6.dp),
@@ -1281,7 +1334,7 @@ private fun TraceScreen(
     val nextItem = items.getOrNull(items.indexOf(item) + 1)
 
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 24.dp),
+        Modifier.fillMaxSize().background(SkyPale).verticalScroll(rememberScrollState()).padding(bottom = 24.dp),
     ) {
         TopBar(
             when (mission) {
@@ -1343,9 +1396,9 @@ private fun TraceScreen(
         // ---- Tracing board (the protagonist: big, flat, honey-wood frame) ----
         Box(
             Modifier.fillMaxWidth().padding(16.dp).aspectRatio(1f)
-                .clip(RoundedCornerShape(6.dp))
+                .clip(RoundedCornerShape(14.dp))
                 .background(ParchmentCard)
-                .border(5.dp, WoodDark, RoundedCornerShape(6.dp)),
+                .border(5.dp, WoodDark, RoundedCornerShape(14.dp)),
         ) {
             Canvas(
                 Modifier.fillMaxSize().pointerInput(glyphIndex, session, finishedStars) {
@@ -1518,7 +1571,7 @@ private fun TraceScreen(
                     }
                 },
                 modifier = Modifier.weight(1f).height(56.dp),
-                shape = RoundedCornerShape(6.dp),
+                shape = RoundedCornerShape(14.dp),
                 border = BorderStroke(2.dp, WoodDark),
             ) {
                 Text(
@@ -1533,7 +1586,7 @@ private fun TraceScreen(
             OutlinedButton(
                 onClick = { userStrokes.clear(); currentStroke.clear(); feedback = null },
                 modifier = Modifier.weight(1f).height(56.dp),
-                shape = RoundedCornerShape(6.dp),
+                shape = RoundedCornerShape(14.dp),
                 border = BorderStroke(2.dp, WoodDark),
             ) { Text(t(lang, "🧽 Esborra", "🧽 Borrar"), fontSize = 17.sp) }
         }
@@ -1581,7 +1634,7 @@ private fun TraceScreen(
             },
             enabled = finishedStars == null && userStrokes.isNotEmpty(),
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).height(64.dp),
-            shape = RoundedCornerShape(6.dp),
+            shape = RoundedCornerShape(14.dp),
             colors = ButtonDefaults.buttonColors(
                 containerColor = Green, contentColor = Color.White,
             ),
@@ -1608,8 +1661,8 @@ private fun TraceScreen(
             Card(
                 modifier = Modifier.fillMaxWidth().padding(16.dp),
                 colors = CardDefaults.cardColors(containerColor = ParchmentCard),
-                shape = RoundedCornerShape(6.dp),
-                border = BorderStroke(2.dp, Wood),
+                shape = RoundedCornerShape(14.dp),
+                border = BorderStroke(3.dp, WoodDark),
                 elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
             ) {
                 Column(Modifier.padding(16.dp)) {
@@ -1685,7 +1738,7 @@ private fun TraceScreen(
             Card(
                 modifier = Modifier.fillMaxWidth().heightIn(max = 600.dp),
                 colors = CardDefaults.cardColors(containerColor = ParchmentCard),
-                shape = RoundedCornerShape(6.dp),
+                shape = RoundedCornerShape(14.dp),
                 border = BorderStroke(3.dp, WoodDark),
                 elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
             ) {
@@ -1741,7 +1794,7 @@ private fun TraceScreen(
                                 session++
                             },
                             modifier = Modifier.fillMaxWidth().height(60.dp),
-                            shape = RoundedCornerShape(6.dp),
+                            shape = RoundedCornerShape(14.dp),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = Gold, contentColor = Ink,
                             ),
@@ -1783,7 +1836,7 @@ private fun TraceScreen(
                                 onNext(nextItem, nextLevel)
                             },
                             modifier = Modifier.fillMaxWidth().height(60.dp),
-                            shape = RoundedCornerShape(6.dp),
+                            shape = RoundedCornerShape(14.dp),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = Green, contentColor = Color.White,
                             ),
@@ -1798,7 +1851,7 @@ private fun TraceScreen(
                     OutlinedButton(
                         onClick = { session++ },
                         modifier = Modifier.fillMaxWidth().height(56.dp),
-                        shape = RoundedCornerShape(6.dp),
+                        shape = RoundedCornerShape(14.dp),
                         border = BorderStroke(2.dp, WoodDark),
                     ) {
                         Text(
@@ -1820,10 +1873,12 @@ private fun TraceScreen(
 
 @Composable
 private fun HistoryScreen(lang: Lang, player: Player, onBack: () -> Unit) {
-    Column(Modifier.fillMaxSize()) {
+    Column(Modifier.fillMaxSize().background(SkyPale)) {
         TopBar(t(lang, "La meva història", "Mi historia"), onBack)
         Column(
-            Modifier.padding(horizontal = 16.dp),
+            Modifier.padding(horizontal = 16.dp).clip(RoundedCornerShape(16.dp))
+                .background(ParchmentCard).border(3.dp, WoodDark, RoundedCornerShape(16.dp))
+                .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Text("${player.avatar} ${player.name}", fontSize = 24.sp, fontWeight = FontWeight.Bold)
@@ -1870,7 +1925,9 @@ private fun HistoryScreen(lang: Lang, player: Player, onBack: () -> Unit) {
                 val attemptMission = Mission.entries.firstOrNull { it.name == a.mission }
                 val attemptLang = if (a.lang == Lang.ES.code) Lang.ES else Lang.CA
                 Row(
-                    Modifier.fillMaxWidth().padding(vertical = 6.dp),
+                    Modifier.fillMaxWidth().padding(vertical = 5.dp)
+                        .clip(RoundedCornerShape(14.dp)).background(ParchmentCard)
+                        .border(2.dp, Wood, RoundedCornerShape(14.dp)).padding(horizontal = 12.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Column(Modifier.weight(1f)) {
@@ -1898,7 +1955,7 @@ private fun HistoryScreen(lang: Lang, player: Player, onBack: () -> Unit) {
 
 @Composable
 private fun AboutScreen(lang: Lang, onBack: () -> Unit) {
-    Column(Modifier.fillMaxSize()) {
+    Column(Modifier.fillMaxSize().background(SkyPale)) {
         TopBar(t(lang, "ℹ️ Sobre l'app", "ℹ️ Sobre la app"), onBack)
         Column(
             Modifier.verticalScroll(rememberScrollState()).padding(16.dp),

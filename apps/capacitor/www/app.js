@@ -298,11 +298,9 @@ function go(name, extra = {}) { screen = { name, ...extra }; render(); window.sc
 
 function renderProfiles() {
   app.innerHTML = `
-    <div class="banner">
-      <h1>🧙 Kinestemas: L'aventura d'aprendre a escriure</h1>
-      <div class="sub">${t("🏰 Gremi d'aventurers", "🏰 Gremio de aventureros")}</div>
-    </div>
-    <div class="map-strip" aria-hidden="true">🗺️ ⛰️ 🌲 🏰 🌲 ⛰️ 🧭</div>
+    <section class="guild-card"><img class="guild-hero" src="img/guild-hero.webp" alt="">
+      <div class="guild-greeting"><h1>Kinestemas</h1><p>${t("L'aventura d'aprendre a escriure", "La aventura de aprender a escribir")}</p></div>
+    </section>
     <h2>${t("Qui juga avui? ➤", "¿Quién juega hoy? ➤")}</h2>
     ${players.map(p => `
       <div class="sheet row" data-pick="${p.id}" role="button" style="cursor:pointer">
@@ -449,8 +447,10 @@ function renderGrid() {
           "Ordre dels kinestemes ➤ vocals, continus, forçats, breus i especials.",
           "Orden de los kinestemas ➤ vocales, continuos, forzados, breves y especiales.")}</p>`
       : ""}
+    <section class="board grid-board">
+    <div class="board-title"><span class="board-pin"></span>${t("Taulell de missions", "Tablón de misiones")} · ${titles[mission].replace(/^\S+ /, "")}</div>
     <p class="level-legend">${LEVELS.map(lv => `${LEVEL_ICONS[lv]} ${levelName(lv)}`).join(" · ")}
-      · 🔒 ${t("3 ⭐ per desbloquejar", "3 ⭐ para desbloquear")}</p>
+      · 🔒 ${t("3 ★ per desbloquejar", "3 ★ para desbloquear")}</p>
     <div class="grid ${mission === "WORDS" ? "words" : ""}">
       ${items.map(item => {
         const info = letterInfo(item);
@@ -461,12 +461,12 @@ function renderGrid() {
           return `<span class="lv" title="${levelName(lv)}">${LEVEL_ICONS[lv]}${s ? "⭐".repeat(s) : "☆"}</span>`;
         }).join("");
         return `<button class="slot tile" data-item="${esc(item)}">
-          ${info && mission !== "WORDS" ? `<span class="emoji">${info.emoji}</span>` : ""}
+          <span class="tile-art">${info && mission !== "WORDS" ? `<span class="emoji">${info.emoji}</span>` : ""}</span>
           <span class="glyph">${esc(item)}</span>
           <span class="level-stars">${perLevel}</span>
         </button>`;
       }).join("")}
-    </div>`;
+    </div></section>`;
   $("#back").addEventListener("click", () => go("home"));
   app.querySelectorAll("[data-item]").forEach(b =>
     b.addEventListener("click", () => go("trace", { mission, item: b.dataset.item })));
