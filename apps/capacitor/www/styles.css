@@ -408,3 +408,8 @@ canvas#trace{border:5px solid #d9a441;outline:3px solid var(--wood-dark);outline
 .reception-track .reception-card{flex:0 0 158px!important;width:158px;min-width:158px;max-width:158px;padding:8px;gap:4px;overflow:hidden}
 .reception-track .reception-avatar{width:64px;height:64px}
 .reception-track .play-btn{padding:7px 16px}
+
+/* Logo clear of speech bubble: smaller logo top-left, bubble below it
+   on the right; background illustration no longer carries the bubble. */
+.logo-img{width:196px;max-width:54vw}
+.reception-bubble{position:absolute;top:calc(176px + env(safe-area-inset-top));right:12px;width:178px;max-width:52vw;box-sizing:border-box;background:var(--parchment2);border:2px solid #d9a441;border-radius:24px;padding:10px 14px;font-size:1.3rem;font-weight:900;color:var(--leaf-dark);text-align:center;box-shadow:0 4px 10px #0003;z-index:2}

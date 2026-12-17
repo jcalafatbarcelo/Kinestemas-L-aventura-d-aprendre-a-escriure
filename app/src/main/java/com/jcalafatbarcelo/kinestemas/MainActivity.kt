@@ -625,7 +625,7 @@ private fun avatarPalette(avatar:String):AvatarPalette=when(avatarId(avatar).sub
 /** Lletres màgiques logo artwork with its subtitle, not text plus a book icon. */
 @Composable private fun KinestemasLogo(){
  // Validated child-friendly logo artwork; subtitle is integrated in it.
- AssetTexture("art/logo-kinestemas.webp",Modifier.width(232.dp).height(178.dp),ContentScale.Fit)
+ AssetTexture("art/logo-kinestemas.webp",Modifier.width(196.dp).height(151.dp),ContentScale.Fit)
 }
 
 @Composable
@@ -650,6 +650,14 @@ private fun ProfilesScreen(
             verticalAlignment=Alignment.CenterVertically,
         ){
             KinestemasLogo(); Spacer(Modifier.weight(1f))
+        }
+        // Speech bubble clear of the logo: below it, on the right.
+        Box(Modifier.align(Alignment.TopEnd).windowInsetsPadding(WindowInsets.statusBars)
+            .padding(top=176.dp,end=12.dp).width(178.dp)
+            .background(ParchmentCard,RoundedCornerShape(24.dp))
+            .border(2.dp,GoldFrame,RoundedCornerShape(24.dp))
+            .padding(horizontal=14.dp,vertical=10.dp)){
+            Text(t(lang,"Qui juga avui?","¿Quién juega hoy?"),fontSize=21.sp,fontWeight=FontWeight.Bold,color=GreenDark,textAlign=TextAlign.Center,modifier=Modifier.fillMaxWidth())
         }
         Column(
             Modifier.align(Alignment.BottomCenter).fillMaxWidth()
