@@ -360,12 +360,12 @@ function renderProfiles() {
       </article>`;
   app.innerHTML = `
   <section class="reception-full">
-    <div class="reception-logo"><img class="logo-img" src="img/logo-kinestemas.webp" alt="Lletres màgiques"></div><div class="reception-bubble">${t("Qui juga avui?","¿Quién juega hoy?")}</div>
+    <div class="reception-logo"><img class="logo-img" src="img/logo-kinestemas.webp" alt="Lletres màgiques"></div>
     <div class="reception-bottom">
     <section class="reception-slider">
-      <div class="reception-track ${players.length<=2?"few":""}" style="--start:${profileStart}">
+      <div class="reception-viewport"><div class="reception-track ${players.length<=2?"few":""}" style="--start:${profileStart}">
       ${players.map(card).join("")}
-      </div>
+      </div></div>
       ${players.length>2?`<button class="slider-arrow prev" id="prof-prev" aria-label="previous" ${profileStart===0?"disabled":""}><img src="img/btn-arrow-left.webp" alt=""></button>
       <button class="slider-arrow next" id="prof-next" aria-label="next" ${profileStart>=maxStart?"disabled":""}><img src="img/btn-arrow-right.webp" alt=""></button>`:""}
     </section>

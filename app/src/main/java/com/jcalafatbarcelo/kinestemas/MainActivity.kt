@@ -617,7 +617,7 @@ private fun avatarPalette(avatar:String):AvatarPalette=when(avatarId(avatar).sub
 }
 /** Illustrated wooden arrow button for the player slider. */
 @Composable private fun SliderArrow(left:Boolean,enabled:Boolean,onClick:()->Unit){
- Box(Modifier.size(52.dp).graphicsLayer(alpha=if(enabled)1f else .35f)
+ Box(Modifier.size(48.dp).graphicsLayer(alpha=if(enabled)1f else .35f)
    .clickable(enabled=enabled){onClick()}){
   AssetTexture(if(left)"art/btn-arrow-left.webp" else "art/btn-arrow-right.webp",Modifier.fillMaxSize(),ContentScale.Fit)
  }
@@ -651,14 +651,6 @@ private fun ProfilesScreen(
         ){
             KinestemasLogo(); Spacer(Modifier.weight(1f))
         }
-        // Speech bubble clear of the logo: below it, on the right.
-        Box(Modifier.align(Alignment.TopEnd).windowInsetsPadding(WindowInsets.statusBars)
-            .padding(top=176.dp,end=12.dp).width(178.dp)
-            .background(ParchmentCard,RoundedCornerShape(24.dp))
-            .border(2.dp,GoldFrame,RoundedCornerShape(24.dp))
-            .padding(horizontal=14.dp,vertical=10.dp)){
-            Text(t(lang,"Qui juga avui?","¿Quién juega hoy?"),fontSize=21.sp,fontWeight=FontWeight.Bold,color=GreenDark,textAlign=TextAlign.Center,modifier=Modifier.fillMaxWidth())
-        }
         Column(
             Modifier.align(Alignment.BottomCenter).fillMaxWidth()
                 .windowInsetsPadding(WindowInsets.navigationBars)
@@ -668,14 +660,19 @@ private fun ProfilesScreen(
             // Slider without loop: neighbouring cards are normal cards
             // running under the arrows and clipped by the screen edge,
             // so what fits is shown and the rest is hidden.
-            BoxWithConstraints(Modifier.fillMaxWidth().height(240.dp).clip(RoundedCornerShape(0.dp))){
-              val cardW=158.dp; val gap=10.dp; val step=cardW+gap
+            BoxWithConstraints(Modifier.fillMaxWidth().height(240.dp)){
+              // Two cards fit between the square arrows; sliding left
+              // aligns the next card with the left arrow. Cards are
+              // clipped to the inner region, arrows never overlay them.
+              val arrowReserve=56.dp; val gap=10.dp
+              val cardW=minOf(158.dp,(maxWidth-arrowReserve*2-gap)/2); val step=cardW+gap
               val rowOffset=if(players.size<=2){
                 (maxWidth-(cardW*players.size+gap*max(0,players.size-1)))/2
               } else {
-                (maxWidth-(cardW*2+gap))/2-step*clampedStart
+                arrowReserve-step*clampedStart
               }
-              Row(Modifier.offset(x=rowOffset).wrapContentWidth(unbounded=true).height(240.dp),horizontalArrangement=Arrangement.spacedBy(gap),verticalAlignment=Alignment.CenterVertically){
+              Box(Modifier.fillMaxSize().padding(horizontal=if(players.size>2)arrowReserve else 0.dp).clip(RoundedCornerShape(0.dp))){
+              Row(Modifier.offset(x=if(players.size>2)rowOffset-arrowReserve else rowOffset).wrapContentWidth(unbounded=true).height(240.dp),horizontalArrangement=Arrangement.spacedBy(gap),verticalAlignment=Alignment.CenterVertically){
               players.forEach{p->
                 val pal=avatarPalette(p.avatar)
                 Card(Modifier.requiredWidth(cardW).height(232.dp).clickable{onPick(p)},colors=CardDefaults.cardColors(containerColor=ParchmentCard),shape=RoundedCornerShape(16.dp),border=BorderStroke(2.dp,pal.accent),elevation=CardDefaults.cardElevation(4.dp)){
@@ -690,6 +687,7 @@ private fun ProfilesScreen(
                     Row(horizontalArrangement=Arrangement.Center){Text("✏️",fontSize=17.sp,modifier=Modifier.clickable{editing=p}.padding(3.dp));Text("🗑️",fontSize=17.sp,modifier=Modifier.clickable{deleting=p}.padding(3.dp))}
                   }
                 }
+              }
               }
               }
               if(players.size>2){
@@ -1636,7 +1634,7 @@ private fun DifficultySelector(
                 if(!unlocked){
                     Box(Modifier.align(Alignment.TopEnd).offset(x=7.dp,y=(-6).dp).size(30.dp)
                         .graphicsLayer(shadowElevation=6f,shape=CircleShape,clip=false)){
-                        AssetTexture("art/btn-lock.webp",Modifier.fillMaxSize(),ContentScale.Crop)
+                        AssetTexture("art/btn-lock.webp",Modifier.fillMaxSize(),ContentScale.Fit)
                     }
                 }
             }
@@ -2009,14 +2007,14 @@ BackArrow(onBack)
             Box(Modifier.weight(1f).height(64.dp).clickable{
                 if (demoPlaying) { demoPlaying=false; demoProgress=0f } else demoPlaying=true
             }){
-                AssetTexture("art/btn-grimori.webp",Modifier.fillMaxSize(),ContentScale.Crop)
+                AssetTexture("art/btn-grimori.webp",Modifier.fillMaxSize(),ContentScale.Fit)
                 if(demoPlaying) Text("⏹",fontSize=24.sp,color=WoodDark,modifier=Modifier.align(Alignment.Center)
                     .clip(CircleShape).background(Color(0xCCFFF3D6)).padding(horizontal=8.dp,vertical=2.dp))
             }
             Box(Modifier.weight(1f).height(64.dp).clickable{
                 userStrokes.clear(); currentStroke.clear(); feedback=null
             }){
-                AssetTexture("art/btn-goma.webp",Modifier.fillMaxSize(),ContentScale.Crop)
+                AssetTexture("art/btn-goma.webp",Modifier.fillMaxSize(),ContentScale.Fit)
             }
             val doneEnabled=finishedStars==null && userStrokes.isNotEmpty()
             Box(Modifier.weight(1.15f).height(64.dp)
@@ -2043,7 +2041,7 @@ BackArrow(onBack)
                         onSave(overall, difficulty)
                     }
                 }){
-                AssetTexture("art/btn-check.webp",Modifier.fillMaxSize(),ContentScale.Crop)
+                AssetTexture("art/btn-check.webp",Modifier.fillMaxSize(),ContentScale.Fit)
             }
         }
         feedback?.let {
