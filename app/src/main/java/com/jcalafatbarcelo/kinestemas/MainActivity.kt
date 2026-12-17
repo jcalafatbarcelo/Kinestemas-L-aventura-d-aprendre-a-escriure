@@ -6,6 +6,8 @@ import android.media.MediaPlayer
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.BorderStroke
@@ -315,7 +317,7 @@ private fun difficultyLabel(lang: Lang, difficulty: Difficulty): String = when (
 }
 
 /** One, two or three shields: the visual difficulty code for pre-readers. */
-private fun shieldIcons(difficulty: Difficulty): String = "🛡️".repeat(difficulty.ordinal + 1)
+private fun shieldIcons(difficulty: Difficulty): String = "🛡️" // single corresponding shield
 
 private fun missionLabel(lang: Lang, mission: Mission): String = when (mission) {
     Mission.UPPER -> t(lang, "Majúscules", "Mayúsculas")
@@ -512,6 +514,7 @@ private fun handEmoji(letter: String): String = when (letter.uppercase()) {
 /** Three distinct shields, icon only: wood practice, bronze, ornate metal. */
 @Composable
 private fun ShieldIcon(difficulty: Difficulty, modifier: Modifier = Modifier) {
+    if(difficulty!=Difficulty.EASY){AssetTexture(if(difficulty==Difficulty.MEDIUM)"art/shield-medium.webp" else "art/shield-hard.webp",modifier,ContentScale.Fit);return}
     Canvas(modifier.size(24.dp)) {
         val w=size.width; val h=size.height
         fun shield():Path=Path().apply{
@@ -666,13 +669,16 @@ private fun ProfilesScreen(
               // clipped to the inner region, arrows never overlay them.
               val arrowReserve=56.dp; val gap=10.dp
               val cardW=minOf(158.dp,(maxWidth-arrowReserve*2-gap)/2); val step=cardW+gap
-              val rowOffset=if(players.size<=2){
+              val targetOffset=if(players.size<=2){
                 (maxWidth-(cardW*players.size+gap*max(0,players.size-1)))/2
               } else {
+                // First card starts fully accessible inside the left
+                // arrow; neighbours stay visible under the arrow zones.
                 arrowReserve-step*clampedStart
               }
-              Box(Modifier.fillMaxSize().padding(horizontal=if(players.size>2)arrowReserve else 0.dp).clip(RoundedCornerShape(0.dp))){
-              Row(Modifier.offset(x=if(players.size>2)rowOffset-arrowReserve else rowOffset).wrapContentWidth(unbounded=true).height(240.dp),horizontalArrangement=Arrangement.spacedBy(gap),verticalAlignment=Alignment.CenterVertically){
+              val rowOffset by animateDpAsState(targetOffset,tween(350),label="playerSlider")
+              Box(Modifier.fillMaxSize().clip(RoundedCornerShape(0.dp))){
+              Row(Modifier.offset(x=rowOffset).wrapContentWidth(unbounded=true).height(240.dp),horizontalArrangement=Arrangement.spacedBy(gap),verticalAlignment=Alignment.CenterVertically){
               players.forEach{p->
                 val pal=avatarPalette(p.avatar)
                 Card(Modifier.requiredWidth(cardW).height(232.dp).clickable{onPick(p)},colors=CardDefaults.cardColors(containerColor=ParchmentCard),shape=RoundedCornerShape(16.dp),border=BorderStroke(2.dp,pal.accent),elevation=CardDefaults.cardElevation(4.dp)){
@@ -2084,16 +2090,10 @@ BackArrow(onBack)
                             fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
                         )
                     }
-                    Text(
-                        "${shieldIcons(difficulty)} " +
-                            t(
-                                lang,
-                                "Escut ${difficultyLabel(lang, difficulty).lowercase()}",
-                                "Escudo ${difficultyLabel(lang, difficulty).lowercase()}",
-                            ) + " · $item",
-                        fontSize = 18.sp, color = WoodDark, fontWeight = FontWeight.Bold,
-                        textAlign = TextAlign.Center,
-                    )
+                    Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(6.dp)){
+                        ShieldIcon(difficulty,Modifier.size(26.dp))
+                        Text(t(lang,"Escut ${difficultyLabel(lang,difficulty).lowercase()}","Escudo ${difficultyLabel(lang,difficulty).lowercase()}")+" · $item",fontSize=18.sp,color=WoodDark,fontWeight=FontWeight.Bold)
+                    }
                     Text("🎊 ✨ 🐉 ✨ 🎊", fontSize = 26.sp)
                     if (stars >= 3 && nextDifficulty != null) {
                         if (finishedNextWasLocked) Text(
@@ -2123,14 +2123,8 @@ BackArrow(onBack)
                             border = BorderStroke(2.dp, WoodDark),
                             elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp),
                         ) {
-                            Text(
-                                "${shieldIcons(nextDifficulty)} " + t(
-                                    lang,
-                                    "Prova l'escut ${difficultyLabel(lang, nextDifficulty).lowercase()} ➡️",
-                                    "Prueba el escudo ${difficultyLabel(lang, nextDifficulty).lowercase()} ➡️",
-                                ),
-                                fontSize = 19.sp, fontWeight = FontWeight.Bold,
-                            )
+                            ShieldIcon(nextDifficulty,Modifier.size(30.dp)); Spacer(Modifier.width(8.dp))
+                            Text(t(lang,"Prova l'escut ${difficultyLabel(lang,nextDifficulty).lowercase()}","Prueba el escudo ${difficultyLabel(lang,nextDifficulty).lowercase()}"),fontSize=19.sp,fontWeight=FontWeight.Bold)
                         }
                     }
                     if (stars >= 3 && nextDifficulty == null) {
@@ -2144,48 +2138,18 @@ BackArrow(onBack)
                             color = GreenDark, textAlign = TextAlign.Center,
                         )
                     }
-                    if (nextItem != null) {
-                        Button(
-                            onClick = {
-                                // Keep this shield on the next challenge when it
-                                // is open there; otherwise its hardest open one.
-                                val nextLevel =
-                                    if (player.isUnlocked(lang, mission, nextItem, difficulty)) {
-                                        difficulty
-                                    } else {
-                                        player.highestUnlocked(lang, mission, nextItem)
-                                    }
-                                onNext(nextItem, nextLevel)
-                            },
-                            modifier = Modifier.fillMaxWidth().height(60.dp),
-                            shape = RoundedCornerShape(14.dp),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = Green, contentColor = Color.White,
-                            ),
-                            elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp),
-                        ) {
-                            Text(
-                                t(lang, "Següent repte ➡️", "Siguiente reto ➡️"),
-                                fontSize = 20.sp, fontWeight = FontWeight.Bold,
-                            )
+                    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(12.dp)){
+                        Box(Modifier.weight(1f).height(72.dp).clickable{session++}){
+                            AssetTexture("art/btn-repeat.webp",Modifier.fillMaxSize(),ContentScale.Fit)
                         }
+                        if(nextItem!=null) Box(Modifier.weight(1f).height(72.dp).clickable{
+                            val nextLevel=if(player.isUnlocked(lang,mission,nextItem,difficulty))difficulty else player.highestUnlocked(lang,mission,nextItem)
+                            onNext(nextItem,nextLevel)
+                        }){AssetTexture("art/btn-next.webp",Modifier.fillMaxSize(),ContentScale.Fit)}
                     }
-                    OutlinedButton(
-                        onClick = { session++ },
-                        modifier = Modifier.fillMaxWidth().height(56.dp),
-                        shape = RoundedCornerShape(14.dp),
-                        border = BorderStroke(2.dp, WoodDark),
-                    ) {
-                        Text(
-                            t(lang, "🔁 Torna-ho a fer", "🔁 Hazlo otra vez"),
-                            fontSize = 18.sp,
-                        )
-                    }
-                    TextButton(onClick = onBack, modifier = Modifier.fillMaxWidth()) {
-                        Text(
-                            t(lang, "Torna a les missions", "Volver a las misiones"),
-                            fontSize = 14.sp,maxLines=2,
-                        )
+                    Spacer(Modifier.height(10.dp))
+                    TextButton(onClick=onBack,modifier=Modifier.fillMaxWidth().padding(bottom=18.dp)){
+                        Text(t(lang,"Torna a les missions","Volver a las misiones"),fontSize=16.sp,maxLines=2)
                     }
                 }
             }

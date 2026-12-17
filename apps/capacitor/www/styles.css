@@ -424,3 +424,14 @@ canvas#trace{border:5px solid #d9a441;outline:3px solid var(--wood-dark);outline
 .slider-arrow{width:48px;height:48px}
 .slider-arrow.prev{left:-52px}.slider-arrow.next{right:-52px}
 .slider-arrow img{object-fit:contain}
+
+/* Fluid reception slider: first card accessible inside left arrow,
+   neighbours visible under arrow zones, clipped only by screen edge. */
+.reception-slider{margin:0;overflow:hidden}
+.reception-viewport{overflow:visible}
+.reception-track{--cardw:min(158px,calc((100vw - 122px)/2));margin-left:56px;transform:translateX(calc(var(--start,0) * (var(--cardw) + 10px) * -1));transition:transform .35s ease}
+.slider-arrow.prev{left:4px}.slider-arrow.next{right:4px}
+.celebration-actions{display:flex;gap:12px;flex-wrap:nowrap;width:100%}
+.celebration-actions .img-btn{flex:1;height:72px;padding:0;border:0;background:none;cursor:pointer}
+.celebration-actions .img-btn img{width:100%;height:100%;object-fit:contain;display:block}
+.celebration-back{margin:10px 0 22px}

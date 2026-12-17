@@ -330,6 +330,7 @@ const starsForScore = s => (s >= 0.8 ? 3 : s >= 0.6 ? 2 : s >= 0.4 ? 1 : 0);
 const HAND={O:"👌",I:"☝️",A:"🖐️",U:"🤏",E:"🫲",M:"✋",S:"🐍",F:"🖐️",L:"☝️",N:"👃","Ç":"🪝","Ñ":"🌊",B:"🖐️",D:"👉",G:"✋",V:"🫳",Z:"🫨",J:"☝️",P:"✊",T:"👇",C:"🖐️",K:"✌️",Q:"👌",R:"🫨",H:"👻",X:"🤞",Y:"✌️",W:"🌊"};
 const handEmoji=item=>HAND[String(item).toUpperCase()]||"✋";
 function shieldSvg(level,size=26){
+ if(level==="medium"||level==="hard")return `<img class="shield-icon" width="${size}" height="${size}" style="object-fit:contain" src="img/shield-${level}.webp" alt="">`;
  const c={easy:["#c68a4a","#7a4e24"],medium:["#d9a441","#8a5a12"],hard:["#b8c4ce","#5e6b76"]}[level]||["#d9a441","#8a5a12"];
  const extra=level==="easy"?'<path d="M15 6v26M25 6v26" stroke="#7a4e2488" stroke-width="2"/>':level==="hard"?'<path d="M20 7l11 4v10c0 7-5 11-11 14C14 32 9 28 9 21V11z" fill="none" stroke="#5e6b76" stroke-width="2"/><circle cx="20" cy="20" r="5" fill="#3e9bc4"/><circle cx="8" cy="10" r="2" fill="#5e6b76"/><circle cx="32" cy="10" r="2" fill="#5e6b76"/>':'<path d="M20 7l11 4v10c0 7-5 11-11 14C14 32 9 28 9 21V11z" fill="none" stroke="#8a5a12" stroke-width="2"/><circle cx="20" cy="20" r="3.5" fill="#8a5a12"/>';
  return `<svg class="shield-icon" width="${size}" height="${size}" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="sg${level}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c[0]}" stop-opacity=".7"/><stop offset="1" stop-color="${c[0]}"/></linearGradient></defs><path d="M20 2l15 5v14c0 9-7 14-15 17C12 35 5 30 5 21V7z" fill="url(#sg${level})" stroke="${c[1]}" stroke-width="2.5"/>${extra}</svg>`;
@@ -376,8 +377,11 @@ function renderProfiles() {
     </div>
   </section>`;
   const prev=$("#prof-prev"),next=$("#prof-next");
-  if(prev)prev.addEventListener("click",()=>{profileStart=Math.max(0,profileStart-1);render();});
-  if(next)next.addEventListener("click",()=>{profileStart=Math.min(maxStart,profileStart+1);render();});
+  const slide=d=>{profileStart=Math.min(maxStart,Math.max(0,profileStart+d));
+    const track=app.querySelector(".reception-track");if(track)track.style.setProperty("--start",profileStart);
+    if(prev)prev.disabled=profileStart===0;if(next)next.disabled=profileStart>=maxStart;};
+  if(prev)prev.addEventListener("click",()=>slide(-1));
+  if(next)next.addEventListener("click",()=>slide(1));
   app.querySelectorAll("[data-pick]").forEach(el=>el.addEventListener("click",e=>{
     if(e.target.closest("[data-edit],[data-del]"))return;
     currentId=Number(el.dataset.pick);persist();go("home");
@@ -878,20 +882,20 @@ function renderTrace() {
     back.innerHTML = `
       <div class="sheet dialog celebration">
         <h2>🎉 ${t(`Molt bé, ${esc(p.name)}!`, `¡Muy bien, ${esc(p.name)}!`)}</h2>
-        <p class="celebration-level">${LEVEL_ICONS[level]} ${levelName(level)}</p>
+        <p class="celebration-level">${shieldSvg(level,30)} ${levelName(level)}</p>
         <img class="hero-dragon" src="img/hero-dragon.webp" alt="">
         <div class="bigstars">${"⭐".repeat(overall)}${"☆".repeat(3 - overall)}</div>
         ${bestBefore > overall ? `<p class="best-mark">${t("La teva millor marca", "Tu mejor marca")}: ${"⭐".repeat(bestBefore)}${"☆".repeat(3 - bestBefore)}</p>` : ""}
         <p style="font-size:1.6rem;margin:.2em 0">🎊 ✨ 🐉 ✨ 🎊</p>
         ${justUnlocked ? `<p class="unlock-note">🔓 ${t(
-          `Has desbloquejat el nivell ${levelName(justUnlocked).toLowerCase()} ${LEVEL_ICONS[justUnlocked]}!`,
-          `¡Has desbloqueado el nivel ${levelName(justUnlocked).toLowerCase()} ${LEVEL_ICONS[justUnlocked]}!`)}</p>` : ""}
+          `Has desbloquejat el nivell ${levelName(justUnlocked).toLowerCase()}!`,
+          `¡Has desbloqueado el nivel ${levelName(justUnlocked).toLowerCase()}!`)}</p>` : ""}
+        ${justUnlocked ? `<button class="btn gold" id="dlg-level">${shieldSvg(justUnlocked,30)} ${levelName(justUnlocked)}</button>` : ""}
         <div class="row celebration-actions">
-          <button class="btn secondary" id="dlg-back">${t("Torna a les missions", "Volver a las misiones")}</button>
-          <button class="btn secondary" id="dlg-retry">🔁 ${t("Torna-ho a fer", "Hazlo otra vez")}</button>
-          ${justUnlocked ? `<button class="btn gold" id="dlg-level">${LEVEL_ICONS[justUnlocked]} ${levelName(justUnlocked)} ➡️</button>` : ""}
-          ${next ? `<button class="btn" id="dlg-next">${t("Següent", "Siguiente")} ➡️</button>` : ""}
+          <button class="img-btn" id="dlg-retry" aria-label="${t("Torna-ho a fer","Hazlo otra vez")}"><img src="img/btn-repeat.webp" alt=""></button>
+          ${next ? `<button class="img-btn" id="dlg-next" aria-label="${t("Següent","Siguiente")}"><img src="img/btn-next.webp" alt=""></button>` : ""}
         </div>
+        <button class="btn secondary celebration-back" id="dlg-back">${t("Torna a les missions", "Volver a las misiones")}</button>
       </div>`;
     document.body.appendChild(back);
     $("#dlg-back", back).addEventListener("click", () => { back.remove(); go("grid", { mission }); });
