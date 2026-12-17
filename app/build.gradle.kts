@@ -22,13 +22,6 @@ plugins {
 // directory instead makes Gradle 8 fail the build with "uses this output
 // of task ':app:decodeAudio' without declaring an explicit or implicit
 // dependency".
-// Retired artwork: excluded even if a stale copy lingers in art-src
-// until it is deleted from the repository by hand.
-private val retiredArt = setOf(
-    "guild-reception", "dragon-celebration", "mission-upper", "mission-lower",
-    "mission-numbers", "mission-words", "icon", "logo-kinestemas",
-)
-
 abstract class DecodeAssets : DefaultTask() {
     @get:InputDirectory
     abstract val audioSrc: DirectoryProperty
@@ -39,6 +32,13 @@ abstract class DecodeAssets : DefaultTask() {
 
     @TaskAction
     fun decode() {
+        // Retired artwork: excluded even if a stale copy lingers in
+        // art-src until it is deleted from the repository by hand.
+        val retiredArt = setOf(
+            "guild-reception", "dragon-celebration", "mission-upper",
+            "mission-lower", "mission-numbers", "mission-words", "icon",
+            "logo-kinestemas",
+        )
         val root = outputDir.get().asFile
         val audioOut = root.resolve("audio").apply { mkdirs() }
         audioSrc.asFile.get().listFiles { f -> f.name.endsWith(".mp3.b64") }
