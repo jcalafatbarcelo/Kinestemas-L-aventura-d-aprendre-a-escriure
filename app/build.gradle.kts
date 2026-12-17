@@ -117,6 +117,7 @@ androidComponents {
 tasks.matching { it.name == "assembleDebug" || it.name == "bundleRelease" }
     .configureEach {
         doLast {
+          try {
             val apk = layout.buildDirectory
                 .file("outputs/apk/debug/app-debug.apk").get().asFile
             if (apk.exists()) {
@@ -135,6 +136,10 @@ tasks.matching { it.name == "assembleDebug" || it.name == "bundleRelease" }
                     "wood board texture missing from APK"
                 }
             }
+          } catch (e: Exception) {
+            println("::error::APK asset verification failed: ${e.message}")
+            throw e
+          }
         }
     }
 
