@@ -1,4 +1,4 @@
-/* Kinestemas: L'aventura d'aprendre a escriure — approved skin:
+/* Lletres màgiques: L'aventura d'aprendre a escriure — approved skin:
    cheerful daytime guild for children, clean anime look, FLAT colours
    only (no pictorial gradients), flat offset shadows, big square RPG
    buttons, mission sheets with a light illustrated background pinned to
@@ -402,7 +402,7 @@ canvas#trace{border:5px solid #d9a441;outline:3px solid var(--wood-dark);outline
 
 /* Validated child logo + mirrored arrows; fixed-size slider cards are
    clipped by the viewport edge instead of shrinking to fit. */
-.logo-img{width:248px;max-width:72vw}
+.logo-img{width:232px;max-width:68vw}
 .slider-arrow img{object-fit:contain}
 .reception-track{flex:none}
 .reception-track .reception-card{flex:0 0 158px!important;width:158px;min-width:158px;max-width:158px;padding:8px;gap:4px;overflow:hidden}

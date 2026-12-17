@@ -1,4 +1,4 @@
-# Kinestemas: L'aventura d'aprendre a escriure — versión web / Capacitor 🌐🏰
+# Lletres màgiques: L'aventura d'aprendre a escriure — versión web / Capacitor 🌐🏰
 
 La app infantil de kinestemas como **web app** (HTML/CSS/JS sin framework),
 empaquetable con [Capacitor](https://capacitorjs.com) para Android y
@@ -77,7 +77,7 @@ npm run android           # prepare + sync + open, todo en uno
 
 `appId` de Capacitor: `com.jcalafatbarcelo.kinestemas.web` (distinto del de la
 nativa para poder instalar ambas a la vez). `appName`:
-«Kinestemas: L'aventura d'aprendre a escriure».
+«Lletres màgiques: L'aventura d'aprendre a escriure».
 
 ## Datos: estructura que espera `scripts/prepare.mjs`
 

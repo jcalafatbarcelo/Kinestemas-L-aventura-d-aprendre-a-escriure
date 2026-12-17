@@ -3,7 +3,7 @@
     "@capacitor/android": "^6.2.0",
     "@capacitor/core": "^6.2.0"
   },
-  "description": "Kinestemas: L'aventura d'aprendre a escriure — versión web/Capacitor: trazado de letras, números y palabras con kinestemas en catalán y español",
+  "description": "Lletres màgiques: L'aventura d'aprendre a escriure — versión web/Capacitor: trazado de letras, números y palabras con kinestemas en catalán y español",
   "devDependencies": {
     "@capacitor/cli": "^6.2.0"
   },

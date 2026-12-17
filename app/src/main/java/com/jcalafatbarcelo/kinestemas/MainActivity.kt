@@ -306,7 +306,7 @@ private fun App(data: LetterData, store: Store) {
 private fun t(lang: Lang, ca: String, es: String) = if (lang == Lang.CA) ca else es
 
 /** Visible app name (also strings.xml `app_name`). */
-private const val APP_NAME = "Kinestemas: L'aventura d'aprendre a escriure"
+private const val APP_NAME = "Lletres màgiques: L'aventura d'aprendre a escriure"
 
 private fun difficultyLabel(lang: Lang, difficulty: Difficulty): String = when (difficulty) {
     Difficulty.EASY -> t(lang, "Fàcil", "Fácil")
@@ -622,10 +622,10 @@ private fun avatarPalette(avatar:String):AvatarPalette=when(avatarId(avatar).sub
   AssetTexture(if(left)"art/btn-arrow-left.webp" else "art/btn-arrow-right.webp",Modifier.fillMaxSize(),ContentScale.Fit)
  }
 }
-/** Kinestemas logo artwork with its subtitle, not text plus a book icon. */
+/** Lletres màgiques logo artwork with its subtitle, not text plus a book icon. */
 @Composable private fun KinestemasLogo(){
  // Validated child-friendly logo artwork; subtitle is integrated in it.
- AssetTexture("art/logo-kinestemas.webp",Modifier.width(248.dp).height(169.dp),ContentScale.Fit)
+ AssetTexture("art/logo-kinestemas.webp",Modifier.width(232.dp).height(178.dp),ContentScale.Fit)
 }
 
 @Composable

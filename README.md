@@ -1,4 +1,4 @@
-# Kinestemas: L'aventura d'aprendre a escriure 🧙🐉
+# Lletres màgiques: L'aventura d'aprendre a escriure 🧙🐉
 
 Monorepo open source con dos versiones de la misma app para que los peques
 aprendan a escribir trazando con el dedo, en **catalán y español**, con los

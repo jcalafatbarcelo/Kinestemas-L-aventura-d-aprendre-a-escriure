@@ -1,4 +1,4 @@
-# Audios de Kinestemas: L'aventura d'aprendre a escriure
+# Audios de Lletres màgiques: L'aventura d'aprendre a escriure
 
 Audiodescripciones de las letras como **texto base64** (`*.mp3.b64`, líneas de
 76 columnas), para poder subirlas y revisarlas en el repo como texto:

@@ -360,7 +360,7 @@ function renderProfiles() {
       </article>`;
   app.innerHTML = `
   <section class="reception-full">
-    <div class="reception-logo"><img class="logo-img" src="img/logo-kinestemas.webp" alt="Kinestemas"></div>
+    <div class="reception-logo"><img class="logo-img" src="img/logo-kinestemas.webp" alt="Lletres màgiques"></div>
     <div class="reception-bottom">
     <section class="reception-slider">
       <div class="reception-track ${players.length<=2?"few":""}" style="--start:${profileStart}">
@@ -957,8 +957,8 @@ function renderAbout() {
     </div>
     <div class="sheet">
       <p>${t(
-        "Kinestemas: L'aventura d'aprendre a escriure. App infantil de traçat de lletres, números i paraules en català i espanyol, sense internet ni comptes: els perfils i el progrés es guarden només en aquest dispositiu.",
-        "Kinestemas: L'aventura d'aprendre a escriure. App infantil de trazado de letras, números y palabras en catalán y español, sin internet ni cuentas: los perfiles y el progreso se guardan solo en este dispositivo.")}</p>
+        "Lletres màgiques: L'aventura d'aprendre a escriure. App infantil de traçat de lletres, números i paraules en català i espanyol, sense internet ni comptes: els perfils i el progrés es guarden només en aquest dispositiu.",
+        "Lletres màgiques: L'aventura d'aprendre a escriure. App infantil de trazado de letras, números y palabras en catalán y español, sin internet ni cuentas: los perfiles y el progreso se guardan solo en este dispositivo.")}</p>
       <p>${t(
         "Nivells: 🌱 fàcil amb cercles numerats i fletxes; ⚔️ mitjà sense fletxes; 🐉 difícil sense cercles numerats. Sense estrella guia en jugar: el traçat és lliure. Cada repte desbloqueja el nivell següent en aconseguir 3 ⭐, i cada nivell té les seves pròpies estrelles.",
         "Niveles: 🌱 fácil con círculos numerados y flechas; ⚔️ medio sin flechas; 🐉 difícil sin círculos numerados. Sin estrella guía al jugar: el trazado es libre. Cada reto desbloquea el siguiente nivel al conseguir 3 ⭐, y cada nivel tiene sus propias estrellas.")}</p>

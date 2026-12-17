@@ -47,4 +47,4 @@ createServer(async (req, res) => {
     res.end("not found");
   }
 }).listen(port, "127.0.0.1", () =>
-  console.log(`Kinestemas: L'aventura d'aprendre a escriure → http://127.0.0.1:${port}`));
+  console.log(`Lletres màgiques: L'aventura d'aprendre a escriure → http://127.0.0.1:${port}`));

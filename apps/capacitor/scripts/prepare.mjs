@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Sync shared data into www/ for "Kinestemas: L'aventura d'aprendre a
+// Sync shared data into www/ for "Lletres màgiques: L'aventura d'aprendre a
 // escriure" (web/Capacitor).
 //
 // Canonical structure (what this script prefers, in order):
