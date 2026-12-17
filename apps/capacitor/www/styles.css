@@ -399,3 +399,12 @@ canvas#trace{border:5px solid #d9a441;outline:3px solid var(--wood-dark);outline
 .lv-top{display:flex;align-items:center;gap:5px}
 .lv-name{font-size:.82rem;font-weight:900;text-align:center}
 .lv-lock{position:absolute;right:-7px;top:-7px;width:30px;height:30px;filter:drop-shadow(0 3px 3px #0006);pointer-events:none}
+
+/* Validated child logo + mirrored arrows; fixed-size slider cards are
+   clipped by the viewport edge instead of shrinking to fit. */
+.logo-img{width:248px;max-width:72vw}
+.slider-arrow img{object-fit:contain}
+.reception-track{flex:none}
+.reception-track .reception-card{flex:0 0 158px!important;width:158px;min-width:158px;max-width:158px;padding:8px;gap:4px;overflow:hidden}
+.reception-track .reception-avatar{width:64px;height:64px}
+.reception-track .play-btn{padding:7px 16px}

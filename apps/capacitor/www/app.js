@@ -360,8 +360,7 @@ function renderProfiles() {
       </article>`;
   app.innerHTML = `
   <section class="reception-full">
-    <div class="reception-logo"><img class="logo-img" src="img/logo-kinestemas.webp" alt="Kinestemas">
-      <span class="logo-subtitle">L'aventura d'aprendre a escriure</span></div>
+    <div class="reception-logo"><img class="logo-img" src="img/logo-kinestemas.webp" alt="Kinestemas"></div>
     <div class="reception-bottom">
     <section class="reception-slider">
       <div class="reception-track ${players.length<=2?"few":""}" style="--start:${profileStart}">

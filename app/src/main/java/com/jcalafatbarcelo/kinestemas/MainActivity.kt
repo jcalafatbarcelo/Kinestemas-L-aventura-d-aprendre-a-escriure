@@ -26,6 +26,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.requiredWidth
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.navigationBars
@@ -617,16 +619,13 @@ private fun avatarPalette(avatar:String):AvatarPalette=when(avatarId(avatar).sub
 @Composable private fun SliderArrow(left:Boolean,enabled:Boolean,onClick:()->Unit){
  Box(Modifier.size(52.dp).graphicsLayer(alpha=if(enabled)1f else .35f)
    .clickable(enabled=enabled){onClick()}){
-  AssetTexture(if(left)"art/btn-arrow-left.webp" else "art/btn-arrow-right.webp",Modifier.fillMaxSize(),ContentScale.Crop)
+  AssetTexture(if(left)"art/btn-arrow-left.webp" else "art/btn-arrow-right.webp",Modifier.fillMaxSize(),ContentScale.Fit)
  }
 }
 /** Kinestemas logo artwork with its subtitle, not text plus a book icon. */
 @Composable private fun KinestemasLogo(){
- Column(horizontalAlignment=Alignment.CenterHorizontally){
-  AssetTexture("art/logo-kinestemas.webp",Modifier.width(252.dp).height(87.dp),ContentScale.Crop)
-  Text("L'aventura d'aprendre a escriure",fontSize=15.sp,fontWeight=FontWeight.Bold,color=WoodDark,maxLines=1,
-    modifier=Modifier.clip(RoundedCornerShape(50)).background(Color(0xE6FFF3D6)).border(1.5.dp,GoldFrame,RoundedCornerShape(50)).padding(horizontal=12.dp,vertical=3.dp))
- }
+ // Validated child-friendly logo artwork; subtitle is integrated in it.
+ AssetTexture("art/logo-kinestemas.webp",Modifier.width(248.dp).height(169.dp),ContentScale.Fit)
 }
 
 @Composable
@@ -668,18 +667,18 @@ private fun ProfilesScreen(
               } else {
                 (maxWidth-(cardW*2+gap))/2-step*clampedStart
               }
-              Row(Modifier.offset(x=rowOffset).height(240.dp),horizontalArrangement=Arrangement.spacedBy(gap),verticalAlignment=Alignment.CenterVertically){
+              Row(Modifier.offset(x=rowOffset).wrapContentWidth(unbounded=true).height(240.dp),horizontalArrangement=Arrangement.spacedBy(gap),verticalAlignment=Alignment.CenterVertically){
               players.forEach{p->
                 val pal=avatarPalette(p.avatar)
-                Card(Modifier.width(cardW).height(232.dp).clickable{onPick(p)},colors=CardDefaults.cardColors(containerColor=ParchmentCard),shape=RoundedCornerShape(16.dp),border=BorderStroke(2.dp,pal.accent),elevation=CardDefaults.cardElevation(4.dp)){
-                  Column(Modifier.fillMaxSize().padding(horizontal=10.dp,vertical=10.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center){
-                    Box(Modifier.clip(CircleShape).background(pal.soft).padding(4.dp)){AvatarImage(p.avatar,Modifier.size(72.dp))}
+                Card(Modifier.requiredWidth(cardW).height(232.dp).clickable{onPick(p)},colors=CardDefaults.cardColors(containerColor=ParchmentCard),shape=RoundedCornerShape(16.dp),border=BorderStroke(2.dp,pal.accent),elevation=CardDefaults.cardElevation(4.dp)){
+                  Column(Modifier.fillMaxSize().padding(horizontal=10.dp,vertical=8.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center){
+                    Box(Modifier.clip(CircleShape).background(pal.soft).padding(4.dp)){AvatarImage(p.avatar,Modifier.size(64.dp))}
                     Spacer(Modifier.height(5.dp))
                     Text(p.name,fontSize=22.sp,fontWeight=FontWeight.Bold,maxLines=1,textAlign=TextAlign.Center,color=pal.deep)
                     Text("★ ${p.totalStars(Lang.CA)+p.totalStars(Lang.ES)} "+t(lang,"estrelles","estrellas"),maxLines=1,fontSize=14.sp,color=pal.deep,fontWeight=FontWeight.Bold,textAlign=TextAlign.Center,modifier=Modifier.clip(RoundedCornerShape(50)).background(pal.soft).padding(horizontal=10.dp,vertical=2.dp))
                     Text("${p.attempts.size} "+t(lang,"reptes fets","retos hechos"),fontSize=12.sp,color=WoodDark,textAlign=TextAlign.Center)
                     Spacer(Modifier.height(5.dp))
-                    Button(onClick={onPick(p)},colors=ButtonDefaults.buttonColors(containerColor=pal.accent),shape=RoundedCornerShape(12.dp),contentPadding=PaddingValues(horizontal=18.dp,vertical=6.dp)){Text(t(lang,"Jugar ▶","Jugar ▶"),fontWeight=FontWeight.Bold,maxLines=1)}
+                    Button(onClick={onPick(p)},colors=ButtonDefaults.buttonColors(containerColor=pal.accent),shape=RoundedCornerShape(12.dp),contentPadding=PaddingValues(horizontal=18.dp,vertical=4.dp)){Text(t(lang,"Jugar ▶","Jugar ▶"),fontWeight=FontWeight.Bold,maxLines=1)}
                     Row(horizontalArrangement=Arrangement.Center){Text("✏️",fontSize=17.sp,modifier=Modifier.clickable{editing=p}.padding(3.dp));Text("🗑️",fontSize=17.sp,modifier=Modifier.clickable{deleting=p}.padding(3.dp))}
                   }
                 }
