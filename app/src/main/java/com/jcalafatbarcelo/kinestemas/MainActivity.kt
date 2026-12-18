@@ -937,36 +937,20 @@ private fun HomeScreen(
                                             },
                                             Modifier.fillMaxWidth().aspectRatio(1.15f), framed = false,
                                         )
-                                        Box(
+                                        // Validated mission-type sprite (484x484),
+                                        // same size/place as the old badge, 1:1.
+                                        AssetTexture(
+                                            when (mission) {
+                                                Mission.UPPER -> "art/mission-type-upper.webp"
+                                                Mission.LOWER -> "art/mission-type-lower.webp"
+                                                Mission.NUMBERS -> "art/mission-type-numbers.webp"
+                                                Mission.WORDS -> "art/mission-type-words.webp"
+                                            },
                                             Modifier.align(Alignment.BottomEnd)
                                                 .offset(x = (-4).dp, y = 12.dp)
-                                                .size(42.dp).clip(RoundedCornerShape(9.dp))
-                                                .background(ParchmentCard)
-                                                .border(3.dp, when (mission) {
-                                                    Mission.UPPER -> Color(0xFFC96A2B)
-                                                    Mission.LOWER -> SkyDeep
-                                                    Mission.NUMBERS -> Green
-                                                    Mission.WORDS -> WoodDark
-                                                }, RoundedCornerShape(9.dp)),
-                                            contentAlignment = Alignment.Center,
-                                        ) {
-                                            Text(
-                                                when (mission) {
-                                                    Mission.UPPER -> "A"
-                                                    Mission.LOWER -> "a"
-                                                    Mission.NUMBERS -> "3"
-                                                    Mission.WORDS -> "🐉"
-                                                },
-                                                fontSize = 24.sp,
-                                                fontWeight = FontWeight.Bold,
-                                                color = when (mission) {
-                                                    Mission.UPPER -> Color(0xFFC96A2B)
-                                                    Mission.LOWER -> SkyDeep
-                                                    Mission.NUMBERS -> Green
-                                                    Mission.WORDS -> WoodDark
-                                                },
-                                            )
-                                        }
+                                                .size(42.dp),
+                                            ContentScale.Crop,
+                                        )
                                     }
                                     Spacer(Modifier.height(15.dp))
                                     Text(

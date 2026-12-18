@@ -1,10 +1,10 @@
 # Artwork
 
-Assets en uso en la app nativa y en web/Capacitor (47 archivos `.webp.b64`):
+Assets en uso en la app nativa y en web/Capacitor (51 archivos `.webp.b64`):
 
 - **Escena y logo:** `guild-hero.webp` (portada, dragón y secretaria saludándose, conservada a petición de Jaume), `guild-reception-full.webp` (recepción a pantalla completa) y `logo-lletres-magiques.webp` (logo infantil validado con subtítulo integrado).
 - **Menú validado:** `menu-bg.webp` (fondo pergamino ornamental), `mission-board.webp` (tablón tallado, recortado a su contenido) y `mission-paper.webp` (papel de misión con chincheta y marco de foto). El tablón y el papel se usan a su proporción propia, sin estirar.
-- **Misiones:** `hero-knight/elf/owl/dragon.webp`, fotos originales 1:1 (560×560) recortadas con `cover` al marco del papel, nunca deformadas; `hero-owl` es la versión limpia sin el trozo del caballero y `hero-dragon` también va en la celebración. Escudos sin completar a alfa 50%.
+- **Misiones:** `hero-knight/elf/owl/dragon.webp`, fotos originales 1:1 (560×560) recortadas con `cover` al marco del papel, nunca deformadas; `hero-owl` es la versión limpia sin el trozo del caballero y `hero-dragon` también va en la celebración. Escudos sin completar a alfa 50%. Sprites de tipo de misión validados (484×484, borde naranja a ras sin crema por fuera, sin alfa ni sombra): `mission-type-upper` (A), `mission-type-lower` (a), `mission-type-numbers` (3) y `mission-type-words` (libro sin texto), en la esquina inferior derecha de la foto, 1:1 sin deformar.
 - **Texturas:** `wood-board.webp`, `quest-sheet.webp` y `quest-sheet-wide.webp`, con el tratamiento original de `theme.css` (velo pergamino, chincheta de latón, `saturate(.86)`).
 - **Avatares de jugador (23):** `avatar-*.webp`, versiones masculina/femenina donde encaja (incluidos perro/perra, gato malote/gata y águila).
 - **Botones ilustrados (8):** `btn-grimori`, `btn-goma`, `btn-check` (sin texto), `btn-arrow-left/right` (mismo diseño en espejo), `btn-lock`, `btn-repeat` y `btn-next`.

@@ -467,7 +467,7 @@ function renderHome() {
       ${missions.map(([m, badge, name]) => {
         const { items, done, filled, diamonds } = missionStats(p, m);
         return `<button class="sheet mission mission-${m.toLowerCase()}" data-mission="${m}">
-          <span class="mission-art"><img src="img/${{UPPER:"hero-knight",LOWER:"hero-elf",NUMBERS:"hero-owl",WORDS:"hero-dragon"}[m]}.webp" alt=""><span class="mission-badge">${badge}</span></span>
+          <span class="mission-art"><img src="img/${{UPPER:"hero-knight",LOWER:"hero-elf",NUMBERS:"hero-owl",WORDS:"hero-dragon"}[m]}.webp" alt=""><span class="mission-badge"><img src="img/${{UPPER:"mission-type-upper",LOWER:"mission-type-lower",NUMBERS:"mission-type-numbers",WORDS:"mission-type-words"}[m]}.webp" alt=""></span></span>
           <span class="name">${name}</span>
           <span class="mission-subtitle">${missionSubtitle(m)}</span>
           <span class="reward">${starsSvg(filled,17)}
