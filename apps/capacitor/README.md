@@ -74,9 +74,37 @@ npm run cap:open          # abre Android Studio para compilar/instalar
 npm run android           # prepare + sync + open, todo en uno
 ```
 
+`cap:add:android` y `cap:sync` sincronizan también el icono Android de la app.
+Si el proyecto Android ya existe, `npm run cap:icon` actualiza sus recursos
+generados. La imagen adaptable procede de `app/src/main/res/drawable-nodpi/`;
+los PNG para versiones Android anteriores a la API 26 están en
+`resources/android/`. El script sobrescribe los recursos de icono del proyecto
+generado `android/`. Esto no configura iconos iOS.
+
 `appId` de Capacitor: `com.kitsuneproject.lletresmagiques.web` (distinto del de la
 nativa para poder instalar ambas a la vez). `appName`:
 «Lletres màgiques: L'aventura d'aprendre a escriure».
+
+### Si ya existe un proyecto Android generado con el identificador anterior
+
+Cambiar `appId` en `capacitor.config.json` y ejecutar `cap:sync` no garantiza
+que se modifique el `applicationId` del proyecto Android ya generado. Antes de
+regenerarlo, conserva `apps/capacitor/android/` fuera de esa ruta y revisa sus
+cambios nativos, configuración y firma; puede contener trabajo no versionado.
+No borres la copia hasta comprobar que has recuperado lo necesario.
+
+Con `android/` respaldado y ya fuera de `apps/capacitor/`, ejecuta:
+
+```bash
+npm run cap:add:android
+npm run cap:sync
+```
+
+Reaplica y revisa los cambios nativos necesarios sobre el proyecto nuevo.
+Comprueba `applicationId` y `namespace` en `android/app/build.gradle`, el
+paquete de `MainActivity` y el manifest; compila el APK y verifica su
+identificador. El identificador nuevo instala otra aplicación y no traslada
+automáticamente el `localStorage` del identificador anterior.
 
 ## Datos: estructura que espera `scripts/prepare.mjs`
 

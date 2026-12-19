@@ -70,6 +70,11 @@ Android. La instalación nueva no actualiza la anterior ni migra sus datos.
 Al actualizar una misma aplicación, debe conservarse también una firma
 compatible y un código de versión válido.
 
+Si ya existe `apps/capacitor/android/`, cambiar `appId` no actualiza
+necesariamente su `applicationId` al sincronizar. Conserva el proyecto
+generado y sus cambios nativos antes de regenerarlo; consulta el procedimiento
+en [`apps/capacitor/README.md`](../apps/capacitor/README.md#si-ya-existe-un-proyecto-android-generado-con-el-identificador-anterior).
+
 ## Android nativa
 
 ```powershell
