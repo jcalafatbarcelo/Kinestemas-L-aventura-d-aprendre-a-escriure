@@ -86,9 +86,10 @@ en `app/build/outputs/apk/debug/app-debug.apk`. En CI se ejecuta con Java 17 y
 `bash gradlew ...`; los artifacts se llaman `kinestemas-debug-apk` y
 `kinestemas-release-aab-unsigned`.
 
-No hay tests instrumentados ni unitarios Kotlin: la red de seguridad ejecutable
-es `npm run check` (lógica web + datos) y la compilación/verificación de assets
-del APK en Gradle/CI.
+Las pruebas unitarias Kotlin de progreso se ejecutan con
+`./gradlew :app:testDebugUnitTest` (Windows: `.\gradlew.bat`); también están
+`npm run check` para lógica web y la compilación/verificación de assets del APK.
+Estas pruebas no sustituyen la validación en dispositivo.
 
 ## Arquitectura en 30 segundos
 
