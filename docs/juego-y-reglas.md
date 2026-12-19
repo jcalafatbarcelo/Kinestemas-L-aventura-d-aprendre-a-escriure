@@ -80,7 +80,7 @@ manteniéndolos dentro del tablero) para que **nunca se solapen**.
 
 ## Puntuación del trazado
 
-Implementación gemela: `scoreGlyph` en `MainActivity.kt` y en `www/app.js`
+Implementación gemela: `scoreGlyph` en `TraceScoring.kt` y en `www/app.js`
 (comprobada por `scripts/check.mjs`). Devuelve un score `0..1`.
 
 1. **Muestreo por longitud de arco**: objetivo y trazos del usuario se
