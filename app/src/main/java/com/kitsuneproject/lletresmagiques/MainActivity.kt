@@ -1,4 +1,4 @@
-package com.jcalafatbarcelo.kinestemas
+package com.kitsuneproject.lletresmagiques
 
 import android.graphics.BitmapFactory
 import android.graphics.Paint

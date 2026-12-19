@@ -92,7 +92,7 @@ Sin compilar nada: cada push a `main` ejecuta el workflow
 puede instalar en Android permitiendo «instalar apps desconocidas» para el
 navegador o el gestor de archivos.
 
-Datos técnicos: `applicationId = com.jcalafatbarcelo.kinestemas`,
+Datos técnicos: `applicationId = com.kitsuneproject.lletresmagiques`,
 `minSdk = 26` (Android 8.0+), `targetSdk = 35`, Kotlin 2.0.21, AGP 8.7.3,
 Gradle 8.9.
 
@@ -121,7 +121,7 @@ Detalle en [`apps/capacitor/README.md`](apps/capacitor/README.md).
 ## Estructura
 
 ```
-app/src/main/java/com/jcalafatbarcelo/kinestemas/
+app/src/main/java/com/kitsuneproject/lletresmagiques/
   MainActivity.kt   UI Compose: perfiles, misiones, trazado, historial
   Model.kt          datos de letras + persistencia local (SharedPreferences)
   Glyphs.kt         trazos de letras/números, orden y colores por dirección
@@ -160,7 +160,7 @@ dispositivo y se borra al desinstalarla.
 
 Ojo al cambiar un trazo: `shared/glyphs.json` es la fuente de la versión
 web/Capacitor, mientras que la app nativa usa `Glyphs.kt`
-(`app/src/main/java/com/jcalafatbarcelo/kinestemas/Glyphs.kt`). Hoy son
+(`app/src/main/java/com/kitsuneproject/lletresmagiques/Glyphs.kt`). Hoy son
 dos copias del mismo dato: cambiar el orden o la forma de un trazo exige
 tocar ambos sitios (o unificarlos generando uno desde el otro) para que
 las dos versiones no diverjan.

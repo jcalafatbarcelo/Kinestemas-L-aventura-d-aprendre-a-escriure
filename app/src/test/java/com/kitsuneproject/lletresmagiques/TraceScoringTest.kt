@@ -1,4 +1,4 @@
-package com.jcalafatbarcelo.kinestemas
+package com.kitsuneproject.lletresmagiques
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue

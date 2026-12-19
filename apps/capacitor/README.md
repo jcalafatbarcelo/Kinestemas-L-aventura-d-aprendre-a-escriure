@@ -74,7 +74,7 @@ npm run cap:open          # abre Android Studio para compilar/instalar
 npm run android           # prepare + sync + open, todo en uno
 ```
 
-`appId` de Capacitor: `com.jcalafatbarcelo.kinestemas.web` (distinto del de la
+`appId` de Capacitor: `com.kitsuneproject.lletresmagiques.web` (distinto del de la
 nativa para poder instalar ambas a la vez). `appName`:
 «Lletres màgiques: L'aventura d'aprendre a escriure».
 
