@@ -120,6 +120,25 @@ del APK en Gradle/CI.
   Sus fases son propuestas futuras, no autorización para ejecutarlas en la
   rama actual ni en tareas no relacionadas.
 
+## Forma de trabajo y decisiones
+
+- Antes de modificar, revisar estado de Git, código y pruebas afectados, reglas
+  vigentes y documentación pertinente. Contrastar las afirmaciones con el
+  estado real: el roadmap describe objetivos, no funcionalidades existentes.
+- Mantener el alcance solicitado; dividir cambios grandes en incrementos
+  verificables. No incluir arreglos ajenos ni descartar cambios de otras personas.
+  Ante requisitos contradictorios o decisiones funcionales con consecuencias
+  distintas, explicar alternativas y pedir una decisión.
+- Para cambios funcionales no triviales, acordar antes alcance, exclusiones,
+  comportamiento, compatibilidad de datos, criterios de aceptación y pruebas.
+  Una especificación escrita puede ayudar, pero no se exige para cada arreglo.
+- Preferir la solución idiomática más simple con responsabilidades claras,
+  cohesión y pruebas. No introducir capas, patrones o dependencias preventivas;
+  si una solución deja deuda relevante, explicar alternativas y consecuencias.
+- Trabajar en una rama adecuada y mediante PR revisable; no hacer commit, push,
+  fusionar ni modificar reglas de protección sin autorización del usuario.
+  Comprobar el estado real de ramas y PR, sin depender de datos históricos.
+
 ## Reglas que no se deben romper
 
 1. **Offline y privacidad**: la app nativa no declara permisos (ni `INTERNET`) y
@@ -155,16 +174,15 @@ del APK en Gradle/CI.
    por `esc()` (incluido el nombre de perfil en atributos). `serve.mjs` debe seguir
    escuchando solo en `127.0.0.1`, validar rutas con separador de directorio y
    enviar `X-Content-Type-Options: nosniff`.
+   Para auditorías solicitadas, consultar
+   [security-audit](.agents/skills/security-audit/SKILL.md).
 6. **No commitear**: keystores, `local.properties`, `build/`, `www/data`,
    `www/audio/*.mp3`, `www/img/*.webp`, `shared/art/*.webp`, `*.mp3`/`*.webp`
    decodificados, `node_modules/`, `apps/capacitor/android|ios`.
 7. **CI y PRs**: trabaja en rama y abre PR contra `main`; no saltar la revisión
    humana. El workflow fija las GitHub Actions a SHA y usa `permissions:
    contents: read`. No añadas secretos ni pasos de escritura/publicación.
-   **Estado (17-dic-2026)**: la app actual vive en la rama `fix/android-ci`
-   (PR #1 en draft hacia `main`); `main` solo contiene el esqueleto inicial y
-   `tools/`. Verifica `git log --oneline origin/main..HEAD` antes de asumir qué
-   hay en `main`.
+   Comprueba rama, cambios pendientes y estado del PR antes de actuar.
 
 ## Dónde tocar según la tarea
 
@@ -199,6 +217,37 @@ cd apps/capacitor && npm run check
 - Si cambias datos o glifos, añade/ajusta aserciones en `scripts/check.mjs`.
 - Si cambias reglas, actualiza `docs/juego-y-reglas.md` y ambos frontends.
 
+### Criterios de calidad y entrega
+
+- Asociar cada criterio de aceptación funcional con pruebas automatizadas
+  proporcionadas al riesgo: caso normal, límites, errores, persistencia y
+  regresiones cuando correspondan. Priorizar pruebas enfocadas antes de la
+  suite afectada; usar tests unitarios para reglas aislables y pruebas de
+  integración o UI cuando la interacción con Android, almacenamiento o
+  navegador sea relevante. No crear pruebas artificiales ni fijar umbrales de
+  cobertura sin línea base acordada.
+- Aplicar TDD cuando aporte ventaja: comprobar que la prueba falla por el
+  comportamiento ausente, implementar y refactorizar con pruebas en verde.
+  Si no es práctico, explicar la alternativa y mantener pruebas proporcionales.
+  El check web no sustituye pruebas de Kotlin ni la validación en dispositivo.
+- Para documentación o configuración no funcional, validar de forma
+  proporcional: enlaces, sintaxis y estructura cuando aplique; no inventar
+  tests de aplicación. Revisar el diff, cambios generados y secretos antes de
+  entregar. Informar comandos y resultados, y distinguir pruebas no ejecutadas
+  o fallidas de las superadas; no afirmar seguridad o calidad completa solo
+  porque CI esté en verde.
+- Revisar impacto en documentación y compatibilidad al cerrar cambios.
+  Mantener `docs/` acorde con el producto real y marcar propuestas como futuras.
+  Registrar decisiones arquitectónicas duraderas con alternativas y consecuencias
+  cuando sea útil; no crear un ADR para cada cambio local. Para ADR solicitados,
+  consultar [adr-generator](.agents/skills/adr-generator/SKILL.md).
+- Revisar dependencias y GitHub Actions antes de actualizarlas: cambios directos
+  y transitivos, compatibilidad, permisos, procedencia y pruebas aplicables.
+  Mantener los SHA fijados y permisos mínimos del workflow.
+- Nunca versionar tokens, claves privadas, keystores, credenciales o datos
+  sensibles. Ante una exposición, avisar sin reproducir el secreto y recomendar
+  su revocación o rotación; borrar el archivo no elimina el riesgo.
+
 ## Trampas conocidas y deuda técnica
 
 - **Encoding**: todo es UTF-8; la consola de Windows puede mostrar mojibake aunque
@@ -231,6 +280,8 @@ cd apps/capacitor && npm run check
 ## Documentación
 
 Toda la documentación vive en [`docs/`](docs/README.md):
+Para mantener documentación ordinaria, consulta la skill del proyecto
+[`documentation-maintainer`](.agents/skills/documentation-maintainer/SKILL.md).
 
 - [`docs/arquitectura.md`](docs/arquitectura.md) — componentes, pantallas, flujos, persistencia.
 - [`docs/juego-y-reglas.md`](docs/juego-y-reglas.md) — misiones, kinestemas, puntuación, niveles, historial.
