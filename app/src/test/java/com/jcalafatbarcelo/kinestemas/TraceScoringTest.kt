@@ -47,7 +47,10 @@ class TraceScoringTest {
         assertEquals(0f, scoreGlyph(strokes, emptyList()), 0f)
         assertEquals(0f, scoreGlyph(strokes, listOf(listOf(Pt(1f, 1f), Pt(2f, 2f)))), 0f)
         val scribble = listOf(listOf(Pt(5f, 5f), Pt(95f, 20f), Pt(10f, 45f), Pt(95f, 70f), Pt(5f, 95f), Pt(95f, 95f)))
-        assertTrue(starsForScore(scoreGlyph(strokes, scribble)) <= 1)
+        val denseScribble = densify(scribble)
+        assertTrue(denseScribble.sumOf { it.size } >= 8)
+        assertTrue(denseScribble.sumOf { Glyphs.pathLength(it).toDouble() } >= 8.0)
+        assertTrue(starsForScore(scoreGlyph(strokes, denseScribble)) <= 1)
     }
 
     @Test
