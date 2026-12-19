@@ -15,6 +15,15 @@ al preparar la web).
 Sin internet, sin cuentas y sin anuncios: los perfiles y el progreso se
 guardan solo en el dispositivo.
 
+## Documentación
+
+La documentación técnica y funcional está en [`docs/`](docs/README.md):
+[arquitectura](docs/arquitectura.md), [juego y reglas](docs/juego-y-reglas.md),
+[datos y assets](docs/datos-y-assets.md), [desarrollo](docs/desarrollo.md),
+[seguridad, privacidad y licencias](docs/seguridad-privacidad-licencias.md) y
+[decisiones técnicas](docs/decisiones-tecnicas.md). Los agentes de código deben
+leer también [`AGENTS.md`](AGENTS.md).
+
 ## Qué incluye
 
 - 👥 **Perfiles de jugador** locales (nombre + personaje), cada uno con sus
