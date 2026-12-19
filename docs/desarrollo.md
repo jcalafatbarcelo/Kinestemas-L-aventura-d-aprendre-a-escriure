@@ -19,6 +19,22 @@ empaquetar con Capacitor (`@capacitor/*` 6.2). En Windows, el `java` del PATH
 puede ser JDK 11: para compilar en local usa JDK 17 (Android Studio trae su
 propio JDK) o el CI.
 
+### Evaluación futura: Gradle y JDK 25
+
+**Pendiente de valoración; no es una actualización aprobada.** Actualmente el
+wrapper usa Gradle 8.9, el CI ejecuta Gradle con JDK 17 y el proyecto configura
+Java/Kotlin con destino 17. El 19-dic-2026 se compiló el APK y se ejecutaron
+las pruebas unitarias locales con JVM 21; un intento con JVM 25 falló al
+iniciar Gradle. La JVM que ejecuta Gradle y el destino del código compilado
+son configuraciones distintas.
+
+Antes de adoptar JDK 25, revisar la documentación oficial vigente y la
+compatibilidad conjunta de Gradle, Android Gradle Plugin, Kotlin y Android
+Studio; evaluar notas de migración, dependencias y ventajas reales. Si se
+decide actualizar, hacerlo en una rama y PR independientes, probar compilación,
+tests, generación de APK/AAB y CI, y documentar incompatibilidades o cambios
+necesarios. Mientras tanto, mantener la configuración actual.
+
 ## Web / Capacitor
 
 ```bash
@@ -96,7 +112,7 @@ commit** con el tag como comentario (`actions/checkout`, `actions/setup-node`,
 | Job | Pasos | Resultado |
 |---|---|---|
 | `web` | Node 20; en `apps/capacitor`: `node --check www/app.js` y `npm run check` | Valida sintaxis, datos, glifos, arte preparado y lógica de juego |
-| `build` | JDK 17 (Temurin); `bash gradlew :app:assembleDebug`; sube `kinestemas-debug-apk` (error si no existe); `bash gradlew :app:bundleRelease`; sube `kinestemas-release-aab-unsigned` (warning si falta) | APK debug y AAB sin firmar descargables desde Actions |
+| `build` | JDK 17 (Temurin); `bash gradlew :app:testDebugUnitTest`; compila `:app:assembleDebug` y `:app:bundleRelease`; sube los artifacts | Tests Kotlin, APK debug y AAB sin firmar |
 
 Los artifacts se descargan desde la pestaña **Actions** del repositorio
 (artifacts del run). Nota: el nombre de los artifacts aún usa el prefijo
@@ -107,8 +123,18 @@ create and approve pull requests».
 
 ## Tests y validación
 
-- `apps/capacitor/scripts/check.mjs` (`npm run check`) es la única suite
-  automatizada de lógica. Cubre:
+- Las pruebas JVM en `app/src/test/` (`./gradlew :app:testDebugUnitTest`;
+  en Windows `.\gradlew.bat :app:testDebugUnitTest`) cubren desbloqueo,
+  aislamiento por perfil/idioma/misión/ítem, mejores marcas, límites de
+  estrellas, migración de claves y propiedades básicas de los glifos y su
+  muestreo. No prueban la interfaz, la paridad de geometría con web ni la
+  puntuación del trazado.
+- Las pruebas instrumentadas de `app/src/androidTest/` comprueban persistencia
+  real, migración de claves y JSON dañado con preferencias aisladas. Con un
+  emulador o dispositivo conectado: `./gradlew :app:connectedDebugAndroidTest`
+  (Windows: `.\gradlew.bat`). Instalan la app debug y el APK de pruebas en el
+  dispositivo. El CI actual no ejecuta estas pruebas instrumentadas.
+- `apps/capacitor/scripts/check.mjs` (`npm run check`) cubre:
   - desbloqueo por reto/perfil/idioma y migración de progreso legacy;
   - `Ç`/`Ñ` y letras acentuadas de palabras;
   - badges numerados sin solaparse para los 66 glifos;
@@ -116,9 +142,8 @@ create and approve pull requests».
     trazo tembloroso = 3★, garabato lejano ≤ 1★;
   - palabras de ambos idiomas con glifos trazables;
   - presencia del arte validado en `www/img`.
-- No hay tests Kotlin unitarios ni instrumentados ni tests de UI en navegador.
-  La compilación Android + verificación de assets del APK es la red del lado
-  nativo.
+- No hay tests de UI Android ni de navegador. La compilación y verificación
+  de assets complementan las pruebas unitarias e instrumentadas.
 
 Checklist manual recomendada al tocar UI/reglas/assets: crear/editar/borrar
 perfil; cambiar `ca`/`es`; entrar en las 4 misiones; comprobar desbloqueo con 3★;
