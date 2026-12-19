@@ -48,7 +48,7 @@ la lista de deuda técnica y próximos pasos. Fecha de corte: **17-dic-2026**.
 | Arte duplicado | `app/art-src` y `shared/art` idénticos (56 archivos) | Unificar en `shared/art` y que Gradle lea de ahí; una sola lista `retiredArt` |
 | Arte retirado | 9 `.webp.b64` retirados siguen commiteados; `shared/hero-dragon.svg` legado sigue en `shared/` | Borrar los archivos retirados y el SVG; actualizar `shared/art/README.md` |
 | Verificación Android | `doLast` solo valida APK debug existente; no valida AAB ni contenido de audio | Inspeccionar el artefacto generado por variante y comprobar también audios |
-| Tests | Hay tests web, unitarios Kotlin de progreso/glifos e instrumentados de persistencia; faltan scoring, paridad de geometría y UI | Ampliar las pruebas Kotlin y comprobar la paridad entre Kotlin y JS |
+| Tests | Hay tests web, unitarios Kotlin de progreso/glifos/puntuación e instrumentados de persistencia; faltan paridad completa y UI | Ampliar pruebas y comprobar la paridad entre Kotlin y JS |
 | Documentación | README raíz y `apps/capacitor/README.md` con detalles obsoletos (comando `gradle` sin wrapper, frase cortada del dragón, SVG, licencia de audios españoles, conteo de arte) | Actualizarlos o delegar en `docs/`; mantener `AGENTS.md` al día |
 | Naming | Artifacts `kinestemas-*`, package `com.jcalafatbarcelo.kinestemas`, workflows con prefijo viejo; título nuevo «Lletres màgiques» | Decidir si se mantiene el `applicationId` (recomendable por compatibilidad) y solo se actualizan nombres visibles/artifacts |
 | Web | `app.js` monolítico con plantillas en `innerHTML`; `esc()` manual | Si crece, separar módulos o al menos helpers de render; mantener el escape |

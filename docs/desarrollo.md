@@ -127,8 +127,9 @@ create and approve pull requests».
   en Windows `.\gradlew.bat :app:testDebugUnitTest`) cubren desbloqueo,
   aislamiento por perfil/idioma/misión/ítem, mejores marcas, límites de
   estrellas, migración de claves y propiedades básicas de los glifos y su
-  muestreo. No prueban la interfaz, la paridad de geometría con web ni la
-  puntuación del trazado.
+  muestreo. Las pruebas de puntuación cubren trazos perfectos, orden,
+  dirección, garabatos y umbrales. No prueban la interfaz ni demuestran la
+  paridad completa de geometría o puntuación con la web.
 - Las pruebas instrumentadas de `app/src/androidTest/` comprueban persistencia
   real, migración de claves y JSON dañado con preferencias aisladas. Con un
   emulador o dispositivo conectado: `./gradlew :app:connectedDebugAndroidTest`

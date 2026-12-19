@@ -191,7 +191,7 @@ Estas pruebas no sustituyen la validación en dispositivo.
 |---|---|
 | Pantallas/UI nativa | `app/.../MainActivity.kt` |
 | Pantallas/UI web | `apps/capacitor/www/app.js`, `styles.css` |
-| Reglas de puntuación/desbloqueo | `MainActivity.kt` (`scoreGlyph`, `starsForScore`, `badgePositions`, `TraceScreen`) y `app.js` (`scoreGlyph`, `starsForScore`, `badgePositions`, `renderTrace`); tests en `scripts/check.mjs` |
+| Reglas de puntuación/desbloqueo | `TraceScoring.kt`, `MainActivity.kt` (`badgePositions`, `TraceScreen`), `Model.kt` y `app.js`; tests en `app/src/test/` y `scripts/check.mjs` |
 | Persistencia/modelo | `Model.kt` (nativa) y `normalizePlayer`/`persist` en `app.js` (web) |
 | Datos de letras | `tools/letters_data.py` → `app/src/main/assets/letters.json` + copiar a `shared/letters.json` |
 | Trazos de glifos | `shared/glyphs.json` + `Glyphs.kt` (ambos) |
