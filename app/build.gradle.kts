@@ -65,11 +65,11 @@ val decodeAudio by tasks.registering(DecodeAssets::class) {
 }
 
 android {
-    namespace = "com.jcalafatbarcelo.kinestemas"
+    namespace = "com.kitsuneproject.lletresmagiques"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.jcalafatbarcelo.kinestemas"
+        applicationId = "com.kitsuneproject.lletresmagiques"
         minSdk = 26
         targetSdk = 35
         versionCode = 1

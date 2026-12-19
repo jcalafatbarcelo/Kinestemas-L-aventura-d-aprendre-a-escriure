@@ -40,8 +40,8 @@ flowchart LR
   `data/letters.json` y `data/glyphs.json`, y renderiza en `#app`. No hay
   bundler, framework ni dependencias de runtime.
 - **Capacitor** solo envuelve `www/` para Android/iOS (`appId`
-  `com.jcalafatbarcelo.kinestemas.web`, distinto del nativo
-  `com.jcalafatbarcelo.kinestemas`).
+  `com.kitsuneproject.lletresmagiques.web`, distinto del nativo
+  `com.kitsuneproject.lletresmagiques`).
 
 ## Estructura de código
 
@@ -55,7 +55,7 @@ flowchart LR
 | `src/main/assets/letters.json` | Datos de las 28 entradas de letras (27 ca + Ñ) + palabras + nombres de dígitos | 13,5 KB |
 | `build.gradle.kts` | `DecodeAssets` (audio + arte), registro de assets generados, verificación del APK | — |
 
-Configuración: `applicationId`/`namespace = com.jcalafatbarcelo.kinestemas`,
+Configuración: `applicationId`/`namespace = com.kitsuneproject.lletresmagiques`,
 `minSdk 26`, `compileSdk`/`targetSdk 35`, Kotlin 2.0.21, AGP 8.7.3, Compose BOM
 2024.12.01, Material 3, Gradle Wrapper 8.9.
 

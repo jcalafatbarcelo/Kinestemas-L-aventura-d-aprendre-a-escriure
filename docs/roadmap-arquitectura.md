@@ -24,7 +24,7 @@ solo si el tamaño o el equipo justifican su coste.
 La organización final se ajustará a lo que se descubra durante el trabajo:
 
 ```text
-app/src/main/java/com/jcalafatbarcelo/kinestemas/
+app/src/main/java/com/kitsuneproject/lletresmagiques/
   MainActivity.kt          # arranque
   navigation/              # estado y coordinación de navegación
   ui/

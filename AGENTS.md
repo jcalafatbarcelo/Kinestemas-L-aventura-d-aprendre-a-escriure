@@ -29,7 +29,7 @@ se guardan solo en el dispositivo (`SharedPreferences` en nativa,
 app/
   build.gradle.kts          Tarea DecodeAssets (audio+arte base64 -> assets) y verificación del APK
   src/main/AndroidManifest.xml
-  src/main/java/com/jcalafatbarcelo/kinestemas/
+  src/main/java/com/kitsuneproject/lletresmagiques/
     MainActivity.kt         Toda la UI Compose (~2.240 líneas): recepción, menú, rejilla, trazado, historial, acerca de
     Model.kt                LetterData, Player, Attempt, Difficulty, Store (SharedPreferences + JSON)
     Glyphs.kt               Trazos de glifos (fuente nativa; gemela de shared/glyphs.json)

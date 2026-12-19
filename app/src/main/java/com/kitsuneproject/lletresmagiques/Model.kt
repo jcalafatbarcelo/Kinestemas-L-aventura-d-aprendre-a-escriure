@@ -1,4 +1,4 @@
-package com.jcalafatbarcelo.kinestemas
+package com.kitsuneproject.lletresmagiques
 
 import android.content.Context
 import org.json.JSONArray

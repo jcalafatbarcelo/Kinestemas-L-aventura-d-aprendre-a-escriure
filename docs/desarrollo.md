@@ -61,8 +61,19 @@ npm run cap:open          # abre Android Studio
 npm run android           # prepare + sync + open
 ```
 
-`appId` Capacitor: `com.jcalafatbarcelo.kinestemas.web`; `appName`:
+`appId` Capacitor: `com.kitsuneproject.lletresmagiques.web`; `appName`:
 «Lletres màgiques: L'aventura d'aprendre a escriure».
+
+Los identificadores anteriores (`com.jcalafatbarcelo.kinestemas` en nativa y
+su variante `.web` en Capacitor) corresponden a aplicaciones distintas en
+Android. La instalación nueva no actualiza la anterior ni migra sus datos.
+Al actualizar una misma aplicación, debe conservarse también una firma
+compatible y un código de versión válido.
+
+Si ya existe `apps/capacitor/android/`, cambiar `appId` no actualiza
+necesariamente su `applicationId` al sincronizar. Conserva el proyecto
+generado y sus cambios nativos antes de regenerarlo; consulta el procedimiento
+en [`apps/capacitor/README.md`](../apps/capacitor/README.md#si-ya-existe-un-proyecto-android-generado-con-el-identificador-anterior).
 
 ## Android nativa
 

@@ -1,4 +1,4 @@
-package com.jcalafatbarcelo.kinestemas
+package com.kitsuneproject.lletresmagiques
 
 import kotlin.math.hypot
 import kotlin.math.max
