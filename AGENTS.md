@@ -174,6 +174,8 @@ del APK en Gradle/CI.
    por `esc()` (incluido el nombre de perfil en atributos). `serve.mjs` debe seguir
    escuchando solo en `127.0.0.1`, validar rutas con separador de directorio y
    enviar `X-Content-Type-Options: nosniff`.
+   Para auditorías solicitadas, consultar
+   [security-audit](.agents/skills/security-audit/SKILL.md).
 6. **No commitear**: keystores, `local.properties`, `build/`, `www/data`,
    `www/audio/*.mp3`, `www/img/*.webp`, `shared/art/*.webp`, `*.mp3`/`*.webp`
    decodificados, `node_modules/`, `apps/capacitor/android|ios`.
@@ -237,7 +239,8 @@ cd apps/capacitor && npm run check
 - Revisar impacto en documentación y compatibilidad al cerrar cambios.
   Mantener `docs/` acorde con el producto real y marcar propuestas como futuras.
   Registrar decisiones arquitectónicas duraderas con alternativas y consecuencias
-  cuando sea útil; no crear un ADR para cada cambio local.
+  cuando sea útil; no crear un ADR para cada cambio local. Para ADR solicitados,
+  consultar [adr-generator](.agents/skills/adr-generator/SKILL.md).
 - Revisar dependencias y GitHub Actions antes de actualizarlas: cambios directos
   y transitivos, compatibilidad, permisos, procedencia y pruebas aplicables.
   Mantener los SHA fijados y permisos mínimos del workflow.
@@ -277,6 +280,8 @@ cd apps/capacitor && npm run check
 ## Documentación
 
 Toda la documentación vive en [`docs/`](docs/README.md):
+Para mantener documentación ordinaria, consulta la skill del proyecto
+[`documentation-maintainer`](.agents/skills/documentation-maintainer/SKILL.md).
 
 - [`docs/arquitectura.md`](docs/arquitectura.md) — componentes, pantallas, flujos, persistencia.
 - [`docs/juego-y-reglas.md`](docs/juego-y-reglas.md) — misiones, kinestemas, puntuación, niveles, historial.
