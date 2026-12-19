@@ -36,8 +36,9 @@ documentación existente.
    Solo marcar **Aceptado**, **Rechazado**, **Obsoleto** o **Reemplazado**
    conforme a una decisión autorizada. En reemplazos, enlazar ambos registros.
 6. Revisar coherencia, enlaces y diff con las herramientas disponibles; informar
-   los límites de validación. Actualizar el índice documental cuando se cree
-   la primera carpeta o se añada un índice de ADR.
+   los límites de validación. Al añadir un ADR, actualizar cualquier índice de
+   ADR mantenido manualmente para incluirlo. Si se crea la primera carpeta o un
+   índice de ADR, actualizar también el índice documental correspondiente.
 
 La skill no autoriza cambios funcionales, commits, publicación ni ampliación
 del alcance. Una comprobación estructural no demuestra que la decisión sea
