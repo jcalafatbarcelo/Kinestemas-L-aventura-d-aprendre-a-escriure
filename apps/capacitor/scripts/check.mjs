@@ -124,4 +124,7 @@ for (const lang of ["ca", "es"])
     for (const ch of word)
       assert.ok(app.glyphStrokes(ch).length >= 1, `glyph ${ch} in ${word}`);
 
+// --- validated menu artwork is prepared into www/img
+for (const art of ["menu-bg", "mission-board", "mission-paper", "hero-knight", "hero-elf", "hero-owl", "hero-dragon", "mission-type-upper", "mission-type-lower", "mission-type-numbers", "mission-type-words"])
+  assert.ok(existsSync(join(root, "www", "img", `${art}.webp`)), `validated artwork ${art}`);
 console.log("check: difficulty, legacy progress, Ç/Ñ, badges and free-tracing scoring OK ✔");

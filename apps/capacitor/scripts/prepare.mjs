@@ -1,11 +1,10 @@
 #!/usr/bin/env node
-// Sync shared data into www/ for "Kinestemas: L'aventura d'aprendre a
+// Sync shared data into www/ for "Lletres màgiques: L'aventura d'aprendre a
 // escriure" (web/Capacitor).
 //
 // Canonical structure (what this script prefers, in order):
 //   ../../shared/letters.json
 //   ../../shared/glyphs.json
-//   ../../shared/hero-dragon.svg (clean square dragon, copied to www/img/)
 //   ../../shared/audio-src/<name>.mp3.b64   (base64, decoded to www/audio/)
 //   ../../shared/audio/<name>.mp3           (plain mp3, copied)
 // Fallbacks while the native app still owns the files (first hit wins,
@@ -54,9 +53,29 @@ cpSync(glyphsSrc, join(www, "data", "glyphs.json"));
 const letters = JSON.parse(readFileSync(lettersSrc, "utf8"));
 JSON.parse(readFileSync(glyphsSrc, "utf8")); // validate JSON early
 console.log(`prepare: data from ${rel(lettersSrc)} + ${rel(glyphsSrc)}`);
-const dragonSrc = firstExisting([join(shared, "hero-dragon.svg")], "hero-dragon.svg");
-cpSync(dragonSrc, join(www, "img", "hero-dragon.svg"));
-console.log(`prepare: dragon from ${rel(dragonSrc)}`);
+// Anime guild artwork: shared/art/*.webp.b64 decoded into www/img/.
+// Clean stale artwork first so removals/renames upstream do not linger,
+// and skip retired names even if a stale copy remains in the repository
+// until it is deleted by hand.
+for (const f of readdirSync(join(www, "img")))
+  if (f.endsWith(".webp") || f.endsWith(".svg")) rmSync(join(www, "img", f));
+const retiredArt = new Set([
+  "guild-reception", "dragon-celebration", "mission-upper", "mission-lower",
+  "mission-numbers", "mission-words", "icon", "logo-kinestemas", "avatar-cat-f",
+]);
+const artDir = join(shared, "art");
+let artCount = 0;
+if (existsSync(artDir)) {
+  for (const file of readdirSync(artDir).sort()) {
+    if (!file.endsWith(".webp.b64")) continue;
+    if (retiredArt.has(file.slice(0, -".webp.b64".length))) continue;
+    const b64 = readFileSync(join(artDir, file), "utf8").replace(/\s+/g, "");
+    writeFileSync(join(www, "img", file.slice(0, -".b64".length)),
+      Buffer.from(b64, "base64"));
+    artCount++;
+  }
+}
+console.log(`prepare: ${artCount} artwork files into www/img/`);
 
 // Clean stale audios so renames/removals upstream do not linger in www/.
 for (const f of readdirSync(join(www, "audio")))

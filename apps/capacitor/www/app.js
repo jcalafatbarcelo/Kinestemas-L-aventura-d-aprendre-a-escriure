@@ -6,7 +6,12 @@
 
 const $ = (sel, el = document) => el.querySelector(sel);
 const app = typeof document !== "undefined" ? $("#app") : null;
-const AVATARS = ["🐉", "🦊", "🐱", "🦉", "🐸", "🦄", "🐼", "🚀"];
+const AVATARS = ["dragon-m","dragon-f","fox-m","fox-f","owl","catbad-m","cat2-f","dog-m","dog-f","eagle-m","eagle-f","rabbit-f","bear","penguin","unicorn","knight-m","knight-f","wizard-m","wizard-f","elf-m","elf-f","pirate-m","pirate-f"];
+const avatarId=a=>({"🐉":"dragon-m","🦊":"fox-m","🐱":"cat2-f","🦉":"owl","🦄":"unicorn"}[a]||(AVATARS.includes(a)?a:"dragon-m"));
+const avatarImg=(a,cls="avatar-img")=>`<img class="${cls}" src="img/avatar-${avatarId(a)}.webp" alt="">`;
+const AVATAR_PALETTES={fox:["#e07b2a","#fbe3c8","#9a4e12"],dragon:["#1f9e8e","#d3f0e8","#14665c"],cat:["#8e5aa8","#ebdff5","#5e3a73"],catbad:["#8e5aa8","#ebdff5","#5e3a73"],cat2:["#8e5aa8","#ebdff5","#5e3a73"],dog:["#b07a3f","#f3e2c8","#75501f"],owl:["#7a6aa8","#e4def5","#4e4370"],eagle:["#7a6aa8","#e4def5","#4e4370"],rabbit:["#d96c9e","#fbe0ec","#96456b"],unicorn:["#d96c9e","#fbe0ec","#96456b"],bear:["#9a6a42","#f0dfc9","#66452a"],penguin:["#3e7fa8","#d8ebf5","#28536e"],knight:["#c24e3a","#f9dcd4","#82301f"],wizard:["#3e8e4f","#ddf0df","#2e6b3a"],elf:["#3e8e4f","#ddf0df","#2e6b3a"],pirate:["#b03a48","#f7d9dc","#75262f"]};
+const avatarStyle=a=>{const c=AVATAR_PALETTES[avatarId(a).split("-")[0]]||["#d9a441","#fff3d6","#7a4e24"];return `--acc:${c[0]};--soft:${c[1]};--deep:${c[2]}`};
+const sliderArrowSvg=left=>`<svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="${left?"M20 3L6 13l14 10z":"M6 3l14 10L6 23z"}" fill="#fff3d6" stroke="#5e3a17" stroke-width="2" stroke-linejoin="round"/></svg>`;
 const DIR_COLORS = { down: "#1565c0", right: "#2e9e4f", diagonal: "#8e44ad", curve: "#d32f2f", detail: "#f06292" };
 
 /* Difficulty levels, approved rules:
@@ -18,7 +23,6 @@ const DIR_COLORS = { down: "#1565c0", right: "#2e9e4f", diagonal: "#8e44ad", cur
    3 stars on easy, hard with 3 stars on medium. Each level keeps its own
    best stars, while every attempt is recorded with its real stars. */
 const LEVELS = ["easy", "medium", "hard"];
-const LEVEL_ICONS = { easy: "🌱", medium: "⚔️", hard: "🐉" };
 const levelName = lv => ({
   easy: t("Fàcil", "Fácil"), medium: t("Mitjà", "Medio"), hard: t("Difícil", "Difícil"),
 }[lv]);
@@ -53,7 +57,7 @@ let currentId = Number(store.getItem("kinestemas.current") || -1);
 function normalizePlayer(p) {
   if (!p || typeof p !== "object" || p.id == null) return null;
   p.name = String(p.name || "?");
-  p.avatar = AVATARS.includes(p.avatar) ? p.avatar : AVATARS[0];
+  p.avatar = avatarId(p.avatar);
   if (!p.progress || typeof p.progress !== "object") p.progress = {};
   if (!Array.isArray(p.attempts)) p.attempts = [];
   if (!LEVELS.includes(p.level)) p.level = "easy";
@@ -117,6 +121,38 @@ function missionItems(mission) {
   if (mission === "LOWER") return order().map(s => s.toLowerCase());
   if (mission === "NUMBERS") return "0123456789".split("");
   return DATA.words[lang];
+}
+function missionSubtitle(mission) {
+  return {
+    UPPER: "O I A U E...", LOWER: "o i a u e...", NUMBERS: "0 1 2 3...",
+    WORDS: t("gat, drac, lluna...", "gato, dragón, luna..."),
+  }[mission];
+}
+function groupSubtitle(g) {
+  return {
+    vocales: t("sons llargs", "sonidos largos"),
+    continuos: t("es poden allargar", "se pueden alargar"),
+    forzados: t("surten amb força", "salen con fuerza"),
+    breves: t("surten de cop", "salen de golpe"),
+    especiales: t("sense so propi", "sin sonido propio"),
+  }[g] || "";
+}
+function groupTitle(g) {
+  return {
+    vocales: t("Vocals", "Vocales"), continuos: t("Continuus", "Continuos"),
+    forzados: t("Forçats", "Forzados"), breves: t("Breus", "Breves"),
+    especiales: t("Especials", "Especiales"),
+  }[g] || g;
+}
+function missionStats(p, mission) {
+  const items = missionItems(mission);
+  const done = items.filter(it => LEVELS.some(lv => starsFor(p, mission, it, lv) > 0)).length;
+  const best = items.reduce((a, it) =>
+    a + Math.max(...LEVELS.map(lv => starsFor(p, mission, it, lv))), 0);
+  const filled = items.length ? Math.min(3, Math.round(best / items.length)) : 0;
+  const diamonds = LEVELS.filter(lv =>
+    items.some(it => starsFor(p, mission, it, lv) >= 3)).length;
+  return { items, done, filled, diamonds };
 }
 function groupLabel(g) {
   return {
@@ -289,6 +325,15 @@ function scoreGlyph(strokes, userStrokes) {
 }
 const starsForScore = s => (s >= 0.8 ? 3 : s >= 0.6 ? 2 : s >= 0.4 ? 1 : 0);
 
+
+const HAND={O:"👌",I:"☝️",A:"🖐️",U:"🤏",E:"🫲",M:"✋",S:"🐍",F:"🖐️",L:"☝️",N:"👃","Ç":"🪝","Ñ":"🌊",B:"🖐️",D:"👉",G:"✋",V:"🫳",Z:"🫨",J:"☝️",P:"✊",T:"👇",C:"🖐️",K:"✌️",Q:"👌",R:"🫨",H:"👻",X:"🤞",Y:"✌️",W:"🌊"};
+const handEmoji=item=>HAND[String(item).toUpperCase()]||"✋";
+function shieldSvg(level,size=26){
+ return `<img class="shield-icon" height="${size}" style="height:${size}px;width:auto;max-width:${size}px;object-fit:contain" src="img/shield-${level}.webp" alt="">`;
+}
+const backArrowSvg='<svg width="42" height="42" viewBox="0 0 48 48" aria-hidden="true"><path d="M4 24L22 7v9h22v16H22v9z" fill="#8a5a2b"/><path d="M10 24l11-10v7h17v6H21v7z" fill="#fff3d6"/></svg>';
+const starsSvg=(filled,size=18)=>[0,1,2].map(i=>`<svg width="${size}" height="${size}" viewBox="0 0 24 24"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z" fill="${i<filled?"#f2a93b":"#e5d9bd"}" stroke="${i<filled?"#b97a00":"#cbbd96"}" stroke-width="1.2"/></svg>`).join("");
+
 /* ---------------- screens ---------------- */
 function render() {
   ({ profiles: renderProfiles, home: renderHome, grid: renderGrid,
@@ -296,46 +341,59 @@ function render() {
 }
 function go(name, extra = {}) { screen = { name, ...extra }; render(); window.scrollTo(0, 0); }
 
+let profileStart=0;
 function renderProfiles() {
+  const attempts=p=>(p.attempts||[]).length;
+  const maxStart=Math.max(0,players.length-2);
+  profileStart=Math.min(Math.max(0,profileStart),maxStart); // no loop
+  const card=p=>`
+      <article class="reception-card" data-pick="${p.id}" style="${avatarStyle(p.avatar)}">
+        <span class="reception-avatar-wrap">${avatarImg(p.avatar,"reception-avatar")}</span>
+        <strong>${esc(p.name)}</strong>
+        <span class="reception-stars">★ ${totalStars(p,"ca")+totalStars(p,"es")} ${t("estrelles","estrellas")}</span>
+        <small>${attempts(p)} ${t("reptes fets","retos hechos")}</small>
+        <button class="play-btn">${t("Jugar ▶","Jugar ▶")}</button>
+        <span class="reception-actions"><button data-edit="${p.id}" aria-label="edit">✏️</button><button data-del="${p.id}" aria-label="delete">🗑️</button></span>
+      </article>`;
   app.innerHTML = `
-    <div class="banner">
-      <h1>🧙 Kinestemas: L'aventura d'aprendre a escriure</h1>
-      <div class="sub">${t("🏰 Gremi d'aventurers", "🏰 Gremio de aventureros")}</div>
+  <section class="reception-full">
+    <div class="reception-logo"><img class="logo-img" src="img/logo-lletres-magiques.webp" alt="Lletres màgiques"></div>
+    <div class="reception-bottom">
+    <section class="reception-slider">
+      <div class="reception-viewport"><div class="reception-track ${players.length<=2?"few":""}" style="--start:${profileStart}">
+      ${players.map(card).join("")}
+      </div></div>
+      ${players.length>2?`<button class="slider-arrow prev" id="prof-prev" aria-label="previous" ${profileStart===0?"disabled":""}><img src="img/btn-arrow-left.webp" alt=""></button>
+      <button class="slider-arrow next" id="prof-next" aria-label="next" ${profileStart>=maxStart?"disabled":""}><img src="img/btn-arrow-right.webp" alt=""></button>`:""}
+    </section>
+    <article class="reception-card new-card" id="new-player">
+        <span class="new-plus">+</span><span class="new-text"><strong>${t("Nou jugador","Nuevo jugador")}</strong>
+        <small>📜 ${t("Crea el teu heroi","Crea tu héroe")}</small></span>
+    </article>
     </div>
-    <div class="map-strip" aria-hidden="true">🗺️ ⛰️ 🌲 🏰 🌲 ⛰️ 🧭</div>
-    <h2>${t("Qui juga avui? ➤", "¿Quién juega hoy? ➤")}</h2>
-    ${players.map(p => `
-      <div class="sheet row" data-pick="${p.id}" role="button" style="cursor:pointer">
-        <span class="avatar">${p.avatar}</span>
-        <span style="flex:1"><strong style="font-size:1.5rem">${esc(p.name)}</strong><br>
-        ⭐ ${totalStars(p, "ca") + totalStars(p, "es")}</span>
-        <button class="btn secondary" data-edit="${p.id}" aria-label="edit">✏️</button>
-        <button class="btn secondary" data-del="${p.id}" aria-label="delete">🗑️</button>
-      </div>`).join("")}
-    <button class="btn wide" id="new-player">➕ ${t("Nou jugador", "Nuevo jugador")}</button>`;
-  app.querySelectorAll("[data-pick]").forEach(el =>
-    el.addEventListener("click", e => {
-      if (e.target.closest("[data-edit],[data-del]")) return;
-      currentId = Number(el.dataset.pick); persist(); go("home");
-    }));
-  app.querySelectorAll("[data-edit]").forEach(el =>
-    el.addEventListener("click", () => playerDialog(players.find(p => p.id == el.dataset.edit))));
-  app.querySelectorAll("[data-del]").forEach(el =>
-    el.addEventListener("click", () => {
-      const victim = players.find(p => p.id == el.dataset.del);
-      if (victim && !confirm(t(
-        `Segur que vols esborrar ${victim.name} i les seves estrelles?`,
-        `¿Seguro que quieres borrar a ${victim.name} y sus estrellas?`))) return;
-      players = players.filter(p => p.id != el.dataset.del);
-      if (currentId == el.dataset.del) currentId = -1;
-      persist(); render();
-    }));
-  $("#new-player").addEventListener("click", () => playerDialog(null));
-  if (!players.length) playerDialog(null);
+  </section>`;
+  const prev=$("#prof-prev"),next=$("#prof-next");
+  const slide=d=>{profileStart=Math.min(maxStart,Math.max(0,profileStart+d));
+    const track=app.querySelector(".reception-track");if(track)track.style.setProperty("--start",profileStart);
+    if(prev)prev.disabled=profileStart===0;if(next)next.disabled=profileStart>=maxStart;};
+  if(prev)prev.addEventListener("click",()=>slide(-1));
+  if(next)next.addEventListener("click",()=>slide(1));
+  app.querySelectorAll("[data-pick]").forEach(el=>el.addEventListener("click",e=>{
+    if(e.target.closest("[data-edit],[data-del]"))return;
+    currentId=Number(el.dataset.pick);persist();go("home");
+  }));
+  app.querySelectorAll("[data-edit]").forEach(el=>el.addEventListener("click",()=>playerDialog(players.find(p=>p.id==el.dataset.edit))));
+  app.querySelectorAll("[data-del]").forEach(el=>el.addEventListener("click",()=>{
+    const victim=players.find(p=>p.id==el.dataset.del);
+    if(victim&&!confirm(t(`Segur que vols esborrar ${victim.name} i les seves estrelles?`,`¿Seguro que quieres borrar a ${victim.name} y sus estrellas?`)))return;
+    players=players.filter(p=>p.id!=el.dataset.del);if(currentId==el.dataset.del)currentId=-1;persist();render();
+  }));
+  $("#new-player").addEventListener("click",()=>playerDialog(null));
+  if(!players.length)playerDialog(null);
 }
 
 function playerDialog(existing) {
-  let avatar = existing ? existing.avatar : AVATARS[0];
+  let avatar = existing ? avatarId(existing.avatar) : AVATARS[0];
   const back = document.createElement("div");
   back.className = "dialog-back";
   back.innerHTML = `
@@ -344,7 +402,7 @@ function playerDialog(existing) {
       <input type="text" id="p-name" placeholder="${t("Nom", "Nombre")}"
              value="${existing ? esc(existing.name) : ""}" maxlength="24">
       <div class="avatar-pick">
-        ${AVATARS.map(a => `<button data-avatar="${a}" class="${a === avatar ? "on" : ""}">${a}</button>`).join("")}
+        ${AVATARS.map(a => `<button data-avatar="${a}" class="${a === avatar ? "on" : ""}">${avatarImg(a)}</button>`).join("")}
       </div>
       <div class="row">
         <button class="btn secondary" id="p-cancel" style="flex:1">${t("Cancel·la", "Cancelar")}</button>
@@ -376,43 +434,52 @@ function renderHome() {
   const p = player();
   if (!p) return go("profiles");
   const missions = [
-    ["UPPER", "🔠", t("Majúscules", "Mayúsculas"), "🛡️"],
-    ["LOWER", "🔡", t("Minúscules", "Minúsculas"), "🗡️"],
-    ["NUMBERS", "🔢", t("Números", "Números"), "💎"],
-    ["WORDS", "📚", t("Paraules", "Palabras"), "📜"],
+    ["UPPER", "A", t("Majúscules", "Mayúsculas")],
+    ["LOWER", "a", t("Minúscules", "Minúsculas")],
+    ["NUMBERS", "3", t("Números", "Números")],
+    ["WORDS", "🐉", t("Paraules", "Palabras")],
   ];
   app.innerHTML = `
-    <div class="banner row">
-      <span class="avatar">${p.avatar}</span>
-      <span style="flex:1"><strong style="font-size:1.6rem">${t(`Hola, ${esc(p.name)}!`, `¡Hola, ${esc(p.name)}!`)}</strong><br>
-      ⭐ ${totalStars(p, lang)} · 🏰 ${t("Gremi d'aventurers", "Gremio de aventureros")}</span>
-      <button class="btn gold" id="profiles" aria-label="players">👥</button>
+    <div class="home-top">
+      <div class="lang-pill" role="group">
+        <button class="${lang === "ca" ? "on" : ""}" data-lang="ca">Català</button>
+        <button class="${lang === "es" ? "on" : ""}" data-lang="es">Español</button>
+      </div>
+      <div class="stars-pill">★ ${totalStars(p, lang)}</div>
+      <button class="bell-btn" id="about" aria-label="about">🔔</button>
     </div>
-    <div class="map-strip" aria-hidden="true">🌲 ➤ ⛰️ ➤ 🏰 ➤ 🐉</div>
-    <div class="row" style="margin:12px 0">
-      <button class="chip ${lang === "ca" ? "on" : ""}" data-lang="ca">Català</button>
-      <button class="chip ${lang === "es" ? "on" : ""}" data-lang="es">Español</button>
+    <div class="playing-row">
+      <button class="playing-card" id="profiles">
+        <span class="playing-avatar">${avatarImg(p.avatar)}</span>
+        <span class="playing-text"><small>${t("JUGANT ARA", "JUGANDO AHORA")}</small><strong>${esc(p.name)}</strong></span>
+        <span class="swap">⇄</span>
+      </button>
+      <button class="history-card" id="history"><span>📜</span><strong>${t("La meva<br>història", "Mi<br>historia")}</strong></button>
     </div>
-    <h2>${t("Tria una missió del tauler ➤", "Elige una misión del tablón ➤")}</h2>
-    <div class="board">
-    ${missions.map(([m, drawing, name, reward]) => {
-      const items = missionItems(m);
-      const done = items.filter(it => LEVELS.some(lv => starsFor(p, m, it, lv) > 0)).length;
-      return `
-      <button class="sheet mission mission-${m.toLowerCase()}" data-mission="${m}">
-        <span class="drawing">${drawing}</span>
-        <span><span class="name">${name}</span><br>
-        <span class="reward">${reward} ${t("Recompensa", "Recompensa")}: ⭐⭐⭐ · ${done}/${items.length}</span></span>
-        <span class="go">➤</span>
-      </button>`;
-    }).join("")}
-    </div>
-    <p class="muted" style="text-align:center">${LEVELS.map(lv =>
-      `${LEVEL_ICONS[lv]} ${levelName(lv)}: ⭐ ${totalStars(p, lang, lv)}`).join(" · ")}
-      <br>${t("Aconsegueix 3 ⭐ per desbloquejar el nivell següent de cada repte 🔓",
-               "Consigue 3 ⭐ para desbloquear el siguiente nivel de cada reto 🔓")}</p>
-    <button class="btn secondary wide" id="history">📜 ${t("La meva història", "Mi historia")} ➤</button>
-    <p style="text-align:center"><button class="chip" id="about">ℹ️ ${t("Sobre l'app i llicències", "Sobre la app y licencias")}</button></p>`;
+    <section class="guild-card">
+      <img class="guild-hero" src="img/guild-hero.webp" alt="">
+      <div class="guild-greeting"><h1>${t("Hola, aventurer!", "¡Hola, aventurero!")}</h1>
+      <p>${t("Tria una missió i traça amb el dit", "Elige una misión y traza con el dedo")}</p></div>
+    </section>
+    <section class="board mission-board">
+      <div class="board-title"><span class="board-pin"></span>${t("Taulell de missions", "Tablón de misiones")}</div>
+      <div class="mission-grid">
+      ${missions.map(([m, badge, name]) => {
+        const { items, done, filled, diamonds } = missionStats(p, m);
+        return `<button class="sheet mission mission-${m.toLowerCase()}" data-mission="${m}">
+          <span class="mission-art"><img src="img/${{UPPER:"hero-knight",LOWER:"hero-elf",NUMBERS:"hero-owl",WORDS:"hero-dragon"}[m]}.webp" alt=""><span class="mission-badge"><img src="img/${{UPPER:"mission-type-upper",LOWER:"mission-type-lower",NUMBERS:"mission-type-numbers",WORDS:"mission-type-words"}[m]}.webp" alt=""></span></span>
+          <span class="name">${name}</span>
+          <span class="mission-subtitle">${missionSubtitle(m)}</span>
+          <span class="reward">${starsSvg(filled,17)}
+            <span class="mission-shields">${LEVELS.map((lv,i)=>`<span class="${i<diamonds?"":"shield-dim"}">${shieldSvg(lv,22)}</span>`).join("")}</span></span>
+          <span class="progress-row"><span class="progress-bar"><span style="width:${items.length ? Math.round(done / items.length * 100) : 0}%"></span></span>
+          <span class="mission-progress">${done}/${items.length}</span></span>
+        </button>`;
+      }).join("")}
+      </div>
+    </section>
+    <p style="text-align:center"><button class="reset-link" id="reset">${t("Tornar a començar", "Volver a empezar")}</button></p>
+    <p style="text-align:center"><button class="chip" id="about2">ℹ️ ${t("Sobre l'app i llicències", "Sobre la app y licencias")}</button></p>`;
   app.querySelectorAll("[data-lang]").forEach(b =>
     b.addEventListener("click", () => { lang = b.dataset.lang; persist(); render(); }));
   app.querySelectorAll("[data-mission]").forEach(b =>
@@ -420,46 +487,93 @@ function renderHome() {
   $("#profiles").addEventListener("click", () => go("profiles"));
   $("#history").addEventListener("click", () => go("history"));
   $("#about").addEventListener("click", () => go("about"));
+  $("#about2").addEventListener("click", () => go("about"));
+  $("#reset").addEventListener("click", () => {
+    if (!confirm(t(
+      `Tornar a començar? S'esborraran les estrelles i l'historial d'aquest idioma per a ${p.name}.`,
+      `¿Volver a empezar? Se borrarán las estrellas y el historial de este idioma para ${p.name}.`))) return;
+    Object.keys(p.progress).forEach(k => { if (k.startsWith(lang + ":")) delete p.progress[k]; });
+    p.attempts = p.attempts.filter(a => a.lang !== lang);
+    persist(); render();
+  });
 }
 
+function gridCard(p, mission, item) {
+  const info = letterInfo(item);
+  const best = Math.max(...LEVELS.map(lv => starsFor(p, mission, item, lv)));
+  const badge = LEVELS.indexOf(highestUnlocked(p, lang, mission, item)) + 1;
+  const glyph = mission === "WORDS"
+    ? `<span class="glyph word-glyph">${esc(item)}</span>`
+    : `<canvas class="coloured-glyph" data-glyph="${esc(item)}" width="140" height="140" aria-label="${esc(item)}"></canvas>`;
+  return `<button class="slot tile" data-item="${esc(item)}">
+    ${glyph}
+    ${info && mission !== "WORDS" ? `<span class="gesture-sound">${handEmoji(item)} ${esc(info.sound || "—")}</span>` : ""}
+    <span class="tile-bottom">
+      <span class="tile-stars">${starsSvg(best,17)}</span>
+      <span class="level-badge">${shieldSvg(LEVELS[badge-1],25)}</span>
+    </span>
+  </button>`;
+}
+function drawColouredGlyphs() {
+  app.querySelectorAll("canvas.coloured-glyph").forEach(canvas => {
+    const ctx = canvas.getContext("2d");
+    const scale = canvas.width / 100;
+    const strokes = [...canvas.dataset.glyph].flatMap(ch => glyphStrokes(ch));
+    strokes.forEach(stroke => {
+      ctx.strokeStyle = DIR_COLORS[direction(stroke)];
+      ctx.lineWidth = 7 * scale; ctx.lineCap = "round"; ctx.lineJoin = "round";
+      ctx.beginPath();
+      stroke.forEach((pt, i) => i ? ctx.lineTo(pt[0] * scale, pt[1] * scale)
+        : ctx.moveTo(pt[0] * scale, pt[1] * scale));
+      ctx.stroke();
+    });
+  });
+}
 function renderGrid() {
   const p = player();
+  if (!p) return go("profiles");
   const mission = screen.mission;
   const titles = {
-    UPPER: t("🔠 Majúscules", "🔠 Mayúsculas"),
-    LOWER: t("🔡 Minúscules", "🔡 Minúsculas"),
-    NUMBERS: t("🔢 Números", "🔢 Números"),
-    WORDS: t("📚 Paraules", "📚 Palabras"),
+    UPPER: t("Majúscules", "Mayúsculas"), LOWER: t("Minúscules", "Minúsculas"),
+    NUMBERS: t("Números", "Números"), WORDS: t("Paraules", "Palabras"),
   };
   const items = missionItems(mission);
+  const { done } = missionStats(p, mission);
+  const isLetters = mission === "UPPER" || mission === "LOWER";
+  const groups = ["vocales", "continuos", "forzados", "breves", "especiales"];
+  const board = inner => `<section class="board grid-board">${inner}</section>`;
+  const gridOf = list => `<div class="grid ${mission === "WORDS" ? "words" : ""}">
+    ${list.map(item => gridCard(p, mission, item)).join("")}</div>`;
   app.innerHTML = `
-    <div class="topbar">
-      <button class="btn secondary back" id="back">⬅️</button>
-      <h2 style="margin:0">${titles[mission]}</h2>
+    <div class="home-top">
+      <div class="lang-pill" role="group">
+        <button class="${lang === "ca" ? "on" : ""}" data-lang="ca">Català</button>
+        <button class="${lang === "es" ? "on" : ""}" data-lang="es">Español</button>
+      </div>
+      <div class="stars-pill">★ ${totalStars(p, lang)}</div>
+      <button class="bell-btn" id="about" aria-label="about">🔔</button>
     </div>
-    ${mission === "UPPER" || mission === "LOWER"
-      ? `<p class="muted">${t(
-          "Ordre dels kinestemes ➤ vocals, continus, forçats, breus i especials.",
-          "Orden de los kinestemas ➤ vocales, continuos, forzados, breves y especiales.")}</p>`
-      : ""}
-    <p class="level-legend">${LEVELS.map(lv => `${LEVEL_ICONS[lv]} ${levelName(lv)}`).join(" · ")}
-      · 🔒 ${t("3 ⭐ per desbloquejar", "3 ⭐ para desbloquear")}</p>
-    <div class="grid ${mission === "WORDS" ? "words" : ""}">
-      ${items.map(item => {
-        const info = letterInfo(item);
-        const perLevel = LEVELS.map(lv => {
-          if (!isUnlocked(p, lang, mission, item, lv))
-            return `<span class="lv locked" title="${levelName(lv)}">🔒</span>`;
-          const s = starsFor(p, mission, item, lv);
-          return `<span class="lv" title="${levelName(lv)}">${LEVEL_ICONS[lv]}${s ? "⭐".repeat(s) : "☆"}</span>`;
-        }).join("");
-        return `<button class="slot tile" data-item="${esc(item)}">
-          ${info && mission !== "WORDS" ? `<span class="emoji">${info.emoji}</span>` : ""}
-          <span class="glyph">${esc(item)}</span>
-          <span class="level-stars">${perLevel}</span>
-        </button>`;
-      }).join("")}
-    </div>`;
+    <div class="grid-head">
+      <button class="castle-btn back-sprite" id="back" aria-label="back">${backArrowSvg}</button>
+      <h2>${titles[mission]}</h2>
+      <span class="done-pill">${done}/${items.length} ${t("fetes", "hechas")}</span>
+    </div>
+    ${isLetters ? `<p class="kinesteme-note">✋ ${t(
+      "Adaptació inspirada en els kinestemes, no els gestos oficials: primer els sons llargs.",
+      "Adaptación inspirada en los kinestemas, no los gestos oficiales: primero los sonidos largos.")}</p>` : ""}
+    ${isLetters ? groups.map((group, index) => {
+      const list = items.filter(it => letterInfo(it)?.group === group);
+      if (!list.length) return "";
+      return `<div class="group-head"><span class="group-num">${index + 1}</span>
+        <h3>${groupTitle(group)}</h3><span>${groupSubtitle(group)}</span></div>
+        ${board(gridOf(list))}`;
+    }).join("") : board(`
+      <div class="board-title"><span class="board-pin"></span>${t("Taulell de missions", "Tablón de misiones")} · ${titles[mission]}</div>
+      ${gridOf(items)}`)}`;
+  drawColouredGlyphs();
+  app.querySelectorAll("[data-lang]").forEach(b =>
+    b.addEventListener("click", () => { lang = b.dataset.lang; persist(); render(); }));
+  $("#about").addEventListener("click", () => go("about"));
   $("#back").addEventListener("click", () => go("home"));
   app.querySelectorAll("[data-item]").forEach(b =>
     b.addEventListener("click", () => go("trace", { mission, item: b.dataset.item })));
@@ -482,27 +596,31 @@ function renderTrace() {
   let demoStart = null;
   let audio = null;
 
+  const itemsAll = missionItems(mission);
+  const itemIndex = itemsAll.indexOf(item);
   const title = mission === "NUMBERS"
     ? `🔢 ${item} · ${DATA.digits[lang][Number(item)]}`
     : mission === "WORDS" ? `📚 ${esc(item)}`
-    : `${letterInfo(item)?.emoji || ""} ${esc(item)} · ${letterInfo(item)?.["name_" + lang] || ""}`;
+    : `${handEmoji(item)} ${esc(item)} · ${esc(letterInfo(item)?.["example_" + lang] || "")}`;
 
   app.innerHTML = `
-    <div class="topbar">
-      <button class="btn secondary back" id="back">⬅️</button>
-      <h2 style="margin:0">${title}</h2>
+    <div class="trace-head">
+      <button class="btn secondary back back-sprite" id="back" aria-label="back">${backArrowSvg}</button>
+      <h2>${title}</h2>
+      <span class="done-pill">${itemIndex + 1}/${itemsAll.length}</span>
     </div>
+    <div id="panel"></div>
     <div class="level-picker" id="level-picker" role="group"
          aria-label="${t("Nivell de dificultat", "Nivel de dificultad")}"></div>
     <div class="word-progress" id="word-progress"></div>
     <canvas id="trace" width="700" height="700"></canvas>
-    <div class="row" style="margin-top:12px">
-      <button class="btn secondary" id="demo" style="flex:1">🪄 ${t("Mira com es fa", "Mira cómo se hace")}</button>
-      <button class="btn secondary" id="clear" style="flex:1">🧽 ${t("Esborra", "Borrar")}</button>
-    </div>
-    <button class="btn wide" id="done" style="margin-top:10px" disabled></button>
     <p class="feedback" id="feedback"></p>
-    <div id="panel"></div>`;
+    <div class="trace-actions">
+      <button class="img-btn" id="demo" aria-label="${t("Mira-ho", "Míralo")}"><img src="img/btn-grimori.webp" alt=""></button>
+      <button class="img-btn" id="clear" aria-label="${t("Esborra", "Borra")}"><img src="img/btn-goma.webp" alt=""></button>
+      <button class="img-btn done-btn" id="done" aria-label="${t("Llest", "Listo")}" disabled><img src="img/btn-check.webp" alt=""></button>
+    </div>
+    <div id="legend"></div>`;
 
   const canvas = $("#trace");
   const ctx = canvas.getContext("2d");
@@ -515,9 +633,9 @@ function renderTrace() {
       const s = starsFor(p, mission, item, lv);
       return `<button class="level-btn ${lv === level ? "on" : ""} ${unlocked ? "" : "locked"}"
         data-level="${lv}" aria-pressed="${lv === level}">
-        <span class="lv-icon">${unlocked ? LEVEL_ICONS[lv] : "🔒"}</span>
+        <span class="lv-top">${shieldSvg(lv,30)}<span class="lv-stars">${starsSvg(unlocked?s:0,16)}</span></span>
         <span class="lv-name">${levelName(lv)}</span>
-        <span class="lv-stars">${unlocked ? "⭐".repeat(s) + "☆".repeat(3 - s) : "🔒"}</span>
+        ${unlocked?"":'<img class="lv-lock" src="img/btn-lock.webp" alt="">'}
       </button>`;
     }).join("");
     app.querySelectorAll("[data-level]").forEach(b =>
@@ -525,9 +643,9 @@ function renderTrace() {
         const lv = b.dataset.level;
         if (!isUnlocked(p, lang, mission, item, lv)) {
           const prev = LEVELS[LEVELS.indexOf(lv) - 1];
-          $("#feedback").textContent = t(
-            `🔒 Aconsegueix 3 ⭐ en ${levelName(prev).toLowerCase()} per desbloquejar ${levelName(lv).toLowerCase()}!`,
-            `🔒 ¡Consigue 3 ⭐ en ${levelName(prev).toLowerCase()} para desbloquear ${levelName(lv).toLowerCase()}!`);
+          $("#feedback").innerHTML = `${shieldSvg(lv,28)} ${t(
+            `L'escut ${levelName(lv).toLowerCase()} s'obre amb 3 ⭐ a l'escut ${levelName(prev).toLowerCase()}!`,
+            `¡El escudo ${levelName(lv).toLowerCase()} se abre con 3 ⭐ en el escudo ${levelName(prev).toLowerCase()}!`)} ${shieldSvg(prev,28)}`;
           return;
         }
         if (lv === level) return;
@@ -544,9 +662,7 @@ function renderTrace() {
       ? glyphs.map((c, i) =>
           `<span class="${i < glyphIndex ? "done" : i === glyphIndex ? "now" : "todo"}">${esc(c)}</span>`).join("")
       : "";
-    doneBtn.textContent = glyphIndex < glyphs.length - 1
-      ? `${t("Següent lletra", "Siguiente letra")} ➡️`
-      : `✅ ${t("He acabat!", "¡He terminado!")}`;
+    // check button is image-only, nothing to translate
     doneBtn.disabled = finished || userStrokes.length === 0;
     renderPanel();
   }
@@ -561,30 +677,35 @@ function renderTrace() {
     if (!info) { panel.innerHTML = ""; return; }
     const gesture = info["gesture_" + lang];
     panel.innerHTML = `
-      <div class="sheet row">
+      <div class="sheet gest-panel">
         <div style="flex:1">
-          <strong style="font-size:1.4rem">${info.emoji} ${esc(glyphs[glyphIndex].toUpperCase())} · ${esc(info["name_" + lang])}${info.sound ? ` · «${esc(info.sound)}»` : ""}</strong>
-          <p>✋ ${esc(gesture[0].toUpperCase() + gesture.slice(1))}.</p>
+          <strong class="gest-title">${t("Gest", "Gesto")} {${esc(glyphs[glyphIndex].toLowerCase())}}
+            <span>${esc(info.sound)}</span></strong>
+          <p><span class="gest-chip">${groupTitle(info.group)} · ${t("mà esquerra", "mano izquierda")}</span></p>
+          <p>${esc(gesture[0].toUpperCase() + gesture.slice(1))}.</p>
           <p><strong style="color:var(--leaf-dark)">${t("Exemple", "Ejemplo")}: ${esc(info["example_" + lang])}</strong></p>
-          <p class="muted">${t("Grup", "Grupo")}: ${groupLabel(info.group)}</p>
         </div>
-        <button class="btn gold speaker" id="speaker" aria-label="audio">🔊</button>
-      </div>
+        <button class="btn gold speaker" id="speaker" aria-label="audio">🔊<small>${t("Escolta", "Escucha")}</small></button>
+      </div>`;
+    $("#legend").innerHTML = `
       <div class="legend">
         ${Object.entries(DIR_COLORS).map(([dir, color]) =>
           `<span><i style="background:${color}"></i>${{
             down: t("baixa", "baja"), right: t("dreta", "derecha"),
             diagonal: "diagonal", curve: t("corba", "curva"), detail: t("detall", "detalle"),
           }[dir]}</span>`).join("")}
-      </div>`;
+      </div>
+      <p class="muted">✋ ${t(
+        "Gestos adaptats, inspirats en els principis públics del mètode LEK; no són els oficials de la seva guia impresa.",
+        "Gestos adaptados, inspirados en los principios públicos del método LEK; no son los oficiales de su guía impresa.")}</p>`;
     $("#speaker").addEventListener("click", () => {
       /* Ç only has a Catalan audio and Ñ only a Spanish one: fall back to
          the other language so the speaker works for every letter. */
       const name = info["audio_" + lang] || info.audio_ca || info.audio_es;
       if (!name) return;
-      if (audio && !audio.paused) { audio.pause(); $("#speaker").textContent = "🔊"; return; }
+      if (audio && !audio.paused) { audio.pause(); $("#speaker").innerHTML = "🔊<small>" + t("Escolta", "Escucha") + "</small>"; return; }
       audio = new Audio(`audio/${name}.mp3`);
-      const reset = () => { const b = $("#speaker"); if (b) b.textContent = "🔊"; };
+      const reset = () => { const b = $("#speaker"); if (b) b.innerHTML = "🔊<small>" + t("Escolta", "Escucha") + "</small>"; };
       audio.addEventListener("ended", reset);
       audio.addEventListener("error", () => {
         reset();
@@ -592,7 +713,7 @@ function renderTrace() {
           "🔇 Encara no hi ha àudio per a aquesta lletra.",
           "🔇 Todavía no hay audio para esta letra.");
       });
-      audio.play().then(() => { $("#speaker").textContent = "⏹️"; }).catch(() => {
+      audio.play().then(() => { $("#speaker").innerHTML = "⏹️<small>" + t("Para", "Para") + "</small>"; }).catch(() => {
         reset();
         $("#feedback").textContent = t(
           "🔇 Encara no hi ha àudio per a aquesta lletra.",
@@ -624,8 +745,12 @@ function renderTrace() {
       drawStroke(stroke, color, 2.2, 0.65);
       if (level !== "easy") return; // medium/hard: no direction arrows
       // direction arrow
-      const samples = sample(stroke, 40);
-      const idx = clamp(Math.round(samples.length * 0.38), 1, samples.length - 2);
+      const samples = sample(stroke, 80);
+      let idx = 1, travelled = 0;
+      while (idx < samples.length - 2 && travelled < 15) {
+        travelled += Math.hypot(samples[idx][0]-samples[idx-1][0], samples[idx][1]-samples[idx-1][1]);
+        idx++;
+      }
       const at = samples[idx], ahead = samples[idx + 1];
       const ang = Math.atan2(ahead[1] - at[1], ahead[0] - at[0]);
       const [tx, ty] = X(at);
@@ -753,20 +878,20 @@ function renderTrace() {
     back.innerHTML = `
       <div class="sheet dialog celebration">
         <h2>🎉 ${t(`Molt bé, ${esc(p.name)}!`, `¡Muy bien, ${esc(p.name)}!`)}</h2>
-        <p class="celebration-level">${LEVEL_ICONS[level]} ${levelName(level)}</p>
-        <img class="hero-dragon" src="img/hero-dragon.svg" alt="">
+        <p class="celebration-level">${shieldSvg(level,30)} ${levelName(level)}</p>
+        <img class="hero-dragon" src="img/hero-dragon.webp" alt="">
         <div class="bigstars">${"⭐".repeat(overall)}${"☆".repeat(3 - overall)}</div>
         ${bestBefore > overall ? `<p class="best-mark">${t("La teva millor marca", "Tu mejor marca")}: ${"⭐".repeat(bestBefore)}${"☆".repeat(3 - bestBefore)}</p>` : ""}
         <p style="font-size:1.6rem;margin:.2em 0">🎊 ✨ 🐉 ✨ 🎊</p>
-        ${justUnlocked ? `<p class="unlock-note">🔓 ${t(
-          `Has desbloquejat el nivell ${levelName(justUnlocked).toLowerCase()} ${LEVEL_ICONS[justUnlocked]}!`,
-          `¡Has desbloqueado el nivel ${levelName(justUnlocked).toLowerCase()} ${LEVEL_ICONS[justUnlocked]}!`)}</p>` : ""}
+        ${justUnlocked ? `<p class="unlock-note">${shieldSvg(justUnlocked,34)} ${t(
+          `Has desbloquejat el nivell ${levelName(justUnlocked).toLowerCase()}!`,
+          `¡Has desbloqueado el nivel ${levelName(justUnlocked).toLowerCase()}!`)}</p>` : ""}
+        ${justUnlocked ? `<button class="btn gold" id="dlg-level">${shieldSvg(justUnlocked,30)} ${levelName(justUnlocked)}</button>` : ""}
         <div class="row celebration-actions">
-          <button class="btn secondary" id="dlg-back">${t("Torna a les missions", "Volver a las misiones")}</button>
-          <button class="btn secondary" id="dlg-retry">🔁 ${t("Torna-ho a fer", "Hazlo otra vez")}</button>
-          ${justUnlocked ? `<button class="btn gold" id="dlg-level">${LEVEL_ICONS[justUnlocked]} ${levelName(justUnlocked)} ➡️</button>` : ""}
-          ${next ? `<button class="btn" id="dlg-next">${t("Següent", "Siguiente")} ➡️</button>` : ""}
+          <button class="img-btn" id="dlg-retry" aria-label="${t("Torna-ho a fer","Hazlo otra vez")}"><img src="img/btn-repeat.webp" alt=""></button>
+          ${next ? `<button class="img-btn" id="dlg-next" aria-label="${t("Següent","Siguiente")}"><img src="img/btn-next.webp" alt=""></button>` : ""}
         </div>
+        <button class="btn secondary celebration-back" id="dlg-back">${t("Torna a les missions", "Volver a las misiones")}</button>
       </div>`;
     document.body.appendChild(back);
     $("#dlg-back", back).addEventListener("click", () => { back.remove(); go("grid", { mission }); });
@@ -790,21 +915,21 @@ function renderHistory() {
   if (!p) return go("profiles");
   app.innerHTML = `
     <div class="topbar">
-      <button class="btn secondary back" id="back">⬅️</button>
+      <button class="btn secondary back back-sprite" id="back" aria-label="back">${backArrowSvg}</button>
       <h2 style="margin:0">📜 ${t("La meva història", "Mi historia")}</h2>
     </div>
     <div class="sheet">
-      <strong style="font-size:1.5rem">${p.avatar} ${esc(p.name)}</strong>
+      <strong style="font-size:1.5rem">${avatarImg(p.avatar,"history-avatar")} ${esc(p.name)}</strong>
       <p>Català: ⭐ ${totalStars(p, "ca")} · Español: ⭐ ${totalStars(p, "es")}</p>
       <p>${LEVELS.map(lv =>
-        `${LEVEL_ICONS[lv]} ${levelName(lv)}: ⭐ ${totalStars(p, lang, lv)}`).join(" · ")}</p>
+        `<span class="level-inline">${shieldSvg(lv,28)} ${levelName(lv)}: ⭐ ${totalStars(p, lang, lv)}</span>`).join(" · ")}</p>
       ${[["UPPER", t("Majúscules", "Mayúsculas")], ["LOWER", t("Minúscules", "Minúsculas")],
          ["NUMBERS", t("Números", "Números")], ["WORDS", t("Paraules", "Palabras")]].map(([m, label]) => {
         const items = missionItems(m);
         const perLevel = LEVELS.map(lv => {
           const s = items.reduce((a, it) => a + starsFor(p, m, it, lv), 0);
           const done = items.filter(it => starsFor(p, m, it, lv) > 0).length;
-          return `${LEVEL_ICONS[lv]} ${done}/${items.length} · ⭐ ${s}`;
+          return `<span class="level-inline">${shieldSvg(lv,24)} ${levelName(lv)} ${done}/${items.length} · ⭐ ${s}</span>`;
         }).join(" &nbsp; ");
         return `<p class="muted"><strong>${label}</strong><br>${perLevel}</p>`;
       }).join("")}
@@ -816,7 +941,7 @@ function renderHistory() {
           return `
         <div class="history-row">
           <strong style="flex:1;font-size:1.3rem">${esc(a.item)}</strong>
-          <span title="${levelName(lv)}">${LEVEL_ICONS[lv]} ${levelName(lv)}</span>
+          <span class="level-inline" title="${levelName(lv)}">${shieldSvg(lv,28)} ${levelName(lv)}</span>
           <span>${"⭐".repeat(a.stars)}${"☆".repeat(Math.max(0, 3 - a.stars))}</span>
           <span class="muted">${new Date(a.epochMs).toLocaleString()}</span>
         </div>`;
@@ -827,16 +952,20 @@ function renderHistory() {
 function renderAbout() {
   app.innerHTML = `
     <div class="topbar">
-      <button class="btn secondary back" id="back">⬅️</button>
+      <button class="btn secondary back back-sprite" id="back" aria-label="back">${backArrowSvg}</button>
       <h2 style="margin:0">ℹ️ ${t("Sobre l'app", "Sobre la app")}</h2>
     </div>
     <div class="sheet">
       <p>${t(
-        "Kinestemas: L'aventura d'aprendre a escriure. App infantil de traçat de lletres, números i paraules en català i espanyol, sense internet ni comptes: els perfils i el progrés es guarden només en aquest dispositiu.",
-        "Kinestemas: L'aventura d'aprendre a escriure. App infantil de trazado de letras, números y palabras en catalán y español, sin internet ni cuentas: los perfiles y el progreso se guardan solo en este dispositivo.")}</p>
+        "Lletres màgiques: L'aventura d'aprendre a escriure. App infantil de traçat de lletres, números i paraules en català i espanyol, sense internet ni comptes: els perfils i el progrés es guarden només en aquest dispositiu.",
+        "Lletres màgiques: L'aventura d'aprendre a escriure. App infantil de trazado de letras, números y palabras en catalán y español, sin internet ni cuentas: los perfiles y el progreso se guardan solo en este dispositivo.")}</p>
       <p>${t(
         "Nivells: 🌱 fàcil amb cercles numerats i fletxes; ⚔️ mitjà sense fletxes; 🐉 difícil sense cercles numerats. Sense estrella guia en jugar: el traçat és lliure. Cada repte desbloqueja el nivell següent en aconseguir 3 ⭐, i cada nivell té les seves pròpies estrelles.",
         "Niveles: 🌱 fácil con círculos numerados y flechas; ⚔️ medio sin flechas; 🐉 difícil sin círculos numerados. Sin estrella guía al jugar: el trazado es libre. Cada reto desbloquea el siguiente nivel al conseguir 3 ⭐, y cada nivel tiene sus propias estrellas.")}</p>
+      <p class="about-shields">${LEVELS.map(lv=>`<span class="level-inline">${shieldSvg(lv,44)} <strong>${levelName(lv)}</strong></span>`).join("")}</p>
+      <p>${t(
+        "Dificultat: l'escut fàcil té números i fletxes; el mitjà, números sense fletxes; el difícil, ni números ni fletxes. Cada escut guarda la millor marca i s'obre amb ⭐⭐⭐ a l'escut anterior del mateix repte.",
+        "Dificultad: el escudo fácil tiene números y flechas; el medio, números sin flechas; el difícil, ni números ni flechas. Cada escudo guarda la mejor marca y se abre con ⭐⭐⭐ en el escudo anterior del mismo reto.")}</p>
       <p>${t(
         "Mètode LEK: els gestos són una adaptació inspirada en els principis públics del mètode LEK (Lectura y escritura por kinestemas), no els gestos oficials exactes de la seva guia impresa.",
         "Método LEK: los gestos son una adaptación inspirada en los principios públicos del método LEK (Lectura y escritura por kinestemas), no los gestos oficiales exactos de su guía impresa.")}</p>

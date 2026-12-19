@@ -1,4 +1,4 @@
-Kinestemas: L'aventura d'aprendre a escriure
+Lletres màgiques: L'aventura d'aprendre a escriure
 Copyright (c) 2026 Jaume Calafat Barceló
 
 CODE LICENSE
@@ -28,14 +28,23 @@ commercial use requires licensing from the voice artists. Therefore:
 Model: https://huggingface.co/BSC-LT/matxa-tts-v2-ca-multiaccent-graphemes
 Projecte Aina: https://projecteaina.cat
 
-SPANISH AUDIO
--------------
+SPANISH AUDIO — NOT COVERED BY THE MIT LICENSE EITHER
+------------------------------------------------------
 The Spanish audio-descriptions in app/audio-src/es_*.mp3.b64 (base64
 text; decoded to assets/audio/es_*.mp3 at build time) were
-synthesized with Muse's speech synthesis for this project and are shared
-under the same terms as the rest of the project for non-commercial family
-and educational use; replace them too if you need fully cleared commercial
-assets.
+synthesized with Muse's speech synthesis for this project. They are
+shared for non-commercial family and educational use only and are NOT
+covered by this project's MIT license: no commercial rights over these
+audio files are granted here. If you reuse this project commercially,
+remove and regenerate or replace the Spanish audios as well, with audio
+you have the rights to use commercially.
+
+SUMMARY FOR COMMERCIAL REUSE
+----------------------------
+- Code and documentation: MIT, commercial use allowed.
+- Catalan audios (Matxa): non-commercial only, NOT MIT.
+- Spanish audios (Muse speech synthesis): non-commercial only, NOT MIT.
+Commercial reuse therefore requires replacing ALL bundled audio.
 
 LEK METHOD
 ----------

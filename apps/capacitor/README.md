@@ -1,4 +1,4 @@
-# Kinestemas: L'aventura d'aprendre a escriure — versión web / Capacitor 🌐🏰
+# Lletres màgiques: L'aventura d'aprendre a escriure — versión web / Capacitor 🌐🏰
 
 La app infantil de kinestemas como **web app** (HTML/CSS/JS sin framework),
 empaquetable con [Capacitor](https://capacitorjs.com) para Android y
@@ -27,7 +27,6 @@ empezar por el trazo 2 o revertir un trazo cuesta una estrella. La
 celebración muestra el último intento (con la mejor marca en pequeño si es
 mayor), la marca guardada nunca baja y el historial guarda cada intento con
 sus estrellas reales. El dragoncito de la celebración es
-`../../shared/hero-dragon.svg`, cuadrado y sin recorte.
 
 El nivel siguiente se desbloquea **por reto, perfil e idioma** al conseguir
 3 ⭐ en el nivel anterior de ese mismo reto. Cada nivel tiene sus propias
@@ -77,7 +76,7 @@ npm run android           # prepare + sync + open, todo en uno
 
 `appId` de Capacitor: `com.jcalafatbarcelo.kinestemas.web` (distinto del de la
 nativa para poder instalar ambas a la vez). `appName`:
-«Kinestemas: L'aventura d'aprendre a escriure».
+«Lletres màgiques: L'aventura d'aprendre a escriure».
 
 ## Datos: estructura que espera `scripts/prepare.mjs`
 

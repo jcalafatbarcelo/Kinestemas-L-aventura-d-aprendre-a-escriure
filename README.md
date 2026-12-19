@@ -1,4 +1,4 @@
-# Kinestemas: L'aventura d'aprendre a escriure 🧙🐉
+# Lletres màgiques: L'aventura d'aprendre a escriure 🧙🐉
 
 Monorepo open source con dos versiones de la misma app para que los peques
 aprendan a escribir trazando con el dedo, en **catalán y español**, con los
@@ -8,12 +8,21 @@ gestos de los **kinestemas**:
 - 🌐 **Web / Capacitor** en [`apps/capacitor/`](apps/capacitor/), reutilizable
   en un asistente tipo Muse o empaquetable con Capacitor para Android/iOS.
 
-Ambas comparten datos (`shared/letters.json`, `shared/glyphs.json`) y los
+Ambas comparten datos de letras (`shared/letters.json`) y los
 audios de las letras (`app/audio-src/*.mp3.b64`, decodificados al compilar o
 al preparar la web).
 
 Sin internet, sin cuentas y sin anuncios: los perfiles y el progreso se
 guardan solo en el dispositivo.
+
+## Documentación
+
+La documentación técnica y funcional está en [`docs/`](docs/README.md):
+[arquitectura](docs/arquitectura.md), [juego y reglas](docs/juego-y-reglas.md),
+[datos y assets](docs/datos-y-assets.md), [desarrollo](docs/desarrollo.md),
+[seguridad, privacidad y licencias](docs/seguridad-privacidad-licencias.md) y
+[decisiones técnicas](docs/decisiones-tecnicas.md). Los agentes de código deben
+leer también [`AGENTS.md`](AGENTS.md).
 
 ## Qué incluye
 
@@ -122,7 +131,7 @@ app/audio-src/      audiodescripciones ca_*.mp3.b64 / es_*.mp3.b64
                     (base64; la tarea Gradle `decodeAudio` las decodifica a
                     assets/audio/*.mp3 dentro del APK al compilar)
 apps/capacitor/     versión web/Capacitor (www/ + scripts/prepare.mjs)
-shared/             letters.json + glyphs.json + hero-dragon.svg compartidos
+shared/             letters.json (compartido) + glyphs.json (solo web) +
 tools/
   letters_data.py   fuente única de los datos de letras
   generate_audio.py regenera los audios (Matxa en catalán, TTS en español)
@@ -146,3 +155,12 @@ exactamente a su MP3. Son 27 audios en catalán (con Ç) y 27 en español
 La app no pide permiso de internet ni ningún otro permiso. Todo (perfiles,
 estrellas, historial) vive en el almacenamiento privado de la app en el
 dispositivo y se borra al desinstalarla.
+
+## Trazos: dos fuentes que deben coincidir
+
+Ojo al cambiar un trazo: `shared/glyphs.json` es la fuente de la versión
+web/Capacitor, mientras que la app nativa usa `Glyphs.kt`
+(`app/src/main/java/com/jcalafatbarcelo/kinestemas/Glyphs.kt`). Hoy son
+dos copias del mismo dato: cambiar el orden o la forma de un trazo exige
+tocar ambos sitios (o unificarlos generando uno desde el otro) para que
+las dos versiones no diverjan.

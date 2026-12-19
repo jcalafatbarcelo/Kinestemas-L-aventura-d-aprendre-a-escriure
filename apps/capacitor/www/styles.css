@@ -1,4 +1,4 @@
-/* Kinestemas: L'aventura d'aprendre a escriure — approved skin:
+/* Lletres màgiques: L'aventura d'aprendre a escriure — approved skin:
    cheerful daytime guild for children, clean anime look, FLAT colours
    only (no pictorial gradients), flat offset shadows, big square RPG
    buttons, mission sheets with a light illustrated background pinned to
@@ -28,7 +28,7 @@ h2{font-size:1.45rem;margin:.4em 0}
   padding:14px 16px;box-shadow:0 4px 0 var(--wood-dark);
 }
 .banner .sub{font-weight:700}
-.map-strip{font-size:1.5rem;letter-spacing:.35em;text-align:center;margin:10px 0 2px}
+.guild-hero{display:block;width:100%;aspect-ratio:2;object-fit:cover;border:3px solid var(--wood-dark);border-radius:8px;box-shadow:0 4px 0 var(--wood-dark);margin:12px 0 4px}
 /* Big square RPG / inventory-slot buttons, flat colour + flat shadow */
 .btn{
   display:inline-flex;align-items:center;gap:.5em;justify-content:center;
@@ -59,7 +59,7 @@ h2{font-size:1.45rem;margin:.4em 0}
   box-shadow:0 4px 0 var(--wood-dark);
 }
 .sheet::before{
-  content:"📌";position:absolute;top:-14px;left:50%;transform:translateX(-50%) rotate(-8deg);
+  content:"";width:18px;height:18px;border-radius:50%;background:var(--amber);border:3px solid var(--wood-dark);position:absolute;top:-14px;left:50%;transform:translateX(-50%) rotate(-8deg);
   font-size:1.4rem;
 }
 .mission{
@@ -69,7 +69,11 @@ h2{font-size:1.45rem;margin:.4em 0}
 .mission-upper,.mission-lower,.mission-numbers,.mission-words{
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='64' viewBox='0 0 180 64'%3E%3Crect width='180' height='40' fill='%23a8dcf2'/%3E%3Ccircle cx='152' cy='16' r='11' fill='%23f2a81d'/%3E%3Cpath d='M0 40 Q45 22 90 40 T180 40 V64 H0 Z' fill='%2358a05c'/%3E%3C/svg%3E");
 }
-.mission .drawing{font-size:2.6rem}
+.mission .drawing{display:inline-flex;align-items:center;justify-content:center;width:64px;height:64px;flex:none;
+  font-size:1.05rem;font-weight:800;line-height:1.25;text-align:center;color:#fff;background:var(--sky-dark);
+  border:3px solid var(--wood-dark);border-radius:8px;box-shadow:0 3px 0 var(--wood-dark)}
+.mission-lower .drawing{background:var(--leaf)} .mission-numbers .drawing{background:var(--amber);color:#3a2405}
+.mission-words .drawing{background:var(--honey)}
 .mission .name{font-size:1.5rem;font-weight:800}
 .mission .reward{color:#8a5a00;font-weight:700}
 .mission .go{margin-left:auto;font-size:1.8rem;color:var(--leaf-dark)}
@@ -144,7 +148,7 @@ canvas#trace{
   overflow-y:auto;
 }
 .dialog{max-width:460px;width:100%;text-align:center;max-height:calc(100dvh - 24px);overflow-y:auto;margin:auto}
-.hero-dragon{display:block;width:min(220px,62vw);aspect-ratio:1;object-fit:contain;margin:4px auto;border:3px solid var(--wood);border-radius:6px;background:#ffe9a8}
+.hero-dragon{display:block;width:min(260px,72vw);aspect-ratio:1;object-fit:cover;margin:4px auto;border:3px solid var(--wood);border-radius:6px;background:#ffe9a8}
 .best-mark{font-size:1rem;font-weight:800;color:var(--wood-dark);margin:.1em 0}
 .dialog .bigstars{font-size:clamp(2.4rem,14vw,3.4rem);color:#b97a00;letter-spacing:.08em;line-height:1.15}
 .celebration-level{font-size:1.3rem;font-weight:800;margin:.2em 0}
@@ -160,3 +164,311 @@ canvas#trace{
   .mission .drawing{font-size:2.1rem}
   .speaker{width:72px;height:72px}
 }
+
+/* Muse-app reference layout: sky background, safe-area air, pill header,
+   playing-now card, guild greeting card and two-column mission board. */
+body{background-color:#cdeaf7;background-image:none}
+#app{padding:calc(18px + env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom))}
+.topbar{margin-top:8px}
+.back{width:64px;height:64px;min-height:64px;padding:0;font-size:1.7rem;background:var(--sky-dark);color:#fff;border-radius:10px}
+.home-top{display:flex;gap:10px;align-items:stretch}
+.lang-pill{flex:1.25;display:flex;gap:5px;background:var(--parchment2);border:3px solid var(--wood-dark);border-radius:16px;padding:5px}
+.lang-pill button{flex:1;min-height:52px;border:0;border-radius:11px;background:transparent;font:inherit;font-weight:800;cursor:pointer}
+.lang-pill button.on{background:var(--amber)}
+.stars-pill{flex:.75;display:flex;align-items:center;justify-content:center;background:var(--parchment2);border:3px solid var(--wood-dark);border-radius:16px;font-size:1.35rem;font-weight:900;color:var(--wood-dark)}
+.bell-btn{width:62px;min-height:62px;background:var(--parchment2);border:3px solid var(--wood-dark);border-radius:16px;font-size:1.7rem;cursor:pointer}
+.playing-row{display:flex;gap:12px;margin:14px 0 16px;min-height:104px}
+.playing-card{flex:2.2;display:flex;align-items:center;gap:12px;text-align:left;background:var(--parchment2);border:3px solid var(--wood-dark);border-radius:16px;padding:14px;font:inherit;cursor:pointer;box-shadow:0 4px 0 var(--wood-dark)}
+.playing-avatar{width:64px;height:64px;display:flex;align-items:center;justify-content:center;background:var(--parchment);border:2px solid var(--honey);border-radius:11px;font-size:2.5rem;flex:none}
+.playing-text{flex:1;display:flex;flex-direction:column}.playing-text small{font-weight:900;color:var(--leaf-dark);letter-spacing:.04em}.playing-text strong{font-size:1.65rem}
+.swap{font-size:1.5rem;color:var(--wood-dark)}
+.history-card{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:var(--leaf-dark);color:#fff;border:3px solid var(--wood-dark);border-radius:16px;font:inherit;cursor:pointer;box-shadow:0 4px 0 var(--wood-dark)}
+.history-card span{font-size:1.9rem}.history-card strong{font-size:1.05rem;line-height:1.15}
+.guild-card{background:var(--parchment2);border:3px solid var(--wood-dark);border-radius:18px;overflow:hidden;box-shadow:0 5px 0 var(--wood-dark)}
+.guild-card .guild-hero{margin:0;border:0;border-radius:0;box-shadow:none;aspect-ratio:1.65}
+.guild-greeting{padding:16px 20px}.guild-greeting h1{color:var(--ink);text-shadow:none;margin:0;font-size:1.9rem}.guild-greeting p{margin:.25em 0 0;color:var(--leaf-dark);font-weight:700}
+.board{border-radius:20px;padding:16px 14px 20px;margin-top:18px}
+.board-title{position:relative;width:max-content;max-width:100%;margin:0 auto 20px;background:var(--parchment2);border:3px solid var(--wood-dark);border-radius:16px;padding:10px 22px;font-size:1.35rem;font-weight:900;text-align:center}
+.board-pin{position:absolute;left:-52px;top:50%;width:20px;height:20px;transform:translateY(-50%);border-radius:50%;background:var(--amber);border:3px solid var(--wood-dark)}
+.mission-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px 14px}
+.mission{display:flex;flex-direction:column;align-items:stretch;gap:6px;margin:0;padding:10px;background-image:none!important}
+.mission-art{position:relative;display:block}
+.mission-art img{display:block;width:100%;aspect-ratio:1.15;object-fit:cover;border:2px solid var(--honey);border-radius:11px}
+.mission-badge{position:absolute;right:6px;bottom:-16px;width:52px;height:52px;display:flex;align-items:center;justify-content:center;background:var(--parchment2);border:3px solid var(--wood-dark);border-radius:11px;font-size:1.8rem;font-weight:900;color:var(--wood-dark)}
+.mission-words .mission-badge{font-size:1.05rem}
+.mission .name{margin-top:18px;font-size:1.28rem;white-space:nowrap}
+.mission .reward{color:var(--amber);font-size:1rem;white-space:nowrap}
+.mission .shields{font-size:.68rem;letter-spacing:-.18em}
+.mission-progress{color:var(--wood-dark);font-weight:800}
+
+
+/* Board treatment for every screen, matching the Muse app reference. */
+.grid-board{margin-top:12px}
+.grid-board .level-legend{color:var(--parchment2)}
+.grid{gap:16px 10px}
+.tile{position:relative;background:var(--parchment2);border:3px solid var(--wood-dark);border-radius:14px;box-shadow:0 4px 0 var(--wood-dark);padding:0 4px 8px;overflow:visible;min-height:132px}
+.tile::before{content:"";width:16px;height:16px;border-radius:50%;background:var(--amber);border:3px solid var(--wood-dark);position:absolute;top:-11px;left:50%;transform:translateX(-50%);z-index:2}
+.tile-art{display:block;width:100%;height:38px;border-radius:11px 11px 0 0;position:relative;margin-bottom:16px;
+ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='64' viewBox='0 0 180 64'%3E%3Crect width='180' height='40' fill='%23a8dcf2'/%3E%3Ccircle cx='152' cy='16' r='11' fill='%23f2a81d'/%3E%3Cpath d='M0 40 Q45 22 90 40 T180 40 V64 H0 Z' fill='%2358a05c'/%3E%3C/svg%3E") center/cover}
+.tile .emoji{position:absolute;left:50%;bottom:-15px;transform:translateX(-50%);width:36px;height:36px;display:flex;align-items:center;justify-content:center;background:var(--parchment2);border:2px solid var(--wood-dark);border-radius:50%;font-size:1.2rem}
+.tile .glyph{font-size:2.15rem}
+.level-stars{flex-direction:column;gap:1px;font-size:.72rem}
+.level-stars .lv{background:transparent;border:0;color:#b26a00;font-weight:800;padding:0}
+.level-stars .lv.locked{background:transparent;color:#777}
+.sheet{border-radius:16px;border-color:var(--wood-dark)}
+canvas#trace{border:5px solid var(--wood-dark);border-radius:16px;box-shadow:0 5px 0 var(--wood-dark)}
+.level-btn,.btn,.chip{border-radius:12px}
+.history-row{background:var(--parchment2);border:2px solid var(--honey);border-radius:14px;padding:10px 12px;margin:8px 0}
+.dialog{border-radius:18px}
+@media (max-width:420px){.grid{grid-template-columns:repeat(4,1fr)}.tile{min-height:126px}.tile .glyph{font-size:1.9rem}}
+
+/* Muse parity: mission progress, grouped kinesteme boards, Gest panel. */
+.mission-subtitle{color:var(--leaf-dark);font-weight:800;white-space:nowrap}
+.mission .diamonds{color:var(--leaf-dark);font-size:.85rem;letter-spacing:.15em}
+.progress-row{display:flex;align-items:center;gap:8px}
+.progress-bar{flex:1;height:12px;background:var(--parchment);border:1px solid var(--honey);border-radius:6px;overflow:hidden}
+.progress-bar span{display:block;height:100%;background:var(--leaf)}
+.reset-link{font:inherit;font-weight:800;color:var(--leaf-dark);background:none;border:0;border-bottom:2px dotted var(--leaf-dark);padding:10px;cursor:pointer}
+.grid-head,.trace-head{display:flex;align-items:center;gap:12px;margin:10px 0 6px}
+.grid-head h2,.trace-head h2{flex:1;margin:0;font-size:1.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.castle-btn{width:64px;height:64px;flex:none;background:var(--parchment2);border:3px solid var(--wood-dark);border-radius:14px;font-size:2rem;cursor:pointer;box-shadow:0 4px 0 var(--wood-dark)}
+.done-pill{background:var(--parchment2);border:3px solid var(--wood-dark);border-radius:14px;padding:10px 14px;font-weight:900;white-space:nowrap}
+.kinesteme-note{color:var(--leaf-dark);font-weight:800;margin:6px 2px 14px}
+.group-head{display:flex;align-items:center;gap:10px;margin:20px 0 10px}
+.group-head h3{margin:0;font-size:1.55rem}
+.group-head span:last-child{color:var(--leaf-dark);font-weight:800}
+.group-num{width:44px;height:44px;display:flex;align-items:center;justify-content:center;background:var(--amber);border:3px solid var(--wood-dark);border-radius:11px;font-size:1.25rem;font-weight:900}
+.tile{min-height:128px;justify-content:center;gap:2px;padding:12px 4px 8px}
+.tile .leaf{position:absolute;font-size:.75rem}
+.leaf-tl{top:4px;left:5px}.leaf-bl{bottom:4px;left:5px}
+.coloured-glyph{width:58px;height:58px}
+.word-glyph{font-size:1.75rem}
+.gesture-sound{font-weight:900;white-space:nowrap}
+.tile-stars{color:var(--amber);font-weight:900;letter-spacing:.08em}
+.level-badge{position:absolute;right:5px;bottom:5px;display:flex;flex-direction:column;align-items:center;background:var(--parchment);border:2px solid var(--honey);border-radius:8px;padding:1px 6px;font-size:.72rem;line-height:1.05}
+.gest-panel{display:flex;gap:12px;align-items:center;margin:8px 0}
+.gest-panel::before{display:none}
+.gest-title{font-size:1.45rem}.gest-title span{color:#b97a00}
+.gest-chip{display:inline-block;background:var(--parchment);border:2px solid var(--honey);border-radius:10px;padding:4px 10px;font-weight:800;white-space:nowrap}
+.speaker{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;width:92px;height:88px;font-size:2rem}
+.speaker small{font-size:.82rem;font-weight:900;white-space:nowrap}
+.level-btn{min-height:64px}
+.level-btn.on{background:var(--amber);border-color:var(--wood-dark)}
+.trace-nav{display:flex;gap:10px;align-items:stretch;margin:8px 0}
+.nav-arrow,.nav-reset{width:64px;min-height:64px;flex:none;border:3px solid var(--wood-dark);border-radius:14px;font-size:1.7rem;font-weight:900;cursor:pointer;box-shadow:0 4px 0 var(--wood-dark)}
+.nav-arrow{background:var(--sky-dark);color:#fff}
+.nav-arrow.next{background:#f07818}
+.nav-arrow:disabled{background:var(--parchment);color:#999;cursor:default}
+.nav-reset{background:var(--parchment2);color:var(--ink)}
+.demo-btn{flex:1;background:var(--sky-dark);white-space:nowrap}
+
+/* Adventure details: wood-grain board texture, golden double frames,
+   leaf corners, coloured badges, visible empty stars. */
+.board{background-color:#e8be80;background-image:url("img/wood-board.webp");background-size:cover;background-position:center;border:4px solid var(--wood-dark)}
+.sheet,.tile,.mission{border:4px solid #d9a441;outline:2px solid #d9a441;outline-offset:-9px}
+.tile::after,.mission::after{content:"🌿";position:absolute;top:3px;left:5px;font-size:.8rem}
+.tile .leaf{font-size:.8rem}
+.mission-badge{border-color:#c96a2b;color:#c96a2b}
+.mission-lower .mission-badge{border-color:var(--sky-dark);color:var(--sky-dark)}
+.mission-numbers .mission-badge{border-color:var(--leaf-dark);color:var(--leaf-dark)}
+.mission-words .mission-badge{border-color:var(--wood-dark);color:var(--wood-dark)}
+.tile-stars,.mission .reward{color:#f2a93b}
+.progress-bar{border:2px solid #d9a441;background:#f7e8c3}
+.progress-row::before{content:"⭐";font-size:.8rem}
+.progress-row::after{content:"🌿";font-size:.8rem}
+.level-badge{display:flex}
+.gest-panel,.history-row,.playing-card,.guild-card{border:4px solid #d9a441;outline:2px solid #d9a441;outline-offset:-9px}
+canvas#trace{border:5px solid #d9a441;outline:3px solid var(--wood-dark);outline-offset:2px}
+
+/* Original Muse artwork + theme.css treatment; guild cover kept as-is. */
+.guild-art,.mission-art img,.hero-dragon{filter:saturate(.86) contrast(.98)}
+.board{border:5px solid var(--wood-dark);border-radius:18px;background-color:#d9a45e;background-image:linear-gradient(rgba(253,243,220,.20),rgba(253,243,220,.20)),url("img/wood-board.webp");background-size:560px 560px;box-shadow:inset 0 0 0 3px rgba(255,230,180,.55),0 7px 0 rgba(124,79,33,.4)}
+.sheet,.tile,.mission{position:relative;border-radius:14px;background-color:#fdf3dc;background-image:url("img/quest-sheet.webp");background-size:100% 100%;background-repeat:no-repeat;box-shadow:4px 6px 0 rgba(90,58,18,.35)}
+.gest-panel,.celebration,.dialog{background-image:url("img/quest-sheet-wide.webp")}
+.sheet::before,.tile::before,.mission::before{content:"";position:absolute;top:5px;left:50%;width:12px;height:12px;margin-left:-6px;border-radius:999px;background:radial-gradient(circle at 35% 30%,#ffe9a8,#d99a26 62%,#9a6a14);box-shadow:0 1px 2px rgba(90,58,18,.5);z-index:2}
+
+/* Original quest-sheet card in flow: sheet art carries corner leaves;
+   stars left, shield right, nothing overlaid on letter or number. */
+.tile{justify-content:space-between;padding:14px 10px 10px;min-height:138px}
+.tile::after{content:none}
+.tile-bottom{display:flex;width:100%;align-items:center;justify-content:space-between;gap:4px}
+.tile .level-badge{position:static;flex-direction:row;align-items:center;gap:1px;padding:1px 5px}
+.tile-stars{white-space:nowrap}
+
+/* All screens use the original sheet artwork for decoration; no extra
+   leaf overlays on missions, tiles, panels or history rows. */
+.mission::after,.sheet::after{content:none}
+
+/* Jaume list: thin frames, relief pins, centred missions, shields, players */
+.board{border-width:3px}
+.sheet,.tile,.mission{border:1.5px solid #d9a441;outline:1px solid rgba(217,164,65,.55);outline-offset:-7px}
+.gest-panel,.history-row,.playing-card,.guild-card{border-width:2px;outline-width:1px}
+.lang-pill,.stars-pill,.bell-btn,.playing-card,.history-card,.board-title,.castle-btn,.done-pill,.group-num{border-width:2px}
+.sheet::before,.tile::before,.mission::before{width:14px;height:14px;margin-left:-7px;box-shadow:0 2px 3px rgba(90,58,18,.55),inset 0 -2px 3px rgba(122,78,36,.45)}
+.mission{align-items:center;text-align:center}
+.mission .name,.mission-subtitle,.mission .reward{text-align:center}
+.mission .reward{display:flex;align-items:center;gap:6px;justify-content:center}
+.mission .progress-row{width:100%}
+.tile-stars{display:inline-flex;gap:1px;line-height:0}
+.level-badge{background:transparent;border:0;padding:0}
+.shield-icon{flex:none;vertical-align:middle}
+.lv-name{display:flex;align-items:center;justify-content:center;gap:6px}
+.lv-stars{display:inline-flex;justify-content:center;line-height:0}
+.back-sprite{display:flex;align-items:center;justify-content:center;background:var(--sky-dark)!important}
+.qui-juga{font-size:2.1rem;margin:20px 0 12px}
+.players-board{margin-top:0;display:flex;flex-direction:column;gap:16px}
+.player-sheet{display:flex;align-items:center;gap:16px;padding:16px;cursor:pointer;margin:0}
+.player-avatar{width:72px;height:72px;flex:none;display:flex;align-items:center;justify-content:center;background:var(--parchment);border:1.5px solid #d9a441;border-radius:12px;font-size:2.7rem}
+.player-info{flex:1;display:flex;flex-direction:column;gap:4px}.player-info strong{font-size:1.75rem}.player-info span{color:var(--wood-dark);font-weight:800}
+.edit-btn{width:56px;height:56px;flex:none;background:var(--parchment);border:1.5px solid #d9a441;border-radius:12px;font-size:1.5rem;cursor:pointer}
+.del-btn{background:none;border:0;font-size:1.2rem;cursor:pointer}
+.nou-jugador{width:100%;min-height:68px;margin-top:18px;background:#f3dca8;color:var(--ink);border:2px solid var(--wood-dark);border-radius:14px;font:inherit;font-size:1.35rem;font-weight:900;cursor:pointer;box-shadow:0 4px 0 rgba(124,79,33,.4)}
+
+/* Guild reception player selection (Kali): full-screen scene, cards on
+   the counter at the bottom, "Nou jugador" apart below them. */
+.reception-full{position:relative;min-height:100dvh;margin:-14px -14px -40px;background:url("img/guild-reception-full.webp") center/cover no-repeat;display:flex;flex-direction:column}
+.reception-logo{font-size:2rem;font-weight:900;color:var(--leaf-dark);padding:calc(10px + env(safe-area-inset-top)) 16px 0;text-shadow:0 1px 0 #fff8}.reception-logo strong{color:var(--wood)}.logo-book{float:right}
+.reception-bottom{margin-top:auto;padding:12px 14px calc(12px + env(safe-area-inset-bottom))}
+.reception-counter{position:relative;display:flex;flex-wrap:wrap;gap:10px;align-items:stretch}
+.reception-card{flex:1 1 150px;min-width:150px;display:flex;flex-direction:column;align-items:center;gap:5px;background:var(--parchment2);border:1.5px solid #d9a441;border-radius:16px;padding:12px 8px;cursor:pointer;text-align:center;box-shadow:0 4px 10px #0003}
+.reception-card strong{font-size:1.35rem}.reception-avatar{width:92px;height:92px;object-fit:cover;border-radius:50%;border:2px solid #d9a441}
+.reception-stars{color:var(--wood-dark);font-weight:900;background:#f2a81d59;border-radius:999px;padding:2px 10px}.play-btn{background:var(--leaf);color:#fff;border:0;border-radius:12px;padding:10px 18px;font:inherit;font-weight:900;cursor:pointer;white-space:nowrap}.reception-card strong,.reception-stars,.reception-card small{white-space:nowrap}
+.new-card{flex:1 1 100%;flex-direction:row;justify-content:flex-start;background:#fff3d6;border-color:#d9a441;padding:10px 16px}
+.new-plus{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:var(--amber);color:#fff;font-size:2rem;font-weight:900}
+.slider-arrow{position:absolute;top:38%;z-index:2;width:44px;height:44px;border-radius:50%;border:1.5px solid #d9a441;background:var(--parchment2);color:var(--leaf-dark);font-size:1.7rem;font-weight:900;cursor:pointer}
+#prof-prev{left:-6px}#prof-next{right:-6px}
+.reception-actions button{background:none;border:0;font-size:1.15rem;cursor:pointer;padding:5px}
+.new-card{flex:.82;background:#eaf7ee;border-color:var(--leaf);justify-content:center}
+.new-plus{width:72px;height:72px;border-radius:50%;background:var(--amber);color:#fff;display:flex;align-items:center;justify-content:center;font-size:2.8rem;font-weight:900}
+.slider-arrow{align-self:center;width:44px;height:64px;border:0;border-radius:22px;background:var(--leaf-dark);color:#fff;font-size:2.2rem;cursor:pointer;flex:none}
+.avatar-pick button{width:64px;height:64px;border-radius:50%;overflow:hidden;padding:0}.avatar-img{width:100%;height:100%;object-fit:cover;display:block}
+.playing-avatar{overflow:hidden;padding:0}.history-avatar{width:52px;height:52px;object-fit:cover;border-radius:50%;vertical-align:middle;border:2px solid #d9a441}
+
+/* Trace + celebration fit without scroll */
+.trace-actions{display:flex;gap:8px;margin:8px 0}.trace-actions .btn{flex:1;min-height:56px;padding:10px 6px;white-space:nowrap}.done-btn{background:var(--leaf)}
+#trace{width:min(100%,52dvh);margin:0 auto}
+.gest-panel{padding:8px 12px;margin:4px 0}.gest-panel p{margin:.25em 0}.level-btn{min-height:52px;padding:4px}
+.feedback{min-height:1.1em;margin:.2em 0}.legend,.muted{display:none}
+.dialog-back{padding:8px;overflow:hidden}.celebration{width:min(96vw,620px);height:94dvh;max-height:94dvh;display:flex;flex-direction:column;overflow:hidden}
+.celebration .hero-dragon{flex:1;min-height:0;width:auto;max-width:88%;object-fit:contain}
+.celebration-actions{flex-wrap:nowrap}.celebration-actions .btn{flex:1;padding:12px 6px;white-space:nowrap}
+
+/* Reception polish: wooden logo plaque, centred avatar-coloured cards,
+   peek slider without loop, wooden sign arrows. */
+.reception-logo{padding:calc(10px + env(safe-area-inset-top)) 16px 0;text-shadow:none}
+.logo-plaque{display:inline-flex;align-items:center;gap:2px;background:linear-gradient(#d9a45e,#c68b4e);border:2px solid var(--wood-dark);border-radius:14px;padding:4px 14px;box-shadow:0 3px 0 #5e3a17;font-size:1.7rem;font-weight:900}
+.logo-kine{color:var(--leaf-dark)}.logo-stemas{color:#fff3d6}.logo-book{float:none;margin-left:8px;font-size:1.25rem}
+.reception-counter{flex-wrap:nowrap;align-items:center;justify-content:center}
+.reception-card{flex:1 1 0;min-width:0;min-height:230px;justify-content:center;border:2px solid var(--acc,#d9a441)}
+.reception-card strong{color:var(--deep,var(--ink));text-align:center}
+.reception-avatar-wrap{display:grid;place-items:center;background:var(--soft,#fff3d6);border-radius:50%;padding:4px}
+.reception-avatar{border-color:var(--acc,#d9a441)}
+.reception-stars{background:var(--soft,#f2a81d59);color:var(--deep,var(--wood-dark))}
+.play-btn{background:var(--acc,var(--leaf))}
+.reception-peek{flex:0 0 30px;height:210px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:var(--soft);border:2px solid var(--acc);border-radius:16px}
+.reception-peek .reception-avatar{width:56px;height:56px;flex:none}
+.slider-arrow{position:static;flex:0 0 44px;width:44px;height:44px;border-radius:12px;border:2px solid #5e3a17;background:linear-gradient(#c68b4e,#7a4e24);display:grid;place-items:center;cursor:pointer;box-shadow:0 3px 0 #5e3a17}
+.slider-arrow:disabled{opacity:.35;cursor:default}
+.new-card{flex:1 1 100%;min-height:0;flex-direction:row;justify-content:flex-start;text-align:left}
+.new-text{display:flex;flex-direction:column;gap:2px}
+
+/* Approved mockup: logo artwork + subtitle, normal-card slider clipped
+   at the screen edge under illustrated arrows, illustrated trace
+   buttons (check without text), shield+stars levels with lock badge
+   overlapping the right edge. */
+.reception-logo{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+.logo-img{width:252px;max-width:72vw;height:auto;display:block}
+.logo-subtitle{background:#fff3d6e6;border:1.5px solid #d9a441;border-radius:999px;padding:2px 12px;font-size:.95rem;font-weight:900;color:var(--wood-dark)}
+.reception-bottom{padding-left:0;padding-right:0}
+.reception-slider{position:relative;overflow:hidden;height:240px}
+.reception-track{display:flex;gap:10px;align-items:center;height:240px;width:max-content;
+  margin-left:calc(50% - 163px);transform:translateX(calc(var(--start,0) * -168px));transition:transform .25s}
+.reception-track.few{margin-left:0;width:100%;justify-content:center;transform:none}
+.reception-track .reception-card{flex:0 0 158px;width:158px;height:232px;min-height:232px;box-sizing:border-box}
+.slider-arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:3;width:52px;height:52px;padding:0;border:0;background:none;box-shadow:none}
+.slider-arrow img{width:100%;height:100%;display:block}
+.slider-arrow.prev{left:4px}.slider-arrow.next{right:4px}
+.slider-arrow:disabled{opacity:.35}
+.new-card{margin:10px 14px 0;width:auto}
+.trace-actions .img-btn{flex:1;height:64px;padding:0;border:0;background:none;cursor:pointer}
+.trace-actions .img-btn img{width:100%;height:100%;object-fit:contain;display:block;border-radius:12px}
+.trace-actions .done-btn{flex:1.15}
+.trace-actions .done-btn:disabled{opacity:.45;cursor:default}
+.level-picker{overflow:visible}
+.level-btn{position:relative;overflow:visible;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:64px;text-align:center}
+.lv-top{display:flex;align-items:center;gap:5px}
+.lv-name{font-size:.82rem;font-weight:900;text-align:center}
+.lv-lock{position:absolute;right:-7px;top:-7px;width:30px;height:30px;filter:drop-shadow(0 3px 3px #0006);pointer-events:none}
+
+/* Validated child logo + mirrored arrows; fixed-size slider cards are
+   clipped by the viewport edge instead of shrinking to fit. */
+.logo-img{width:232px;max-width:68vw}
+.slider-arrow img{object-fit:contain}
+.reception-track{flex:none}
+.reception-track .reception-card{flex:0 0 158px!important;width:158px;min-width:158px;max-width:158px;padding:8px;gap:4px;overflow:hidden}
+.reception-track .reception-avatar{width:64px;height:64px}
+.reception-track .play-btn{padding:7px 16px}
+
+/* Logo clear of speech bubble: smaller logo top-left, bubble below it
+   on the right; background illustration no longer carries the bubble. */
+.logo-img{width:196px;max-width:54vw}
+.reception-bubble{position:absolute;top:calc(176px + env(safe-area-inset-top));right:12px;width:178px;max-width:52vw;box-sizing:border-box;background:var(--parchment2);border:2px solid #d9a441;border-radius:24px;padding:10px 14px;font-size:1.3rem;font-weight:900;color:var(--leaf-dark);text-align:center;box-shadow:0 4px 10px #0003;z-index:2}
+
+/* No secretary bubble; two cards between square arrows, clipped inner
+   slider; next card aligns with left arrow after sliding. */
+.reception-bubble{display:none}
+.reception-slider{margin:0 56px;overflow:visible}
+.reception-track{--cardw:min(158px,calc((100vw - 122px)/2));margin-left:0;transform:translateX(calc(var(--start,0) * (var(--cardw) + 10px) * -1))}
+.reception-track .reception-card{flex:0 0 var(--cardw)!important;width:var(--cardw);min-width:var(--cardw);max-width:var(--cardw)}
+.reception-viewport{overflow:hidden;height:240px}
+.slider-arrow{width:48px;height:48px}
+.slider-arrow.prev{left:-52px}.slider-arrow.next{right:-52px}
+.slider-arrow img{object-fit:contain}
+
+/* Fluid reception slider: first card accessible inside left arrow,
+   neighbours visible under arrow zones, clipped only by screen edge. */
+.reception-slider{margin:0;overflow:hidden}
+.reception-viewport{overflow:visible}
+.reception-track{--cardw:min(158px,calc((100vw - 122px)/2));margin-left:56px;transform:translateX(calc(var(--start,0) * (var(--cardw) + 10px) * -1));transition:transform .35s ease}
+.slider-arrow.prev{left:4px}.slider-arrow.next{right:4px}
+.celebration-actions{display:flex;gap:12px;flex-wrap:nowrap;width:100%}
+.celebration-actions .img-btn{flex:1;height:72px;padding:0;border:0;background:none;cursor:pointer}
+.celebration-actions .img-btn img{width:100%;height:100%;object-fit:contain;display:block}
+.celebration-back{margin:10px 0 22px}
+
+/* Validated shields everywhere a level is mentioned: whole, uncropped. */
+.shield-icon{flex:none;vertical-align:middle;object-fit:contain!important}
+.level-inline{display:inline-flex;align-items:center;gap:6px;vertical-align:middle}
+.mission-shields{display:inline-flex;align-items:center;gap:3px}
+.shield-dim{opacity:.5}
+.about-shields{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.unlock-note{display:flex;align-items:center;justify-content:center;gap:8px}
+#feedback{display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap}
+.level-badge{display:inline-flex;align-items:center;justify-content:center;overflow:visible}
+.lv-top{display:flex;align-items:center;justify-content:center;gap:5px;overflow:visible}
+
+
+/* Validated menu (2026-12-17): ornamental parchment background, carved
+   mission board and mission papers, original 1:1 mission photos
+   cover-cropped into the paper frame (never deformed), official shields
+   at alpha 50% while not completed. Portrait only: the column stays
+   centred at phone width even in a landscape window; the native app
+   locks portrait in the manifest. */
+body{background-color:#f7e8c3;background-image:url("img/menu-bg.webp");background-size:cover;background-position:center top;background-attachment:fixed}
+#app{max-width:560px}
+.board.mission-board{background-color:transparent;background-image:url("img/mission-board.webp");background-size:100% 100%;background-repeat:no-repeat;border:0;border-radius:0;box-shadow:none;aspect-ratio:800/1298;padding:14% 12.5% 10%;display:flex;flex-direction:column}
+.board.mission-board .board-title{margin-bottom:10px;padding:6px 16px;font-size:1.15rem}
+.board.mission-board .board-pin{display:none}
+.board.mission-board .mission-grid{flex:1;grid-template-rows:1fr 1fr;gap:10px;min-height:0}
+.board.mission-board .mission{aspect-ratio:640/1043;align-self:center;width:100%;background-color:transparent;background-image:url("img/mission-paper.webp");background-size:100% 100%;background-repeat:no-repeat;border:0;outline:0;border-radius:0;box-shadow:none;padding:16px 10px 8px;overflow:hidden;justify-content:flex-start}
+.board.mission-board .mission::before{content:none}
+.board.mission-board .mission-art{width:100%}
+.board.mission-board .mission-art img{aspect-ratio:1.15;object-fit:cover;border:0;border-radius:0}
+.board.mission-board .mission-badge{width:42px;height:42px;right:4px;bottom:-12px;background:none;border:0;border-radius:0;padding:0;overflow:hidden}
+.board.mission-board .mission-badge img{width:100%;height:100%;aspect-ratio:1;object-fit:cover;border:0;border-radius:0;display:block}
+.board.mission-board .mission .name{margin-top:14px;font-size:1.12rem}
+.board.mission-board .mission-subtitle{font-size:.82rem}
+.board.mission-board .mission .reward{font-size:.9rem}
+.board.mission-board .progress-row{width:100%;margin-top:auto}
+.board.mission-board .progress-row::before,.board.mission-board .progress-row::after{content:none}
+.shield-dim{opacity:.5}
