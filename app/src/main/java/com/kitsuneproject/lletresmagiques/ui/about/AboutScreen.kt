@@ -14,7 +14,7 @@ import androidx.compose.ui.unit.sp
 import com.kitsuneproject.lletresmagiques.Difficulty
 import com.kitsuneproject.lletresmagiques.GuildScene
 import com.kitsuneproject.lletresmagiques.Lang
-import com.kitsuneproject.lletresmagiques.TopBar
+import com.kitsuneproject.lletresmagiques.ui.components.TopBar
 import com.kitsuneproject.lletresmagiques.ui.APP_NAME
 import com.kitsuneproject.lletresmagiques.ui.difficultyLabel
 import com.kitsuneproject.lletresmagiques.ui.t

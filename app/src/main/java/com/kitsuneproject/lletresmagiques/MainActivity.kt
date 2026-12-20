@@ -5,6 +5,8 @@ import com.kitsuneproject.lletresmagiques.ui.difficultyLabel
 import com.kitsuneproject.lletresmagiques.ui.t
 import com.kitsuneproject.lletresmagiques.ui.components.ShieldIcon
 import com.kitsuneproject.lletresmagiques.ui.components.AssetTexture
+import com.kitsuneproject.lletresmagiques.ui.components.BackArrow
+import com.kitsuneproject.lletresmagiques.ui.components.TopBar
 import com.kitsuneproject.lletresmagiques.ui.theme.*
 import android.graphics.BitmapFactory
 import android.graphics.Paint
@@ -417,21 +419,6 @@ private fun MissionTile(mission: Mission) {
     }
 }
 
-@Composable
-internal fun TopBar(title: String, onBack: (() -> Unit)? = null) {
-    Row(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        if (onBack != null) {
-            // Big square wooden signpost button, easy for small fingers.
-BackArrow(onBack)
-            Spacer(Modifier.size(12.dp))
-        }
-        Text(title, fontSize = 26.sp, fontWeight = FontWeight.Bold, color = Ink)
-    }
-}
-
 /** Brass pin that holds a mission sheet on the guild board. */
 @Composable
 private fun SheetPin(modifier: Modifier = Modifier) {
@@ -466,22 +453,6 @@ private fun handEmoji(letter: String): String = when (letter.uppercase()) {
     "V" -> "🫳"; "Z" -> "🫨"; "J" -> "☝️"; "P" -> "✊"; "T" -> "👇"
     "C" -> "🖐️"; "K" -> "✌️"; "Q" -> "👌"; "R" -> "🫨"; "H" -> "👻"
     "X" -> "🤞"; "Y" -> "✌️"; "W" -> "🌊"; else -> "✋"
-}
-
-/** Wooden signpost back arrow sprite, big for children. */
-@Composable
-private fun BackArrow(onBack: () -> Unit, modifier: Modifier = Modifier) {
-    Box(modifier.size(64.dp).clip(RoundedCornerShape(14.dp)).background(SkyDeep)
-        .border(2.dp,WoodDark,RoundedCornerShape(14.dp)).clickable{onBack()},
-        contentAlignment=Alignment.Center){
-        Canvas(Modifier.size(40.dp)){
-            val w=size.width;val h=size.height
-            val arrow=Path().apply{moveTo(w*.08f,h*.5f);lineTo(w*.48f,h*.14f);lineTo(w*.48f,h*.34f);lineTo(w*.92f,h*.34f);lineTo(w*.92f,h*.66f);lineTo(w*.48f,h*.66f);lineTo(w*.48f,h*.86f);close()}
-            drawPath(arrow,Color(0xFF8A5A2B))
-            val inner=Path().apply{moveTo(w*.16f,h*.5f);lineTo(w*.46f,h*.23f);lineTo(w*.46f,h*.4f);lineTo(w*.84f,h*.4f);lineTo(w*.84f,h*.6f);lineTo(w*.46f,h*.6f);lineTo(w*.46f,h*.77f);close()}
-            drawPath(inner,Color(0xFFFFF3D6))
-        }
-    }
 }
 
 /** Golden stars, empty ones still visible in pale parchment. */
