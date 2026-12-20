@@ -30,10 +30,11 @@ app/
   build.gradle.kts          Tarea DecodeAssets (audio+arte base64 -> assets) y verificación del APK
   src/main/AndroidManifest.xml
   src/main/java/com/kitsuneproject/lletresmagiques/
-    MainActivity.kt         UI y navegación Compose: recepción, menú, rejilla, trazado e historial
+    MainActivity.kt         UI y navegación Compose: recepción, menú, rejilla y trazado
     ui/components/          Componentes compartidos: escudo y carga de imágenes de assets
     ui/theme/AppColors.kt   Paleta compartida de la interfaz nativa
     ui/about/AboutScreen.kt Pantalla «Sobre la app»
+    ui/history/HistoryScreen.kt Pantalla de historial
     ui/UiLabels.kt          Nombre visible y etiquetas compartidas de idioma/dificultad
     Model.kt                LetterData, Player, Attempt, Difficulty, Store (SharedPreferences + JSON)
     Glyphs.kt               Trazos de glifos (fuente nativa; gemela de shared/glyphs.json)

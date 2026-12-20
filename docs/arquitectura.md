@@ -34,7 +34,8 @@ flowchart LR
 
 - **Nativa**: `MainActivity.onCreate` carga `LetterData.load(this)` (assets) y
   crea `Store`; `setContent { App(data, store) }`. La navegación y la mayoría
-  de pantallas están en `MainActivity.kt`; «Sobre la app» está en `ui/about/`.
+  de pantallas están en `MainActivity.kt`; «Sobre la app» está en `ui/about/`
+  y el historial en `ui/history/`.
   El modelo y la persistencia están en `Model.kt` y los trazos en `Glyphs.kt`.
 - **Web**: `index.html` carga `styles.css` y `app.js`; `boot()` hace `fetch` de
   `data/letters.json` y `data/glyphs.json`, y renderiza en `#app`. No hay
@@ -53,6 +54,7 @@ flowchart LR
 | `src/main/java/.../ui/components/` | `ShieldIcon` y `AssetTexture`, componentes visuales compartidos | — |
 | `src/main/java/.../ui/theme/AppColors.kt` | Colores compartidos de la interfaz nativa | — |
 | `src/main/java/.../ui/about/AboutScreen.kt` | Pantalla de información, niveles y licencias | — |
+| `src/main/java/.../ui/history/HistoryScreen.kt` | Pantalla de progreso e historial | — |
 | `src/main/java/.../ui/UiLabels.kt` | Nombre visible y etiquetas de dificultad compartidas | — |
 | `src/main/java/.../TraceScoring.kt` | Cálculo de puntuación y estrellas del trazado | — |
 | `src/main/java/.../Model.kt` | `Lang`, `Mission`, `Difficulty`, `LetterInfo`, `LetterData`, `Attempt`, `Player`, `Store` | ~330 líneas |

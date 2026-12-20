@@ -1,5 +1,6 @@
 package com.kitsuneproject.lletresmagiques
 
+import com.kitsuneproject.lletresmagiques.ui.history.HistoryScreen
 import com.kitsuneproject.lletresmagiques.ui.about.AboutScreen
 import com.kitsuneproject.lletresmagiques.ui.difficultyLabel
 import com.kitsuneproject.lletresmagiques.ui.t
@@ -105,9 +106,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import kotlinx.coroutines.delay
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.min
@@ -295,14 +293,14 @@ private fun App(data: LetterData, store: Store) {
     }
 }
 
-private fun missionLabel(lang: Lang, mission: Mission): String = when (mission) {
+internal fun missionLabel(lang: Lang, mission: Mission): String = when (mission) {
     Mission.UPPER -> t(lang, "Majúscules", "Mayúsculas")
     Mission.LOWER -> t(lang, "Minúscules", "Minúsculas")
     Mission.NUMBERS -> t(lang, "Números", "Números")
     Mission.WORDS -> t(lang, "Paraules", "Palabras")
 }
 
-private fun missionEmoji(mission: Mission): String = when (mission) {
+internal fun missionEmoji(mission: Mission): String = when (mission) {
     Mission.UPPER -> "🔠"
     Mission.LOWER -> "🔡"
     Mission.NUMBERS -> "🔢"
@@ -457,7 +455,7 @@ private fun handEmoji(letter: String): String = when (letter.uppercase()) {
 
 /** Golden stars, empty ones still visible in pale parchment. */
 @Composable
-private fun StarsRow(filled: Int, fontSize: Int = 16) {
+internal fun StarsRow(filled: Int, fontSize: Int = 16) {
     Row(horizontalArrangement=Arrangement.spacedBy(2.dp),verticalAlignment=Alignment.CenterVertically){
         repeat(3){i->
             Canvas(Modifier.size((fontSize+3).dp)){
@@ -496,7 +494,7 @@ private fun SheetIllustration(modifier: Modifier = Modifier) {
 
 private val AVATARS = listOf("dragon-m","dragon-f","fox-m","fox-f","owl","catbad-m","cat2-f","dog-m","dog-f","eagle-m","eagle-f","rabbit-f","bear","penguin","unicorn","knight-m","knight-f","wizard-m","wizard-f","elf-m","elf-f","pirate-m","pirate-f")
 private fun avatarId(a:String)=when(a){"🐉"->"dragon-m";"🦊"->"fox-m";"🐱"->"cat2-f";"🦉"->"owl";"🦄"->"unicorn";else->if(a in AVATARS)a else "dragon-m"}
-@Composable private fun AvatarImage(avatar:String,modifier:Modifier=Modifier){AssetTexture("art/avatar-${avatarId(avatar)}.webp",modifier.clip(CircleShape).border(2.dp,GoldFrame,CircleShape),ContentScale.Crop)}
+@Composable internal fun AvatarImage(avatar:String,modifier:Modifier=Modifier){AssetTexture("art/avatar-${avatarId(avatar)}.webp",modifier.clip(CircleShape).border(2.dp,GoldFrame,CircleShape),ContentScale.Crop)}
 /** Card accent follows the avatar: fox amber, dragon teal, cat plum… */
 private data class AvatarPalette(val accent:Color,val soft:Color,val deep:Color)
 private fun avatarPalette(avatar:String):AvatarPalette=when(avatarId(avatar).substringBefore('-')){
@@ -1926,98 +1924,6 @@ BackArrow(onBack)
                     TextButton(onClick=onBack,modifier=Modifier.fillMaxWidth().padding(bottom=18.dp)){
                         Text(t(lang,"Torna a les missions","Volver a las misiones"),fontSize=16.sp,maxLines=2)
                     }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun HistoryScreen(lang: Lang, player: Player, onBack: () -> Unit) {
-    Column(Modifier.fillMaxSize().background(SkyPale)) {
-        TopBar(t(lang, "La meva història", "Mi historia"), onBack)
-        Column(
-            Modifier.padding(horizontal = 16.dp).clip(RoundedCornerShape(16.dp))
-                .background(ParchmentCard).border(2.dp, WoodDark, RoundedCornerShape(16.dp))
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-            Row(verticalAlignment=Alignment.CenterVertically){AvatarImage(player.avatar,Modifier.size(52.dp));Spacer(Modifier.size(10.dp));Text(player.name, fontSize = 24.sp, fontWeight = FontWeight.Bold)}
-            Text(
-                "Català: ⭐ ${player.totalStars(Lang.CA)} · Español: ⭐ ${player.totalStars(Lang.ES)}",
-                fontSize = 17.sp,
-            )
-            // Stars per shield level in the current language.
-            Difficulty.entries.forEach { difficulty ->
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(7.dp),
-                ) {
-                    ShieldIcon(difficulty, Modifier.height(28.dp))
-                    Text(
-                        "${difficultyLabel(lang, difficulty)}: ⭐ ${player.totalStars(lang, difficulty)}",
-                        fontSize = 16.sp, color = WoodDark, fontWeight = FontWeight.Bold,
-                    )
-                }
-            }
-            Spacer(Modifier.height(4.dp))
-            Mission.entries.forEach { mission ->
-                val prefix = "${lang.code}:${mission.name}:"
-                val done = player.progress.keys
-                    .filter { it.startsWith(prefix) }
-                    .map { it.removePrefix(prefix).substringBeforeLast(":") }
-                    .distinct().size
-                val stars = player.progress.entries
-                    .filter { it.key.startsWith(prefix) }
-                    .sumOf { it.value }
-                Text(
-                    "${missionEmoji(mission)} ${missionLabel(lang, mission)}: " +
-                        "$done · ⭐ $stars",
-                    fontSize = 15.sp, color = Color.Gray,
-                )
-            }
-        }
-        Spacer(Modifier.height(12.dp))
-        if (player.attempts.isEmpty()) {
-            Text(
-                t(lang, "Encara no hi ha reptes. A jugar! 🐉", "Todavía no hay retos. ¡A jugar! 🐉"),
-                modifier = Modifier.padding(16.dp), fontSize = 18.sp,
-            )
-        }
-        LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
-            items(player.attempts.reversed().take(100)) { a ->
-                val date = SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault())
-                    .format(Date(a.epochMs))
-                val attemptMission = Mission.entries.firstOrNull { it.name == a.mission }
-                val attemptLang = if (a.lang == Lang.ES.code) Lang.ES else Lang.CA
-                Row(
-                    Modifier.fillMaxWidth().padding(vertical = 5.dp)
-                        .clip(RoundedCornerShape(14.dp)).background(ParchmentCard)
-                        .border(3.dp, GoldFrame, RoundedCornerShape(14.dp)).padding(horizontal = 12.dp, vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Column(Modifier.weight(1f)) {
-                        Text(
-                            a.item, fontSize = 22.sp, fontWeight = FontWeight.Bold,
-                        )
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(5.dp),
-                        ) {
-                            ShieldIcon(a.difficulty, Modifier.height(24.dp))
-                            Text(
-                                (attemptMission?.let {
-                                    "${missionEmoji(it)} ${missionLabel(lang, it)} · "
-                                } ?: "") +
-                                    "${difficultyLabel(lang, a.difficulty)} · " +
-                                    if (attemptLang == Lang.CA) "Català" else "Español",
-                                fontSize = 13.sp, color = WoodDark,
-                            )
-                        }
-                    }
-                    StarsRow(a.stars)
-                    Spacer(Modifier.size(10.dp))
-                    Text(date, fontSize = 13.sp, color = Color.Gray)
                 }
             }
         }
