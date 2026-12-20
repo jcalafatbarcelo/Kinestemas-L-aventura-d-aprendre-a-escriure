@@ -33,9 +33,9 @@ flowchart LR
 ```
 
 - **Nativa**: `MainActivity.onCreate` carga `LetterData.load(this)` (assets) y
-  crea `Store`; `setContent { App(data, store) }`. Toda la UI y la navegación
-  están en `MainActivity.kt`; el modelo y la persistencia en `Model.kt`; la
-  geometría de los trazos en `Glyphs.kt`.
+  crea `Store`; `setContent { App(data, store) }`. La navegación y la mayoría
+  de pantallas están en `MainActivity.kt`; «Sobre la app» está en `ui/about/`.
+  El modelo y la persistencia están en `Model.kt` y los trazos en `Glyphs.kt`.
 - **Web**: `index.html` carga `styles.css` y `app.js`; `boot()` hace `fetch` de
   `data/letters.json` y `data/glyphs.json`, y renderiza en `#app`. No hay
   bundler, framework ni dependencias de runtime.
@@ -52,6 +52,8 @@ flowchart LR
 | `src/main/java/.../MainActivity.kt` | Activity, navegación, pantallas Compose, paleta, badges y audio (`MediaPlayer`) | — |
 | `src/main/java/.../ui/components/` | `ShieldIcon` y `AssetTexture`, componentes visuales compartidos | — |
 | `src/main/java/.../ui/theme/AppColors.kt` | Colores compartidos de la interfaz nativa | — |
+| `src/main/java/.../ui/about/AboutScreen.kt` | Pantalla de información, niveles y licencias | — |
+| `src/main/java/.../ui/UiLabels.kt` | Nombre visible y etiquetas de dificultad compartidas | — |
 | `src/main/java/.../TraceScoring.kt` | Cálculo de puntuación y estrellas del trazado | — |
 | `src/main/java/.../Model.kt` | `Lang`, `Mission`, `Difficulty`, `LetterInfo`, `LetterData`, `Attempt`, `Player`, `Store` | ~330 líneas |
 | `src/main/java/.../Glyphs.kt` | `Pt`, `Glyphs.strokes`, `strokesFor()`, `direction()`, `sample()`, longitudes | ~350 líneas |

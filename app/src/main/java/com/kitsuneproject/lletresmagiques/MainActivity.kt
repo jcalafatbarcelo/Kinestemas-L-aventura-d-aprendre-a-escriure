@@ -1,5 +1,8 @@
 package com.kitsuneproject.lletresmagiques
 
+import com.kitsuneproject.lletresmagiques.ui.about.AboutScreen
+import com.kitsuneproject.lletresmagiques.ui.difficultyLabel
+import com.kitsuneproject.lletresmagiques.ui.t
 import com.kitsuneproject.lletresmagiques.ui.components.ShieldIcon
 import com.kitsuneproject.lletresmagiques.ui.components.AssetTexture
 import com.kitsuneproject.lletresmagiques.ui.theme.*
@@ -290,18 +293,6 @@ private fun App(data: LetterData, store: Store) {
     }
 }
 
-private fun t(lang: Lang, ca: String, es: String) = if (lang == Lang.CA) ca else es
-
-/** Visible app name (also strings.xml `app_name`). */
-private const val APP_NAME = "Lletres màgiques: L'aventura d'aprendre a escriure"
-
-private fun difficultyLabel(lang: Lang, difficulty: Difficulty): String = when (difficulty) {
-    Difficulty.EASY -> t(lang, "Fàcil", "Fácil")
-    Difficulty.MEDIUM -> t(lang, "Mitjà", "Medio")
-    Difficulty.HARD -> t(lang, "Difícil", "Difícil")
-}
-
-
 private fun missionLabel(lang: Lang, mission: Mission): String = when (mission) {
     Mission.UPPER -> t(lang, "Majúscules", "Mayúsculas")
     Mission.LOWER -> t(lang, "Minúscules", "Minúsculas")
@@ -395,7 +386,7 @@ private fun ArtImage(asset: String, modifier: Modifier = Modifier, framed: Boole
 }
 
 @Composable
-private fun GuildScene(modifier: Modifier = Modifier) {
+internal fun GuildScene(modifier: Modifier = Modifier) {
     ArtImage("art/guild-hero.webp", modifier)
 }
 
@@ -427,7 +418,7 @@ private fun MissionTile(mission: Mission) {
 }
 
 @Composable
-private fun TopBar(title: String, onBack: (() -> Unit)? = null) {
+internal fun TopBar(title: String, onBack: (() -> Unit)? = null) {
     Row(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -2062,68 +2053,3 @@ private fun HistoryScreen(lang: Lang, player: Player, onBack: () -> Unit) {
     }
 }
 
-@Composable
-private fun AboutScreen(lang: Lang, onBack: () -> Unit) {
-    Column(Modifier.fillMaxSize().background(SkyPale)) {
-        TopBar(t(lang, "ℹ️ Sobre l'app", "ℹ️ Sobre la app"), onBack)
-        Column(
-            Modifier.verticalScroll(rememberScrollState()).padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
-        ) {
-            GuildScene(Modifier.fillMaxWidth().height(170.dp))
-            Text(APP_NAME, fontSize = 22.sp, fontWeight = FontWeight.Bold, color = GreenDark)
-            Text(
-                t(
-                    lang,
-                    "App infantil de traçat de lletres, números i paraules en català i espanyol, sense internet ni comptes: els perfils i el progrés es guarden només en aquest dispositiu.",
-                    "App infantil de trazado de letras, números y palabras en catalán y español, sin internet ni cuentas: los perfiles y el progreso se guardan solo en este dispositivo.",
-                ),
-                fontSize = 16.sp,
-            )
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                Difficulty.entries.forEach { level ->
-                    ShieldIcon(level, Modifier.height(44.dp))
-                    Text(
-                        difficultyLabel(lang, level),
-                        fontSize = 15.sp, fontWeight = FontWeight.Bold, color = WoodDark,
-                    )
-                }
-            }
-            Text(
-                t(
-                    lang,
-                    "Dificultat: l'escut fàcil té números i fletxes; el mitjà, números sense fletxes; el difícil, ni números ni fletxes. Sense estrella guia en jugar: el traçat és lliure i es jutja l'ordre i la direcció. Cada escut guarda la millor marca, s'obre amb ⭐⭐⭐ a l'escut anterior del mateix repte i l'historial guarda cada intent.",
-                    "Dificultad: el escudo fácil tiene números y flechas; el medio, números sin flechas; el difícil, ni números ni flechas. Sin estrella guía al jugar: el trazado es libre y se juzgan el orden y la dirección. Cada escudo guarda la mejor marca, se abre con ⭐⭐⭐ en el escudo anterior del mismo reto y el historial guarda cada intento.",
-                ),
-                fontSize = 16.sp,
-            )
-            Text(
-                t(
-                    lang,
-                    "Mètode LEK: els gestos són una adaptació inspirada en els principis públics del mètode LEK (Lectura y escritura por kinestemas), no els gestos oficials exactes de la seva guia impresa.",
-                    "Método LEK: los gestos son una adaptación inspirada en los principios públicos del método LEK (Lectura y escritura por kinestemas), no los gestos oficiales exactos de su guía impresa.",
-                ),
-                fontSize = 16.sp,
-            )
-            Text(
-                t(
-                    lang,
-                    "Veu en català: audiodescripcions generades amb Matxa-TTS v2 (Barcelona Supercomputing Center / Projecte Aina), veu balear femenina. Matxa és d'ús no comercial: aquests àudios no estan coberts per la llicència del codi i cal substituir-los per a un ús comercial.",
-                    "Voz en catalán: audiodescripciones generadas con Matxa-TTS v2 (Barcelona Supercomputing Center / Projecte Aina), voz balear femenina. Matxa es de uso no comercial: estos audios no están cubiertos por la licencia del código y deben sustituirse para un uso comercial.",
-                ),
-                fontSize = 16.sp,
-            )
-            Text(
-                t(
-                    lang,
-                    "Codi obert amb llicència MIT. Vegeu LICENSE i NOTICE al repositori.",
-                    "Código abierto con licencia MIT. Véase LICENSE y NOTICE en el repositorio.",
-                ),
-                fontSize = 16.sp,
-            )
-        }
-    }
-}
