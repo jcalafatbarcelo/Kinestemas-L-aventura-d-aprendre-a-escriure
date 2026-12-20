@@ -7,10 +7,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import com.kitsuneproject.lletresmagiques.ui.theme.Wood
 
 @Composable
 internal fun AssetTexture(asset: String, modifier: Modifier, scale: ContentScale) {
@@ -26,6 +26,6 @@ internal fun AssetTexture(asset: String, modifier: Modifier, scale: ContentScale
             contentScale = scale, modifier = modifier,
         )
     } else {
-        Box(modifier.background(Color(0xFFC68B4E)))
+        Box(modifier.background(Wood))
     }
 }
