@@ -1,5 +1,7 @@
 package com.kitsuneproject.lletresmagiques
 
+import com.kitsuneproject.lletresmagiques.ui.components.ShieldIcon
+import com.kitsuneproject.lletresmagiques.ui.components.AssetTexture
 import android.graphics.BitmapFactory
 import android.graphics.Paint
 import android.media.MediaPlayer
@@ -482,25 +484,6 @@ private fun QuestSheetTexture(modifier: Modifier = Modifier, wide: Boolean = fal
     )
 }
 
-@Composable
-private fun AssetTexture(asset: String, modifier: Modifier, scale: ContentScale) {
-    val context = LocalContext.current
-    val bitmap = remember(asset) {
-        runCatching {
-            context.assets.open(asset).use { BitmapFactory.decodeStream(it) }
-        }.getOrNull()
-    }
-    if (bitmap != null) {
-        Image(
-            bitmap = bitmap.asImageBitmap(), contentDescription = null,
-            contentScale = scale, modifier = modifier,
-        )
-    } else {
-        Box(modifier.background(Wood))
-    }
-}
-
-
 /** Kinesteme hand position, as in the original Muse cards (not example word). */
 private fun handEmoji(letter: String): String = when (letter.uppercase()) {
     "O" -> "👌"; "I" -> "☝️"; "A" -> "🖐️"; "U" -> "🤏"; "E" -> "🫲"
@@ -511,19 +494,6 @@ private fun handEmoji(letter: String): String = when (letter.uppercase()) {
     "X" -> "🤞"; "Y" -> "✌️"; "W" -> "🌊"; else -> "✋"
 }
 
-/** Validated shield artwork per level; always fit whole, never cropped. */
-@Composable
-private fun ShieldIcon(difficulty: Difficulty, modifier: Modifier = Modifier) {
-    AssetTexture(
-        when (difficulty) {
-            Difficulty.EASY -> "art/shield-easy.webp"
-            Difficulty.MEDIUM -> "art/shield-medium.webp"
-            Difficulty.HARD -> "art/shield-hard.webp"
-        },
-        modifier.aspectRatio(0.83f),
-        ContentScale.Fit,
-    )
-}
 /** Wooden signpost back arrow sprite, big for children. */
 @Composable
 private fun BackArrow(onBack: () -> Unit, modifier: Modifier = Modifier) {
