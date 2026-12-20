@@ -50,6 +50,13 @@ inyección de dependencias y librerías nuevas sin una necesidad demostrada.
 Cada fase debe poder dividirse en cambios pequeños y PR revisables. No mezclar
 refactorización estructural con rediseños o cambios de reglas sin acordarlo.
 
+**Incidencia funcional pendiente, fuera de la refactorización:** según la
+observación del usuario, el punto 1 de la **m minúscula** inicia el trazado
+desde abajo y debería empezar desde arriba. Revisar y reproducir más adelante,
+comprobar Android y web y sus definiciones de glifos, y añadir pruebas de
+regresión antes de corregir. Plataformas afectadas aún por confirmar; no se ha
+modificado el trazado en este paso.
+
 1. **Cerrar y estabilizar la base actual.** Revisar el PR existente, los cambios
    de documentación y los resultados de CI. Antes de iniciar la refactorización,
    partir de la versión integrada y registrar una línea base de compilación y
