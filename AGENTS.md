@@ -32,6 +32,7 @@ app/
   src/main/java/com/kitsuneproject/lletresmagiques/
     MainActivity.kt         UI y navegación Compose: recepción, menú, rejilla, trazado, historial, acerca de
     ui/components/          Componentes compartidos: escudo y carga de imágenes de assets
+    ui/theme/AppColors.kt   Paleta compartida de la interfaz nativa
     Model.kt                LetterData, Player, Attempt, Difficulty, Store (SharedPreferences + JSON)
     Glyphs.kt               Trazos de glifos (fuente nativa; gemela de shared/glyphs.json)
   src/main/assets/letters.json   Datos de letras para nativa (generado por tools/letters_data.py)

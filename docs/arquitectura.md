@@ -51,6 +51,7 @@ flowchart LR
 |---|---|---|
 | `src/main/java/.../MainActivity.kt` | Activity, navegación, pantallas Compose, paleta, badges y audio (`MediaPlayer`) | — |
 | `src/main/java/.../ui/components/` | `ShieldIcon` y `AssetTexture`, componentes visuales compartidos | — |
+| `src/main/java/.../ui/theme/AppColors.kt` | Colores compartidos de la interfaz nativa | — |
 | `src/main/java/.../TraceScoring.kt` | Cálculo de puntuación y estrellas del trazado | — |
 | `src/main/java/.../Model.kt` | `Lang`, `Mission`, `Difficulty`, `LetterInfo`, `LetterData`, `Attempt`, `Player`, `Store` | ~330 líneas |
 | `src/main/java/.../Glyphs.kt` | `Pt`, `Glyphs.strokes`, `strokesFor()`, `direction()`, `sample()`, longitudes | ~350 líneas |

@@ -2,6 +2,7 @@ package com.kitsuneproject.lletresmagiques
 
 import com.kitsuneproject.lletresmagiques.ui.components.ShieldIcon
 import com.kitsuneproject.lletresmagiques.ui.components.AssetTexture
+import com.kitsuneproject.lletresmagiques.ui.theme.*
 import android.graphics.BitmapFactory
 import android.graphics.Paint
 import android.media.MediaPlayer
@@ -106,24 +107,6 @@ import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
-
-// Approved skin: daytime adventure for children, clean flat colours.
-// Simplified palette only — honey wood, light parchment, leaf green, sky
-// blue and an amber accent. Strong colours are reserved for functional
-// coding (stroke-direction colours below, the child's own stroke).
-private val Green = Color(0xFF3E8E4F)        // leaf green
-private val GreenDark = Color(0xFF2E6B3A)    // leaf green, readable as text
-private val Cream = Color(0xFFF7E8C3)        // light parchment (background)
-private val Wood = Color(0xFFC68B4E)         // honey wood
-private val WoodDark = Color(0xFF7A4E24)     // honey wood, readable as text/border
-private val Gold = Color(0xFFF2A93B)         // amber accent
-private val SkyPale = Color(0xFFCDEAF7)
-private val Sky = Color(0xFF9AD3EC)          // sky blue (illustration)
-private val SkyDeep = Color(0xFF2F7FA3)      // sky blue, readable / functional
-private val ParchmentCard = Color(0xFFFFF9EA)
-private val Ink = Color(0xFF33413A)
-private val GoldFrame = Color(0xFFD9A441)   // golden mission-sheet frame
-private val StarEmpty = Color(0xFFD8C9A3)   // unfilled star, still visible
 
 private fun dirColor(dir: Glyphs.Dir): Color = when (dir) {
     Glyphs.Dir.DOWN -> Color(0xFF1565C0)      // blue: downwards
