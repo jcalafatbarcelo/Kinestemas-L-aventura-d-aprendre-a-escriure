@@ -23,6 +23,14 @@ No hay backend, ni cuentas, ni red, ni anuncios. Perfiles, estrellas e historial
 se guardan solo en el dispositivo (`SharedPreferences` en nativa,
 `localStorage` en web).
 
+**Prioridad de producto:** Android nativa es la versión principal y se valida
+manualmente en móvil o emulador cuando corresponda. La web/Capacitor se
+mantiene en la medida de lo posible: valorar y aplicar cambios equivalentes
+cuando afecten a reglas o datos comunes, y ejecutar sus comprobaciones
+automáticas aplicables. No se exige una validación manual web rutinaria ni se
+da por verificada su interfaz solo porque pasen los tests. Documentar cualquier
+divergencia o limitación; no eliminar la versión web por esta decisión.
+
 ## Mapa del repositorio
 
 ```
@@ -117,7 +125,8 @@ Estas pruebas no sustituyen la validación en dispositivo.
   (UI, dominio y datos), con reglas independientes de Android cuando resulte
   útil. La arquitectura actual todavía no cumple ese objetivo.
 - Refactorizar de forma gradual, con pruebas y PR pequeños; preservar aspecto,
-  comportamiento, datos persistidos, accesibilidad y paridad funcional con web.
+  comportamiento, datos persistidos y accesibilidad. Procurar mantener la web
+  al día según la prioridad de producto, sin prometer paridad no verificada.
   No mezclar refactorizaciones con cambios de producto sin acuerdo.
 - Evitar hexagonal estricta, múltiples módulos Gradle, dependencias o
   abstracciones por defecto. Valorar ViewModels, contratos e inyección solo
@@ -165,8 +174,9 @@ Estas pruebas no sustituyen la validación en dispositivo.
    - La mejor marca guardada nunca baja; cada intento se registra con sus
      estrellas reales y su nivel; la celebración muestra el último intento.
    - Los círculos numerados nunca deben solaparse (`badgePositions`).
-   - Mantener **paridad funcional** entre nativa y web al cambiar reglas, datos o
-     pantallas.
+   - Al cambiar reglas o datos, revisar el impacto en la web y procurar mantenerla
+     al día; ejecutar comprobaciones automáticas aplicables e informar divergencias.
+     La validación manual prioriza Android.
 4. **Fuentes duplicadas que deben coincidir**:
    - Trazos: `shared/glyphs.json` (web) **y** `Glyphs.kt` (nativa).
    - Datos de letras: `app/src/main/assets/letters.json` **y** `shared/letters.json`
@@ -221,7 +231,8 @@ cd apps/capacitor && npm run check
   (`prepare: all 54 letter audios present`) y, en Android, que la verificación de
   assets del APK no falla.
 - Si cambias datos o glifos, añade/ajusta aserciones en `scripts/check.mjs`.
-- Si cambias reglas, actualiza `docs/juego-y-reglas.md` y ambos frontends.
+- Si cambias reglas, actualiza `docs/juego-y-reglas.md`, evalúa el frontend web
+  y aplica allí cambios equivalentes cuando proceda; informa lo que quede pendiente.
 
 ### Criterios de calidad y entrega
 

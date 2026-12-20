@@ -181,5 +181,8 @@ flowchart LR
 | Textos UI | `MainActivity.kt` (`t(lang, ca, es)`) | `app.js` (`t(ca, es)`) | Manual en ambos |
 | Pantallas/reglas | `MainActivity.kt` + `Model.kt` | `www/app.js` | Manual en ambos |
 
-Cualquier cambio en una columna debe replicarse en la otra y, si afecta a
-datos/glifos/arte, validarse con `npm run check` (y Gradle si es nativo).
+Al cambiar una columna, revisa el impacto en la otra y procura mantener la web
+al día. Valida automáticamente los cambios aplicables con `npm run check` y
+Gradle cuando corresponda, y documenta cualquier divergencia. La comprobación
+manual de la experiencia se prioriza en Android; los tests no garantizan la
+paridad completa.
