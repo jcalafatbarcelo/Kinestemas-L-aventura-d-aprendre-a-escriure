@@ -12,6 +12,12 @@ persistencia; `Glyphs.kt` define trazos. La web es otra implementación
 independiente en el mismo repositorio. La situación actual se describe en
 [arquitectura.md](arquitectura.md).
 
+**Prioridad de producto:** Android nativa es la versión principal y se valida
+manualmente en dispositivo o emulador. La web/Capacitor se intenta mantener al
+día y se valida con las comprobaciones automáticas disponibles cuando proceda,
+sin exigir pruebas manuales web rutinarias ni afirmar paridad no verificada.
+Las divergencias y comprobaciones omitidas deben comunicarse.
+
 El objetivo es **un monolito organizado por funcionalidades y capas ligeras**:
 una sola aplicación Android, con límites claros entre interfaz, reglas y datos.
 Se toman ideas hexagonales cuando ayuden a mantener el dominio independiente
@@ -89,9 +95,11 @@ modificado el trazado en este paso.
 - Compilar Android y ejecutar las pruebas Kotlin disponibles; ejecutar
   `npm run check` cuando afecte a web, datos o reglas compartidas. Documentar
   qué no se pudo ejecutar y por qué.
-- Comparar con la web cuando cambien reglas o datos; los tests web no demuestran
-  por sí solos que Kotlin funcione igual.
-- Validar manualmente en móvil o emulador navegación, trazado, audio y
-  persistencia; revisar vistas en distintos tamaños y accesibilidad.
+- Revisar el impacto en la web cuando cambien reglas o datos, procurar mantenerla
+  al día y ejecutar las comprobaciones automáticas aplicables; los tests web no
+  demuestran por sí solos que Kotlin funcione igual.
+- Validar manualmente Android en móvil o emulador: navegación, trazado, audio y
+  persistencia; revisar vistas en distintos tamaños y accesibilidad. No se exige
+  validación manual rutinaria de la web; declarar esa limitación.
 - Mantener PR pequeños, con revisión humana y evidencia de pruebas. Actualizar
   la documentación para distinguir lo implementado de lo pendiente.
