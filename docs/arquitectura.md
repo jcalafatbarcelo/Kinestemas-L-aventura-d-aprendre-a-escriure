@@ -49,7 +49,9 @@ flowchart LR
 
 | Archivo | Responsabilidad | Tamaño aprox. |
 |---|---|---|
-| `src/main/java/.../MainActivity.kt` | Activity, `App()`, `Screen` sealed interface, todas las pantallas/Composables, paleta, puntuación, badges, audio (`MediaPlayer`) | ~2.240 líneas |
+| `src/main/java/.../MainActivity.kt` | Activity, navegación, pantallas Compose, paleta, badges y audio (`MediaPlayer`) | — |
+| `src/main/java/.../ui/components/` | `ShieldIcon` y `AssetTexture`, componentes visuales compartidos | — |
+| `src/main/java/.../TraceScoring.kt` | Cálculo de puntuación y estrellas del trazado | — |
 | `src/main/java/.../Model.kt` | `Lang`, `Mission`, `Difficulty`, `LetterInfo`, `LetterData`, `Attempt`, `Player`, `Store` | ~330 líneas |
 | `src/main/java/.../Glyphs.kt` | `Pt`, `Glyphs.strokes`, `strokesFor()`, `direction()`, `sample()`, longitudes | ~350 líneas |
 | `src/main/assets/letters.json` | Datos de las 28 entradas de letras (27 ca + Ñ) + palabras + nombres de dígitos | 13,5 KB |
