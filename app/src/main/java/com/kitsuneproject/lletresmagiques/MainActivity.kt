@@ -1,5 +1,6 @@
 package com.kitsuneproject.lletresmagiques
 
+import com.kitsuneproject.lletresmagiques.ui.missions.GridScreen
 import com.kitsuneproject.lletresmagiques.ui.history.HistoryScreen
 import com.kitsuneproject.lletresmagiques.ui.about.AboutScreen
 import com.kitsuneproject.lletresmagiques.ui.difficultyLabel
@@ -316,13 +317,13 @@ private fun missionSubtitle(lang: Lang, mission: Mission): String = when (missio
     Mission.WORDS -> t(lang, "gat, drac, lluna...", "gato, dragón, luna...")
 }
 
-private fun missionDone(player: Player, lang: Lang, mission: Mission, items: List<String>): Int =
+internal fun missionDone(player: Player, lang: Lang, mission: Mission, items: List<String>): Int =
     items.count { item -> Difficulty.entries.any { player.starsFor(lang, mission, item, it) > 0 } }
 
 private fun missionBestStars(player: Player, lang: Lang, mission: Mission, items: List<String>): Int =
     items.sumOf { item -> Difficulty.entries.maxOf { player.starsFor(lang, mission, item, it) } }
 
-private fun groupSubtitle(lang: Lang, group: String): String = when (group) {
+internal fun groupSubtitle(lang: Lang, group: String): String = when (group) {
     "vocales" -> t(lang, "sons llargs", "sonidos largos")
     "continuos" -> t(lang, "es poden allargar", "se pueden alargar")
     "forzados" -> t(lang, "surten amb força", "salen con fuerza")
@@ -330,7 +331,7 @@ private fun groupSubtitle(lang: Lang, group: String): String = when (group) {
     else -> t(lang, "sense so propi", "sin sonido propio")
 }
 
-private fun groupTitle(lang: Lang, group: String): String = when (group) {
+internal fun groupTitle(lang: Lang, group: String): String = when (group) {
     "vocales" -> t(lang, "Vocals", "Vocales")
     "continuos" -> "Continuus".takeIf { lang == Lang.CA } ?: "Continuos"
     "forzados" -> t(lang, "Forçats", "Forzados")
@@ -419,7 +420,7 @@ private fun MissionTile(mission: Mission) {
 
 /** Brass pin that holds a mission sheet on the guild board. */
 @Composable
-private fun SheetPin(modifier: Modifier = Modifier) {
+internal fun SheetPin(modifier: Modifier = Modifier) {
     Canvas(modifier.size(18.dp)){
         drawCircle(Color(0x559A6A14),radius=size.minDimension/2,center=Offset(size.width/2,size.height/2+1.5f))
         drawCircle(Brush.radialGradient(listOf(Color(0xFFFFE9A8),Color(0xFFD99A26),Color(0xFF9A6A14)),center=Offset(size.width*.35f,size.height*.3f),radius=size.minDimension*.65f),radius=size.minDimension/2)
@@ -960,7 +961,7 @@ private fun HomeScreen(
     }
 }
 
-private fun missionItems(data: LetterData, lang: Lang, mission: Mission): List<String> =
+internal fun missionItems(data: LetterData, lang: Lang, mission: Mission): List<String> =
     when (mission) {
         Mission.UPPER -> data.order(lang)
         Mission.LOWER -> data.order(lang).map { it.lowercase() }
@@ -977,7 +978,7 @@ private fun groupLabel(lang: Lang, group: String): String = when (group) {
 }
 
 @Composable
-private fun LangStarsBell(lang: Lang, player: Player, onLang: (Lang) -> Unit, onAbout: () -> Unit) {
+internal fun LangStarsBell(lang: Lang, player: Player, onLang: (Lang) -> Unit, onAbout: () -> Unit) {
     Row(
         Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -1037,7 +1038,7 @@ private fun ColouredGlyph(item: String, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun GridItemCard(
+internal fun GridItemCard(
     data: LetterData,
     lang: Lang,
     player: Player,
@@ -1099,157 +1100,13 @@ private fun GridItemCard(
 }
 
 @Composable
-private fun WoodBoard(content: @Composable () -> Unit) {
+internal fun WoodBoard(content: @Composable () -> Unit) {
     Box(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))
             .border(2.5.dp, WoodDark, RoundedCornerShape(20.dp)),
     ) {
         WoodTexture(Modifier.matchParentSize())
         Column(Modifier.padding(horizontal = 14.dp, vertical = 18.dp)) { content() }
-    }
-}
-
-@Composable
-private fun GridScreen(
-    data: LetterData,
-    lang: Lang,
-    player: Player,
-    mission: Mission,
-    onLang: (Lang) -> Unit,
-    onAbout: () -> Unit,
-    onBack: () -> Unit,
-    onItem: (String) -> Unit,
-) {
-    val items = missionItems(data, lang, mission)
-    val done = missionDone(player, lang, mission, items)
-    val isLetters = mission == Mission.UPPER || mission == Mission.LOWER
-    val groups = listOf("vocales", "continuos", "forzados", "breves", "especiales")
-    Column(Modifier.fillMaxSize().background(SkyPale)) {
-        LangStarsBell(lang, player, onLang, onAbout)
-        Row(
-            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-BackArrow(onBack)
-            Text(
-                missionLabel(lang, mission),
-                fontSize = 30.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f),
-                maxLines = 1,
-            )
-            Box(
-                Modifier.clip(RoundedCornerShape(14.dp)).background(ParchmentCard)
-                    .border(2.dp, WoodDark, RoundedCornerShape(14.dp))
-                    .padding(horizontal = 14.dp, vertical = 10.dp),
-            ) {
-                Text(
-                    "$done/${items.size} " + t(lang, "fetes", "hechas"),
-                    fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1,
-                )
-            }
-        }
-        if (isLetters) {
-            Text(
-                t(
-                    lang,
-                    "✋ Adaptació inspirada en els kinestemes, no els gestos oficials: primer els sons llargs.",
-                    "✋ Adaptación inspirada en los kinestemas, no los gestos oficiales: primero los sonidos largos.",
-                ),
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
-                fontSize = 15.sp, color = GreenDark, fontWeight = FontWeight.Bold,
-            )
-        }
-        LazyColumn(
-            Modifier.weight(1f).fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(18.dp),
-        ) {
-            if (isLetters) {
-                groups.forEachIndexed { index, group ->
-                    val groupItems = items.filter {
-                        data.letters[it.uppercase()]?.group == group
-                    }
-                    if (groupItems.isEmpty()) return@forEachIndexed
-                    item {
-                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                            ) {
-                                Box(
-                                    Modifier.size(44.dp).clip(RoundedCornerShape(10.dp))
-                                        .background(Gold)
-                                        .border(2.dp, WoodDark, RoundedCornerShape(10.dp)),
-                                    contentAlignment = Alignment.Center,
-                                ) {
-                                    Text(
-                                        "${index + 1}",
-                                        fontSize = 20.sp, fontWeight = FontWeight.Bold,
-                                    )
-                                }
-                                Text(
-                                    groupTitle(lang, group),
-                                    fontSize = 24.sp, fontWeight = FontWeight.Bold,
-                                )
-                                Text(
-                                    groupSubtitle(lang, group),
-                                    fontSize = 15.sp, color = GreenDark,
-                                    fontWeight = FontWeight.Bold,
-                                )
-                            }
-                            WoodBoard {
-                                groupItems.chunked(4).forEach { rowItems ->
-                                    Row(
-                                        Modifier.fillMaxWidth().padding(vertical = 8.dp),
-                                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                                    ) {
-                                        rowItems.forEach { item ->
-                                            Box(Modifier.weight(1f)) {
-                                                GridItemCard(data, lang, player, mission, item, onItem)
-                                            }
-                                        }
-                                        repeat(4 - rowItems.size) { Spacer(Modifier.weight(1f)) }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            } else {
-                item {
-                    WoodBoard {
-                        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                            Box(
-                                Modifier.clip(RoundedCornerShape(16.dp)).background(ParchmentCard)
-                                    .border(2.dp, WoodDark, RoundedCornerShape(16.dp))
-                                    .padding(horizontal = 20.dp, vertical = 9.dp),
-                            ) {
-                                Text(
-                                    t(lang, "Taulell de missions", "Tablón de misiones") +
-                                        " · " + missionLabel(lang, mission),
-                                    fontSize = 19.sp, fontWeight = FontWeight.Bold, maxLines = 1,
-                                )
-                            }
-                            SheetPin(Modifier.align(Alignment.CenterStart))
-                        }
-                        Spacer(Modifier.height(18.dp))
-                        val columns = if (mission == Mission.WORDS) 2 else 4
-                        items.chunked(columns).forEach { rowItems ->
-                            Row(
-                                Modifier.fillMaxWidth().padding(vertical = 8.dp),
-                                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                            ) {
-                                rowItems.forEach { item ->
-                                    Box(Modifier.weight(1f)) {
-                                        GridItemCard(data, lang, player, mission, item, onItem)
-                                    }
-                                }
-                                repeat(columns - rowItems.size) { Spacer(Modifier.weight(1f)) }
-                            }
-                        }
-                    }
-                }
-            }
-        }
     }
 }
 
