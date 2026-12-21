@@ -43,7 +43,7 @@ app/
     ui/theme/AppColors.kt   Paleta compartida de la interfaz nativa
     ui/about/AboutScreen.kt Pantalla «Sobre la app»
     ui/history/HistoryScreen.kt Pantalla de historial
-    ui/missions/GridScreen.kt Rejilla de misiones
+    ui/missions/            Rejilla de misiones y tarjetas de glifos
     ui/UiLabels.kt          Nombre visible y etiquetas compartidas de idioma/dificultad
     Model.kt                LetterData, Player, Attempt, Difficulty, Store (SharedPreferences + JSON)
     Glyphs.kt               Trazos de glifos (fuente nativa; gemela de shared/glyphs.json)

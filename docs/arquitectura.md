@@ -55,7 +55,7 @@ flowchart LR
 | `src/main/java/.../ui/theme/AppColors.kt` | Colores compartidos de la interfaz nativa | — |
 | `src/main/java/.../ui/about/AboutScreen.kt` | Pantalla de información, niveles y licencias | — |
 | `src/main/java/.../ui/history/HistoryScreen.kt` | Pantalla de progreso e historial | — |
-| `src/main/java/.../ui/missions/GridScreen.kt` | Rejilla de las misiones | — |
+| `src/main/java/.../ui/missions/` | Rejilla de misiones, tarjetas y dibujo de glifos | — |
 | `src/main/java/.../ui/UiLabels.kt` | Nombre visible y etiquetas de dificultad compartidas | — |
 | `src/main/java/.../TraceScoring.kt` | Cálculo de puntuación y estrellas del trazado | — |
 | `src/main/java/.../Model.kt` | `Lang`, `Mission`, `Difficulty`, `LetterInfo`, `LetterData`, `Attempt`, `Player`, `Store` | ~330 líneas |

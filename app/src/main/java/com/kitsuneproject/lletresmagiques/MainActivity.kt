@@ -112,7 +112,7 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
 
-private fun dirColor(dir: Glyphs.Dir): Color = when (dir) {
+internal fun dirColor(dir: Glyphs.Dir): Color = when (dir) {
     Glyphs.Dir.DOWN -> Color(0xFF1565C0)      // blue: downwards
     Glyphs.Dir.RIGHT -> Color(0xFF2E9E4F)     // green: to the right
     Glyphs.Dir.DIAGONAL -> Color(0xFF8E44AD)  // purple: diagonal
@@ -437,7 +437,7 @@ private fun WoodTexture(modifier: Modifier = Modifier) {
 
 /** Original illustrated quest sheet stretched 100%x100% (theme.css .quest-sheet). */
 @Composable
-private fun QuestSheetTexture(modifier: Modifier = Modifier, wide: Boolean = false) {
+internal fun QuestSheetTexture(modifier: Modifier = Modifier, wide: Boolean = false) {
     AssetTexture(
         if (wide) "art/quest-sheet-wide.webp" else "art/quest-sheet.webp",
         modifier, ContentScale.FillBounds,
@@ -445,7 +445,7 @@ private fun QuestSheetTexture(modifier: Modifier = Modifier, wide: Boolean = fal
 }
 
 /** Kinesteme hand position, as in the original Muse cards (not example word). */
-private fun handEmoji(letter: String): String = when (letter.uppercase()) {
+internal fun handEmoji(letter: String): String = when (letter.uppercase()) {
     "O" -> "👌"; "I" -> "☝️"; "A" -> "🖐️"; "U" -> "🤏"; "E" -> "🫲"
     "M" -> "✋"; "S" -> "🐍"; "F" -> "🖐️"; "L" -> "☝️"; "N" -> "👃"
     "Ç" -> "🪝"; "Ñ" -> "🌊"; "B" -> "🖐️"; "D" -> "👉"; "G" -> "✋"
@@ -1010,92 +1010,6 @@ internal fun LangStarsBell(lang: Lang, player: Player, onLang: (Lang) -> Unit, o
                 .border(2.dp, WoodDark, RoundedCornerShape(14.dp)).clickable { onAbout() },
             contentAlignment = Alignment.Center,
         ) { Text("🔔", fontSize = 28.sp) }
-    }
-}
-
-/** Letter drawn with its stroke-direction colours, like the Muse cards. */
-@Composable
-private fun ColouredGlyph(item: String, modifier: Modifier = Modifier) {
-    val strokes = remember(item) { item.flatMap { Glyphs.forChar(it) } }
-    Canvas(modifier) {
-        val scale = min(size.width, size.height) / 100f
-        val ox = (size.width - 100f * scale) / 2f
-        val oy = (size.height - 100f * scale) / 2f
-        strokes.forEachIndexed { i, stroke ->
-            val path = Path()
-            stroke.forEachIndexed { j, pt ->
-                val x = ox + pt.x * scale
-                val y = oy + pt.y * scale
-                if (j == 0) path.moveTo(x, y) else path.lineTo(x, y)
-            }
-            drawPath(
-                path,
-                dirColor(Glyphs.direction(stroke, i, strokes.size)),
-                style = Stroke(width = 7f * scale, cap = StrokeCap.Round, join = StrokeJoin.Round),
-            )
-        }
-    }
-}
-
-@Composable
-internal fun GridItemCard(
-    data: LetterData,
-    lang: Lang,
-    player: Player,
-    mission: Mission,
-    item: String,
-    onItem: (String) -> Unit,
-) {
-    val info = data.letters[item.uppercase()]
-    val best = Difficulty.entries.maxOf { player.starsFor(lang, mission, item, it) }
-    val levelBadge = player.highestUnlocked(lang, mission, item).ordinal + 1
-    // Original Muse quest-sheet template, converted to Compose: the sheet
-    // artwork already carries the corner leaves, so content sits in flow
-    // inside its frame — glyph, gesture+sound, then a bottom row with the
-    // stars on the left and the shield badge on the right. Nothing is
-    // overlaid, so the shield never covers the letter and no leaf sits
-    // over the shield number.
-    Box {
-        Card(
-            modifier = Modifier.fillMaxWidth()
-                .aspectRatio(if (mission == Mission.WORDS) 1.25f else 0.72f)
-                .clickable { onItem(item) },
-            colors = CardDefaults.cardColors(containerColor = ParchmentCard),
-            shape = RoundedCornerShape(14.dp),
-            border = BorderStroke(1.5.dp, GoldFrame),
-            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-        ) {
-            Box(Modifier.fillMaxSize()) {
-                QuestSheetTexture(Modifier.matchParentSize(), wide = mission == Mission.WORDS)
-                Column(
-                    Modifier.fillMaxSize()
-                        .padding(horizontal = 10.dp, vertical = 12.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.SpaceBetween,
-                ) {
-                    if (mission == Mission.WORDS) {
-                        Text(item, fontSize = 28.sp, fontWeight = FontWeight.Bold, maxLines = 1)
-                    } else {
-                        ColouredGlyph(item, Modifier.size(54.dp))
-                    }
-                    if (info != null && mission != Mission.WORDS) {
-                        Text(
-                            "${handEmoji(item)} ${info.sound.ifEmpty { "—" }}",
-                            fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1,
-                        )
-                    }
-                    Row(
-                        Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        StarsRow(best, fontSize = 15)
-                        ShieldIcon(Difficulty.entries[levelBadge-1], Modifier.height(24.dp))
-                    }
-                }
-            }
-        }
-        SheetPin(Modifier.align(Alignment.TopCenter).offset(y = (-10).dp).size(16.dp))
     }
 }
 
