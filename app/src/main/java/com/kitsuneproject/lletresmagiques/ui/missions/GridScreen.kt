@@ -13,7 +13,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.kitsuneproject.lletresmagiques.GridItemCard
 import com.kitsuneproject.lletresmagiques.Lang
 import com.kitsuneproject.lletresmagiques.LangStarsBell
 import com.kitsuneproject.lletresmagiques.LetterData
