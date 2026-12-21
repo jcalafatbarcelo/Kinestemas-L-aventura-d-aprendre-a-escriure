@@ -15,7 +15,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.kitsuneproject.lletresmagiques.AvatarImage
+import com.kitsuneproject.lletresmagiques.ui.profiles.AvatarImage
 import com.kitsuneproject.lletresmagiques.Difficulty
 import com.kitsuneproject.lletresmagiques.Lang
 import com.kitsuneproject.lletresmagiques.Mission
